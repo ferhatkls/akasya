@@ -48,9 +48,8 @@
   color: #f3cf89;
   margin-bottom: 9px;
 }
-.footerIdentity p {
-  max-width: 215px;
-  margin: 10px 0;
+.footerIdentity .footerSign {
+  margin-bottom: 8px;
 }
 .footerIdentity a {
   flex-direction: row;
@@ -132,10 +131,6 @@
     grid-column: 1/-1;
     align-items: center;
     text-align: center;
-  }
-  .footerIdentity p {
-    max-width: 280px;
-    margin: 6px 0;
   }
   .footerMain h2 {
     font-size: 21px;

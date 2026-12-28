@@ -25,7 +25,8 @@ export default function Footer() {
                 className="w-[174px] max-md:w-[clamp(132px,calc(100vw-180px),158px)]"
               />
             </Link>
-            <p>Niksar’ın kalbinde, Bengiler’in mahalle fırını.</p>
+            <a href={bakery.directions}>{bakery.address}</a>
+            <a href={bakery.tel}>{bakery.phone}</a>
             <a href={bakery.instagram}>
               <span aria-hidden className="material-symbols-outlined">
                 photo_camera
@@ -36,17 +37,14 @@ export default function Footer() {
           <nav aria-label="Mağaza">
             <h2>Keşfet</h2>
             <Link href="/urunler">Tüm ürünler</Link>
-            <Link href="/hakkimizda">Hikâyemiz</Link>
             <Link href="/hesabim">Hesabım</Link>
             <Link href="/siparislerim">Siparişlerim</Link>
           </nav>
-          <div>
-            <h2>Fırınımız</h2>
-            <a href={bakery.directions}>{bakery.address}</a>
-            <a href={bakery.tel}>{bakery.phone}</a>
+          <nav aria-label="Kurumsal">
+            <h2>Kurumsal</h2>
+            <Link href="/hakkimizda">Hakkımızda</Link>
             <Link href="/subemiz">Şubemiz ve saatler</Link>
-            <Link href="/iletisim">Bize ulaşın ↗</Link>
-          </div>
+          </nav>
           <div className="footerApp">
             <h2>Akasya cebinde</h2>
             <p>

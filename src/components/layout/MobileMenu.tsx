@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { storeLinks } from "./storeLinks";
 import { useState } from "react";
 export default function MobileMenu() {
   const [open, set] = useState(false);
@@ -20,23 +21,9 @@ export default function MobileMenu() {
           className="absolute top-full inset-x-0 bg-cream shadow-lg p-6 grid gap-4"
           onClick={() => set(false)}
         >
-          {[
-            "urunler",
-            "hakkimizda",
-            "subemiz",
-            "iletisim",
-            "siparislerim",
-          ].map((id, i) => (
-            <Link key={id} href={"/" + id}>
-              {
-                [
-                  "Ürünler",
-                  "Hakkımızda",
-                  "Şubemiz",
-                  "İletişim",
-                  "Siparişlerim",
-                ][i]
-              }
+          {storeLinks.map(([href, label]) => (
+            <Link key={href} href={href}>
+              {label}
             </Link>
           ))}
         </nav>

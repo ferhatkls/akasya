@@ -2,15 +2,17 @@ import { customer } from "@/lib/customer";
 import { cart } from "@/lib/cart";
 import AkasyaSign from "./AkasyaSign";
 import Link from "next/link";
+import { storeLinks } from "./storeLinks";
 import Form from "next/form";
 
 import CartDrawer from "./CartDrawer";
+import "./header.css";
 import MobileMenu from "./MobileMenu";
 export default async function Header() {
   const [basket, user] = await Promise.all([cart(), customer()]);
   return (
     <header className="sticky top-0 z-40 bg-[#fffaf0] border-b border-[#e7dcc5]">
-      <div className="max-w-[1280px] mx-auto px-gutter-xl h-20 flex items-center justify-between gap-gutter-lg">
+      <div className="storeBar max-w-[1280px] mx-auto px-gutter-xl h-20 flex items-center justify-between gap-gutter-lg">
         <Link
           className="flex items-center gap-gutter-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-md"
           href="/"
@@ -21,7 +23,7 @@ export default async function Header() {
           />
         </Link>
         <MobileMenu />
-        <Form role="search" action="/urunler" className="homeSearch hidden">
+        <Form role="search" action="/urunler" className="storeSearch">
           <input
             type="search"
             aria-label="Ürünlerde ara"
@@ -36,44 +38,22 @@ export default async function Header() {
         </Form>
         <nav
           aria-label="Ana menü"
-          className="hidden lg:flex items-center gap-gutter-lg"
+          className="storeLinks hidden lg:flex items-center gap-gutter-lg"
         >
-          <Link
-            className="font-label text-label-lg text-light-on-surface hover:text-accent transition-colors duration-state-change"
-            href="/urunler"
-          >
-            Ürünler
-          </Link>
-          <Link
-            className="font-label text-label-lg text-light-on-surface hover:text-accent transition-colors duration-state-change"
-            href="/hakkimizda"
-          >
-            Hakkımızda
-          </Link>
-          <Link
-            className="font-label text-label-lg text-light-on-surface hover:text-accent transition-colors duration-state-change"
-            href="/subemiz"
-          >
-            Şubemiz
-          </Link>
-          <Link
-            className="font-label text-label-lg text-light-on-surface hover:text-accent transition-colors duration-state-change"
-            href="/iletisim"
-          >
-            İletişim
-          </Link>
+          {storeLinks.map(([href, label]) => (
+            <Link key={href} href={href}>
+              {label}
+            </Link>
+          ))}
         </nav>
         <div className="flex items-center gap-gutter-sm">
           <Link
-            aria-label="Ürün ara"
-            className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant transition-colors duration-state-change hover:bg-light-secondary hover:text-light-on-secondary"
-            href="/urunler"
+            aria-label="Favorilerim"
+            href={user ? "/hesabim?bolum=favoriler" : "/giris"}
+            className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant hover:bg-light-secondary"
           >
-            <span
-              aria-hidden="true"
-              className="material-symbols-outlined text-[20px]"
-            >
-              search
+            <span className="material-symbols-outlined text-[20px]" aria-hidden>
+              favorite
             </span>
           </Link>
           <Link
