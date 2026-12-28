@@ -37,7 +37,7 @@ export default function ProductCard({ p, mode }: { p: Product; mode: string }) {
         <div className="p-gutter-md flex flex-col gap-1">
           <h3 className="font-headline text-headline-sm">{p.name}</h3>
           <p className="text-body-sm text-light-on-surface-variant">
-            {p.description} · Stok: {p.stock}
+            {p.description}
           </p>
         </div>
       </Link>

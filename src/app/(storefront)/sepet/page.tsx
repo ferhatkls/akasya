@@ -1,3 +1,4 @@
+import CartQuantity from "@/components/ui/CartQuantity";
 import { cart } from "@/lib/cart";
 import { customer } from "@/lib/customer";
 import { changeCart } from "@/app/actions/cart";
@@ -7,7 +8,7 @@ export default async function Basket() {
     cart(),
     customer(),
   ]);
-  const valid = lines.every((x) => x.quantity <= x.stock);
+  const valid = lines.every((x) => !x.exceedsStock);
   return (
     <main className="customer wrap">
       <h1>Sepetim</h1>
@@ -30,38 +31,26 @@ export default async function Basket() {
                 <input type="hidden" name="id" value={p.id} />
                 <img src={p.image} alt="" />
                 <div>
-                  <Link className="font-headline font-bold" href={"/urun?slug=" + p.slug}>
+                  <Link
+                    className="font-headline font-bold"
+                    href={"/urun?slug=" + p.slug}
+                  >
                     {p.name}
                   </Link>
-                  <small>
-                    {p.price} / adet · Stok {p.stock}
-                  </small>
-                  {p.quantity > p.stock && (
+                  <small>{p.price} / adet</small>
+                  {p.exceedsStock && (
                     <p className="text-red-800">
                       Stok yetersiz. Adedi azaltın veya ürünü kaldırın.
                     </p>
                   )}
                 </div>
                 <div className="flex gap-3 items-center flex-wrap">
-                  <div className="flex gap-1 bg-cream border rounded-full items-center">
-                    <button
-                      name="change"
-                      value="minus"
-                      disabled={p.quantity <= 1}
-                      aria-label={"Azalt " + p.name}
-                    >
-                      −
-                    </button>
-                    {p.quantity}
-                    <button
-                      name="change"
-                      value="add"
-                      disabled={p.quantity >= p.stock}
-                      aria-label={"Artır " + p.name}
-                    >
-                      +
-                    </button>
-                  </div>
+                  <CartQuantity
+                    name={p.name}
+                    canAdd={p.canAdd}
+                    quantity={p.quantity}
+                    className="flex gap-1 bg-cream border rounded-full items-center"
+                  />
                   <b>{p.amount}</b>
                   <button
                     name="change"

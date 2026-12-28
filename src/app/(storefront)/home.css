@@ -355,9 +355,12 @@
 .featuredLead .featuredBuy strong {
   font-size: 24px;
 }
-.featuredLead button[name="change"] {
+.featuredLead .productQuantity,
+.featuredLead .addProduct {
   background: #fff9e9;
   color: var(--ink);
+}
+.featuredLead .addProduct {
   padding: 12px 22px;
 }
 .featuredRow {
@@ -404,7 +407,7 @@
   justify-content: space-between;
   margin-top: 12px;
 }
-.featuredRow button[name="change"] {
+.featuredRow .addProduct {
   padding: 8px 16px;
 }
 .featuredBuy button:enabled:hover {
@@ -461,7 +464,7 @@
   .featuredBuy strong {
     font-size: 16px;
   }
-  .featuredRow button[name="change"] {
+  .featuredRow .addProduct {
     font-size: 12px;
     padding: 8px 11px;
   }

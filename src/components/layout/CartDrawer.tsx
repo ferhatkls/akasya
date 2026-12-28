@@ -3,6 +3,7 @@ import { useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { cart } from "@/lib/cart";
+import CartQuantity from "../ui/CartQuantity";
 import { changeCart } from "@/app/actions/cart";
 import "./cart-drawer.css";
 
@@ -105,30 +106,18 @@ export default function CartDrawer({
                 </button>
                 <small>{p.price} / adet</small>
                 <div className="drawerRow">
-                  <div className="drawerQuantity">
-                    <button
-                      name="change"
-                      value="minus"
-                      aria-label={"Azalt " + p.name}
-                      disabled={pending || p.quantity <= 1}
-                    >
-                      −
-                    </button>
-                    <span>{p.quantity}</span>
-                    <button
-                      name="change"
-                      value="add"
-                      aria-label={"Artır " + p.name}
-                      disabled={pending || p.quantity >= p.stock}
-                    >
-                      +
-                    </button>
-                  </div>
+                  <CartQuantity
+                    name={p.name}
+                    canAdd={p.canAdd}
+                    quantity={p.quantity}
+                    busy={pending}
+                    className="drawerQuantity"
+                  />
                   <strong>{p.amount}</strong>
                 </div>
-                {p.quantity >= p.stock && (
+                {!p.canAdd && (
                   <small className="text-red-800">
-                    {p.quantity > p.stock
+                    {p.exceedsStock
                       ? "Stok yetersiz. Adedi azaltın veya ürünü kaldırın."
                       : "Stok sınırına ulaştınız."}
                   </small>

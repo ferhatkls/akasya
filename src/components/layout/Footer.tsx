@@ -44,6 +44,8 @@ export default function Footer() {
             <h2>Kurumsal</h2>
             <Link href="/hakkimizda">Hakkımızda</Link>
             <Link href="/subemiz">Şubemiz ve saatler</Link>
+            <Link href="/sss">SSS</Link>
+            <Link href="/blog">Blog</Link>
           </nav>
           <div className="footerApp">
             <h2>Akasya cebinde</h2>

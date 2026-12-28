@@ -32,7 +32,6 @@ export default async function Detail({
           <h1 className="font-headline text-display-md">{p.name}</h1>
           <p>{p.description}</p>
           <strong className="block text-3xl">{p.price}</strong>
-          <p>Stok: {p.stock}</p>
           <div className="flex gap-3">
             <Add {...p} label="Sepete ekle" />
             <Favorite id={p.id} />

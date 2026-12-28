@@ -7,7 +7,7 @@ export default async function Page() {
   const user = await customer();
   if (!user) redirect("/giris?next=odeme");
   const data = await cart();
-  if (!data.lines.length || data.lines.some((p) => p.quantity > p.stock))
+  if (!data.lines.length || data.lines.some((p) => p.exceedsStock))
     redirect("/sepet");
   const addresses = await db.address.findMany({
     where: { customerId: user.id },

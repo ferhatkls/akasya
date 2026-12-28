@@ -1,3 +1,34 @@
+.productQuantity {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: #233e30;
+  color: #fff9f0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.productQuantity span {
+  min-width: 24px;
+  text-align: center;
+}
+.productQuantity button[name="change"] {
+  width: 38px;
+  height: 40px;
+  border-radius: 999px;
+  font-size: 20px;
+  line-height: 1;
+}
+.productQuantity button:enabled:hover {
+  background: #973727;
+  color: white;
+}
+.productQuantity button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.customer .item button:disabled {
+  opacity: 0.45;
+}
 .customer {
   font-size: 14px;
   line-height: 1.6;

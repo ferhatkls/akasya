@@ -44,6 +44,7 @@ export default async function Bestsellers() {
                 <strong>{p.price}</strong>
                 <Add
                   id={p.id}
+                  name={p.name}
                   stock={p.stock}
                   label={index === 0 ? "Sepete ekle" : "＋ Ekle"}
                 />

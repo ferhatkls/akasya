@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { articles, questions } from "@/lib/storeContent";
 import { Picture } from "./Settings";
 type Entry = {
   title: string;
@@ -9,15 +10,15 @@ type Entry = {
   live: boolean;
 };
 const posts: Entry[] = [
-  {
-    title: "Ekşi mayalı ekmek nasıl saklanır?",
-    slug: "eksi-mayali-ekmek",
-    excerpt:
-      "Ekmeğinizi dilimleyip porsiyonlar halinde saklayarak kahvaltıda ihtiyacınız kadarını ısıtabilirsiniz. İşte fırından birkaç öneri.",
-    content:
-      "## İlk dilimden sonra\nEkmeği kesik yüzü aşağı gelecek şekilde ekmek tahtasına koyun.\n## Daha uzun süre saklamak için\n- Ekmeği dilimleyin.\n- Porsiyonlara ayırıp dondurun.",
+  ...articles.map(({ title, slug, excerpt, sections }) => ({
+    title,
+    slug,
+    excerpt,
     live: true,
-  },
+    content: sections
+      .map(([heading, text]) => "## " + heading + "\n" + text)
+      .join("\n\n"),
+  })),
   {
     title: "Özel gün pastası seçerken",
     slug: "ozel-gun-pastasi",
@@ -52,7 +53,7 @@ const pages: Entry[] = [
   [
     "Sık sorulan sorular",
     "sss",
-    "## Pasta yazısı ekleyebilir miyim?\nSipariş notuna istediğiniz yazıyı ekleyebilirsiniz.",
+    questions.map(([q, a]) => "## " + q + "\n" + a).join("\n\n"),
   ],
 ].map(([title, slug, content]) => ({
   title,
