@@ -35,7 +35,7 @@ body:has(.akHome) > header a[aria-label="Ürün ara"] {
   overflow: clip;
 }
 .akHome :is(h1, h2, h3) {
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: var(--font-heading);
   font-weight: 700;
   text-wrap: balance;
 }
@@ -81,8 +81,7 @@ body:has(.akHome) > header a[aria-label="Ürün ara"] {
   align-items: center;
   gap: 12px;
   font:
-    600 11px/1.6 Poppins,
-    sans-serif;
+    600 11px/1.6 var(--font-body);
   text-transform: uppercase;
   letter-spacing: 2.1px;
   color: var(--brick);
@@ -288,8 +287,7 @@ body:has(.akHome) > header a[aria-label="Ürün ara"] {
 }
 .categoryShelf a span {
   font:
-    700 clamp(16px, 1.4vw, 21px)/1.25 "Playfair Display",
-    serif;
+    700 clamp(16px, 1.4vw, 21px)/1.25 var(--font-heading);
 }
 .homeFeatured {
   background: #f2eedf;

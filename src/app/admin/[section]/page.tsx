@@ -50,18 +50,15 @@ async function Screen({
       />
     );
   }
+  if (section === "siparisler") {
+    const [data, sales] = await Promise.all([catalog(true), getSales()]);
+    return (
+      <OrderBook products={data.products} sales={sales} initial={id} key={id} />
+    );
+  }
   const data = await catalog(true);
   if (section === "kuponlar")
     return <Coupons categories={data.categories.map((c) => c.name)} />;
-  if (section === "siparisler")
-    return (
-      <OrderBook
-        products={data.products}
-        sales={await getSales()}
-        initial={id}
-        key={id}
-      />
-    );
   return (
     <CatalogPanel
       key={section + q + stok}

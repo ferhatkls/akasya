@@ -1,8 +1,7 @@
-import "@fontsource/poppins/400.css";
-import "@fontsource/poppins/500.css";
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/dm-sans";
+// Keep the lettering beneath the storefront logo unchanged.
 import "@fontsource/poppins/600.css";
-import "@fontsource/playfair-display/600.css";
-import "@fontsource/playfair-display/700.css";
 import "@fontsource/red-hat-mono/500.css";
 import "material-symbols/outlined.css";
 import "./styles.css";

@@ -25,6 +25,7 @@ export default async function Categories() {
           return (
             <Link
               key={slug}
+              prefetch={false}
               href={"/urunler?kategori=" + slug}
               className="group flex flex-col items-center gap-gutter-sm text-center"
             >

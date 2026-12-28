@@ -1,8 +1,8 @@
 "use server";
 import { localOnly } from "./data";
 import { headers } from "next/headers";
-import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
+import { revalidatePath, updateTag } from "next/cache";
+import { catalogTag, db } from "@/lib/db";
 export async function saveCatalog(data: FormData) {
   await localOnly();
   if ((await headers()).get("origin") !== "http://localhost:3188")
@@ -62,6 +62,7 @@ export async function saveCatalog(data: FormData) {
       ? "Bu adres zaten kullanılıyor."
       : "Kayıt güncellenemedi. Alanları kontrol edin.";
   }
-  revalidatePath("/", "layout");
+  updateTag(catalogTag);
+  revalidatePath("/admin", "layout");
   return "";
 }

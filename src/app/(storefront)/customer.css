@@ -12,8 +12,7 @@
 .customer h2,
 .customer .box h3 {
   font:
-    700 clamp(30px, 4vw, 44px)/1.2 "Playfair Display",
-    serif;
+    700 clamp(30px, 4vw, 44px)/1.2 var(--font-heading);
   margin-bottom: 26px;
 }
 .customer h2 {

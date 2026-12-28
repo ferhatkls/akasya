@@ -9,7 +9,7 @@ export default function ProductCard({ p, mode }: { p: Product; mode: string }) {
       <div className="absolute top-5 right-5 z-10">
         <Favorite id={p.id} />
       </div>
-      <Link href={"/urun?slug=" + p.slug}>
+      <Link prefetch={false} href={"/urun?slug=" + p.slug}>
         <div className="p-gutter-md pb-0 relative">
           <div className="rounded-lg overflow-hidden">
             <Image

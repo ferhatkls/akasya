@@ -2,10 +2,12 @@ import { customer } from "@/lib/customer";
 import { cart } from "@/lib/cart";
 import AkasyaSign from "./AkasyaSign";
 import Link from "next/link";
+import Form from "next/form";
 
+import CartDrawer from "./CartDrawer";
 import MobileMenu from "./MobileMenu";
 export default async function Header() {
-  const [{ count }, user] = await Promise.all([cart(), customer()]);
+  const [basket, user] = await Promise.all([cart(), customer()]);
   return (
     <header className="sticky top-0 z-40 bg-[#fffaf0] border-b border-[#e7dcc5]">
       <div className="max-w-[1280px] mx-auto px-gutter-xl h-20 flex items-center justify-between gap-gutter-lg">
@@ -19,7 +21,7 @@ export default async function Header() {
           />
         </Link>
         <MobileMenu />
-        <form role="search" action="/urunler" className="homeSearch hidden">
+        <Form role="search" action="/urunler" className="homeSearch hidden">
           <input
             type="search"
             aria-label="Ürünlerde ara"
@@ -31,7 +33,7 @@ export default async function Header() {
               search
             </span>
           </button>
-        </form>
+        </Form>
         <nav
           aria-label="Ana menü"
           className="hidden lg:flex items-center gap-gutter-lg"
@@ -87,24 +89,7 @@ export default async function Header() {
               {user ? "account_circle" : "person"}
             </span>
           </Link>
-          <Link
-            aria-label={"Sepetim, " + count + " ürün"}
-            className="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-primary text-light-on-primary transition-opacity duration-state-change hover:opacity-90"
-            href="/sepet"
-          >
-            <span
-              aria-hidden="true"
-              className="material-symbols-outlined text-[20px]"
-            >
-              shopping_bag
-            </span>
-            <span
-              aria-hidden="true"
-              className="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-accent text-on-accent font-label text-label-sm tabular-nums"
-            >
-              <span id="header-cart-count">{count}</span>
-            </span>
-          </Link>
+          <CartDrawer basket={basket} />
         </div>
       </div>
     </header>

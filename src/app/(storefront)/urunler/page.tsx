@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Form from "next/form";
 
 import ProductGrid from "@/components/sections/ProductGrid";
 import { catalog } from "@/lib/db";
@@ -73,7 +74,8 @@ export default async function Products({
               <Catalog category={category} />
             </ul>
           </div>
-          <form
+          <Form
+            action="/urunler"
             className="customer space-y-3"
             key={JSON.stringify([q, category, stock, min, max, sort])}
           >
@@ -125,7 +127,7 @@ export default async function Products({
             <Link className="underline" href="/urunler">
               Temizle
             </Link>
-          </form>
+          </Form>
         </aside>
 
         <div className="col-span-9 flex flex-col gap-gutter-lg">

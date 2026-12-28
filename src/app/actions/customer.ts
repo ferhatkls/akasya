@@ -10,7 +10,7 @@ import { cookies } from "next/headers";
 import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 const field = (f: FormData, key: string) => String(f.get(key) ?? "").trim();
 const attempts = new Map<string, { until: number; count: number }>();
 export async function authenticate(_: string, f: FormData) {
@@ -150,7 +150,7 @@ export async function editCustomer(_: string, f: FormData) {
   } else if (mode === "delete")
     await db.address.deleteMany({ where: { customerId, id } });
   else return "İşlem geçersiz.";
-  revalidatePath("/", "layout");
+  refresh();
   return mode === "delete" ? "Adres kaldırıldı." : "Kaydedildi.";
 }
 export async function toggleFavorite(f: FormData) {
@@ -166,5 +166,5 @@ export async function toggleFavorite(f: FormData) {
       create: { customerId, productId },
       update: {},
     });
-  revalidatePath("/", "layout");
+  refresh();
 }

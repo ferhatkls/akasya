@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { randomUUID } from "node:crypto";
 import { db } from "@/lib/db";
 import { hash, customer, customerCart } from "@/lib/customer";
-import { revalidatePath } from "next/cache";
+import { refresh } from "next/cache";
 export async function changeCart(data: FormData) {
   const productId = String(data.get("id")),
     change = String(data.get("change"));
@@ -34,5 +34,5 @@ WHERE "CartItem".quantity < (SELECT stock FROM "Product" WHERE id=${productId})`
       where: { session, productId, quantity: { gt: 1 } },
       data: { quantity: { decrement: 1 } },
     });
-  revalidatePath("/", "layout");
+  refresh();
 }

@@ -5,6 +5,7 @@ export default async function Catalog({ category }: { category: string }) {
   return [{ slug: "", name: "Tümü" }, ...categories].map(({ slug, name }) => (
     <li key={slug}>
       <Link
+        prefetch={false}
         className="block px-3 py-2 rounded-md hover:bg-cream aria-current:bg-soft-mint text-label-md"
         aria-current={slug === category ? "page" : undefined}
         href={slug ? "/urunler?kategori=" + slug : "/urunler"}

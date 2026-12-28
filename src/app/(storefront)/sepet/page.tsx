@@ -30,7 +30,7 @@ export default async function Basket() {
                 <input type="hidden" name="id" value={p.id} />
                 <img src={p.image} alt="" />
                 <div>
-                  <Link className="font-semibold" href={"/urun?slug=" + p.slug}>
+                  <Link className="font-headline font-bold" href={"/urun?slug=" + p.slug}>
                     {p.name}
                   </Link>
                   <small>

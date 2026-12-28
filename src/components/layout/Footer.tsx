@@ -15,8 +15,15 @@ export default function Footer() {
       <div className="footerWrap">
         <div className="footerMain">
           <div className="footerIdentity">
-            <Link href="/">
-              <AkasyaSign width="195" fill="#fff6dc" />
+            <Link
+              className="footerSign"
+              href="/"
+              aria-label="Akasya Unlu Mamulleri ana sayfa"
+            >
+              <AkasyaSign
+                fill="#973727"
+                className="w-[174px] max-md:w-[clamp(132px,calc(100vw-180px),158px)]"
+              />
             </Link>
             <p>Niksar’ın kalbinde, Bengiler’in mahalle fırını.</p>
             <a href={bakery.instagram}>

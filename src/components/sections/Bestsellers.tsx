@@ -19,7 +19,7 @@ export default async function Bestsellers() {
               key={p.id}
               className={index === 0 ? "featuredLead" : "featuredRow"}
             >
-              <Link href={"/urun?slug=" + p.slug}>
+              <Link prefetch={false} href={"/urun?slug=" + p.slug}>
                 <div className="featuredPhoto">
                   <Image
                     fill

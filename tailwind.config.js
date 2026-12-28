@@ -91,11 +91,11 @@ const config = {
         "page-margin": "24px",
       },
       fontFamily: {
-        display: ['"Playfair Display"', "sans-serif"],
-        headline: ['"Playfair Display"', "sans-serif"],
-        title: ['"Poppins"', "sans-serif"],
-        body: ['"Poppins"', "sans-serif"],
-        label: ['"Poppins"', "sans-serif"],
+        display: ["var(--font-heading)"],
+        headline: ["var(--font-heading)"],
+        title: ["var(--font-body)"],
+        body: ["var(--font-body)"],
+        label: ["var(--font-body)"],
         mono: ['"Red Hat Mono"', "monospace"],
       },
       fontSize: {

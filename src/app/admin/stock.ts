@@ -1,7 +1,7 @@
 "use server";
 import { localOnly } from "./data";
-import { db } from "@/lib/db";
-import { revalidatePath } from "next/cache";
+import { catalogTag, db } from "@/lib/db";
+import { revalidatePath, updateTag } from "next/cache";
 import { headers } from "next/headers";
 export async function saveStock(data: FormData) {
   await localOnly();
@@ -11,5 +11,6 @@ export async function saveStock(data: FormData) {
     raw = String(data.get("stock"));
   if (!/^\d{1,7}$/.test(raw)) throw Error("Geçersiz stok");
   await db.product.update({ where: { id }, data: { stock: Number(raw) } });
-  revalidatePath("/", "layout");
+  updateTag(catalogTag);
+  revalidatePath("/admin", "layout");
 }

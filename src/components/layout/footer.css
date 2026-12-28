@@ -1,5 +1,9 @@
+.footerSign {
+  background: #fffaf0;
+  border-radius: 14px;
+  padding: 12px 16px;
+}
 .bakeryFooter {
-  --sign-caption: #edca80;
   background: #203d30;
   color: #fff9ec;
   position: relative;
@@ -40,8 +44,7 @@
 }
 .footerMain h2 {
   font:
-    600 23px/1.25 "Playfair Display",
-    serif;
+    600 23px/1.25 var(--font-heading);
   color: #f3cf89;
   margin-bottom: 9px;
 }
