@@ -7,5 +7,5 @@ export default function ProductGrid({
   items: Product[];
   mode: string;
 }) {
-  return items.map((p) => <ProductCard key={p.name} p={p} mode={mode} />);
+  return items.map((p) => <ProductCard key={p.id} p={p} mode={mode} />);
 }

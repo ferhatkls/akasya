@@ -18,7 +18,7 @@ export default function Story() {
         </div>
         <div className="col-span-6 flex flex-col gap-gutter-md">
           <span className="font-label text-label-md text-light-on-surface-variant">
-            [Kuruluş Yılı]’ndan Beri Mahallenizde
+            Mahallenizin fırını
           </span>
           <h2 className="font-headline text-display-md text-light-on-surface text-balance">
             Fırından Sofraya Uzanan Sabırlı Zanaat
@@ -28,9 +28,7 @@ export default function Story() {
             yoğrulur. Katkısız unlar, köy tereyağı ve kendi kültürümüz olan ekşi
             maya ile sabırla fermente edilen ekmeklerimiz taş fırınımızda pişer.
           </p>
-          <p className="font-body text-body-md text-light-on-surface-variant">
-            Kalite ve hijyen standartlarımız: [Belge bilgisi bekleniyor].
-          </p>
+
           <div className="pt-gutter-sm">
             <Link
               className="inline-flex items-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-lg hover:opacity-90"

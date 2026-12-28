@@ -1,0 +1,15 @@
+"use server";
+import { localOnly } from "./data";
+import { db } from "@/lib/db";
+import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
+export async function saveStock(data: FormData) {
+  await localOnly();
+  if ((await headers()).get("origin") !== "http://localhost:3188")
+    throw Error("Yerel erişim gerekli");
+  const id = String(data.get("id")),
+    raw = String(data.get("stock"));
+  if (!/^\d{1,7}$/.test(raw)) throw Error("Geçersiz stok");
+  await db.product.update({ where: { id }, data: { stock: Number(raw) } });
+  revalidatePath("/", "layout");
+}

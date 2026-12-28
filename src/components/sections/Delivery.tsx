@@ -35,8 +35,7 @@ export default function Delivery() {
               Şubeden Gel-Al
             </h3>
             <p className="font-body text-body-md text-light-on-surface-variant">
-              Siparişinizi online oluşturun, sıra beklemeden [Şube adresi
-              bekleniyor] adresindeki fırınımızdan sıcak teslim alın.
+              Teslim saatini öğrenmek için fırınımızı arayabilirsiniz.
             </p>
           </div>
         </div>

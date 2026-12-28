@@ -1,8 +1,3 @@
-export type Product = {
-  name: string;
-  image: string;
-  description: string;
-  price: string;
-  badge?: string;
-  category: string;
-};
+export type Product = Awaited<
+  ReturnType<typeof import("@/lib/db").catalog>
+>["products"][number];

@@ -20,8 +20,7 @@ export default function Footer() {
               </span>
             </div>
             <p className="font-body text-body-md text-light-on-primary-container max-w-sm">
-              [Kuruluş Yılı]’ndan bu yana mahallemizin günlük taze ekmek, börek
-              ve simit fırını.
+              Mahallemizin günlük taze ekmek, börek ve simit fırını.
             </p>
           </div>
           <div className="col-span-2 flex flex-col gap-gutter-sm">
@@ -54,13 +53,10 @@ export default function Footer() {
               </Link>
             </h3>
             <p className="font-body text-body-md text-light-on-primary-container">
-              [Şube adresi bekleniyor]
+              Adres ve çalışma saatleri için bizi arayın.
             </p>
             <p className="font-body text-body-md text-light-on-primary-container">
               0541 101 06 60
-            </p>
-            <p className="font-body text-body-sm text-light-on-primary-container">
-              [Çalışma saatleri bekleniyor]
             </p>
           </div>
           <div className="col-span-3 flex flex-col gap-gutter-sm">

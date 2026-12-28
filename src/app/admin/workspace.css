@@ -1,0 +1,133 @@
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  container-type: inline-size;
+}
+.workspace .notice {
+  background: #fff0d9;
+  border-left: 4px solid #e8964a;
+  padding: 14px 18px;
+  border-radius: 12px;
+  line-height: 1.65;
+}
+.workspace article {
+  min-width: 0;
+  scroll-margin-top: 16px;
+}
+.workspace .fields,
+.workspace .inbox {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.workspace .wide {
+  grid-column: 1/-1;
+}
+.workspace label,
+.workspace small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.workspace label {
+  font-weight: 500;
+  margin-block: 5px;
+}
+.workspace small {
+  font-weight: 400;
+  color: #796456;
+  line-height: 1.55;
+  font-size: 12px;
+  margin-top: 4px;
+}
+.workspace .stat:first-child small {
+  color: #ffebda;
+}
+.workspace input:not([type="checkbox"]),
+.workspace textarea,
+.workspace select {
+  display: block;
+  background: #fffdf9;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #ddcfc3;
+  border-radius: 10px;
+  margin: 6px 0;
+  padding: 10px;
+  font: inherit;
+  font-weight: 400;
+}
+.workspace input[type="color"] {
+  height: 44px;
+  padding: 4px;
+}
+.workspace select {
+  padding-right: 32px;
+}
+.workspace input[type="checkbox"] {
+  color: #356d5b;
+  border-radius: 5px;
+  border-color: #b8a797;
+}
+.workspace .entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 12px;
+  border-top: 1px solid #f0e8e0;
+  flex-wrap: wrap;
+}
+.workspace .entry button[aria-pressed="true"] {
+  color: #22684e;
+}
+.workspace .entry button:hover {
+  text-decoration: underline;
+}
+.workspace button:disabled,
+.workspace input:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.workspace h2 {
+  margin-bottom: 12px;
+}
+.workspace article > button {
+  margin-top: 14px;
+}
+.workspace .inbox {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  overflow-wrap: anywhere;
+}
+.workspace .thread {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  text-align: left;
+  border-bottom: 1px solid #efe7dc;
+  border-radius: 12px;
+}
+.workspace .thread[aria-pressed="true"] {
+  background: #def2ec;
+}
+.workspace .inbox > div:first-child {
+  max-height: 510px;
+  overflow: auto;
+}
+.workspace .stat:first-child {
+  background: #40281b;
+}
+@container (max-width:650px) {
+  .workspace .fields,
+  .workspace .inbox {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace .inbox > div:first-child {
+    max-height: 230px;
+  }
+  .workspace .entry button.grow {
+    width: 100%;
+  }
+  .workspace .stat strong {
+    font-size: 17px;
+  }
+}

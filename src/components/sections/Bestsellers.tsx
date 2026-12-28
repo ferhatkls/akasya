@@ -1,18 +1,20 @@
 import Link from "next/link";
 
 import ProductGrid from "@/components/sections/ProductGrid";
-import { HomeList } from "@/data/products";
-export default function Bestsellers() {
+import { catalog } from "@/lib/db";
+export default async function Bestsellers() {
+  const HomeList = (await catalog()).products.filter((p) => p.featured);
+  if (!HomeList.length) return null;
   return (
     <section className="bg-light-surface-container-low py-section reveal-on-scroll">
       <div className="max-w-[1280px] mx-auto px-gutter-xl">
         <div className="flex items-end justify-between gap-gutter-md mb-gutter-xl">
           <div>
             <h2 className="font-headline text-headline-lg text-light-on-surface">
-              Çok Satanlar
+              Öne Çıkanlar
             </h2>
             <p className="font-body text-body-md text-light-on-surface-variant mt-1">
-              Komşularımızın en çok tercih ettiği günlük lezzetler
+              Fırınımızdan seçtiğimiz günlük lezzetler
             </p>
           </div>
           <Link

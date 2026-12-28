@@ -1,0 +1,79 @@
+.operations .metrics,
+.operations .lanes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.operations .lanes section {
+  background: #f6f1e9;
+  padding: 12px;
+  border-radius: 16px;
+  border-top: 4px solid #80abbc;
+  min-width: 0;
+}
+.operations .lanes section:nth-child(2) {
+  border-color: #e8964a;
+}
+.operations .lanes section:nth-child(3) {
+  border-color: #b295c5;
+}
+.operations .lanes section:last-child {
+  border-color: #68ab92;
+}
+.operations .lanes article {
+  margin: 12px 0;
+  padding: 12px;
+  overflow-wrap: anywhere;
+  break-inside: avoid;
+}
+.operations .lanes button {
+  margin-top: 12px;
+}
+.operations .filters :is(input[type="search"], select) {
+  width: auto;
+  flex: 1;
+  min-width: 135px;
+}
+.operations .entry .grow {
+  flex-basis: 185px;
+  overflow-wrap: anywhere;
+}
+.operations .entry img {
+  width: 54px;
+  height: 54px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.operations .entry:first-child {
+  border: 0;
+}
+.operations .line {
+  flex-wrap: wrap;
+}
+.operations :is(input:not([type="checkbox"]), select, textarea) {
+  max-width: 100%;
+}
+.operations .stat strong {
+  font-size: clamp(18px, 2vw, 25px);
+  overflow-wrap: anywhere;
+}
+@container (max-width:890px) {
+  .operations .lanes,
+  .operations .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width:520px) {
+  .operations .lanes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .operations .entry .grow {
+    flex-basis: 65%;
+  }
+}
+@media print {
+  .operations .notice,
+  .operations .lanes button {
+    display: none;
+  }
+}

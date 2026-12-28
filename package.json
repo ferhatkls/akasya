@@ -5,19 +5,21 @@
   "main": "index.js",
   "scripts": {
     "build": "next build --webpack",
-    "start": "next start",
-    "dev": "next dev --webpack"
+    "start": "next start -H localhost -p 3188",
+    "dev": "next dev --webpack -H localhost -p 3188"
   },
   "keywords": [],
   "dependencies": {
     "@fontsource/playfair-display": "^6.0.0",
     "@fontsource/poppins": "^6.0.0",
     "@fontsource/red-hat-mono": "^6.0.0",
+    "@prisma/client": "6.19.3",
     "@tailwindcss/forms": "^0.5.11",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.7.1",
+    "bcryptjs": "^3.0.3",
     "material-symbols": "^0.51.0",
     "next": "^16.5.3",
     "postcss": "^8.5.35",
@@ -27,6 +29,7 @@
     "typescript": "^5.9.3"
   },
   "devDependencies": {
-    "prettier": "^3.10.3"
+    "prettier": "^3.10.3",
+    "prisma": "6.19.3"
   }
 }

@@ -1,0 +1,173 @@
+import Link from "next/link";
+import { requireCustomer, favoriteIds } from "@/lib/customer";
+import { catalog, db, price } from "@/lib/db";
+import { signOut } from "@/app/actions/customer";
+import ProductGrid from "@/components/sections/ProductGrid";
+import { AccountForm } from "./Forms";
+const tabs = [
+  ["profil", "Profilim", "person"],
+  ["adresler", "Adreslerim", "location_on"],
+  ["favoriler", "Favorilerim", "favorite"],
+  ["siparisler", "Siparişlerim", "shopping_bag"],
+];
+async function Content({ tab }: { tab: string }) {
+  const user = await requireCustomer(),
+    customerId = user.id;
+  if (tab === "adresler") {
+    const addresses = await db.address.findMany({
+      where: { customerId },
+      orderBy: { updatedAt: "desc" },
+      select: {
+        title: true,
+        city: true,
+        district: true,
+        details: true,
+        id: true,
+      },
+    });
+    return (
+      <>
+        {addresses.map((a) => (
+          <details
+            className="box"
+            key={a.id + a.title + a.details + a.city + a.district}
+          >
+            <summary className="cursor-pointer font-medium">
+              {a.title} · {a.district}, {a.city} — Düzenle
+            </summary>
+            <AccountForm address={a} />
+          </details>
+        ))}
+        <div className="box">
+          <h3>Yeni adres</h3>
+          <AccountForm key={addresses.length} />
+        </div>
+      </>
+    );
+  }
+  if (tab === "favoriler") {
+    const [ids, { products }] = await Promise.all([favoriteIds(), catalog()]);
+    const items = products.filter((p) => ids.has(p.id));
+    return items.length ? (
+      <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        <ProductGrid mode="Detail" items={items} />
+      </div>
+    ) : (
+      <Empty title="Henüz favori ürününüz yok." />
+    );
+  }
+  if (tab === "siparisler") {
+    const orders = await db.order.findMany({
+      where: { customerId },
+      include: { items: true },
+      orderBy: { createdAt: "desc" },
+    });
+    return orders.length ? (
+      orders.map((o) => (
+        <details className="box" key={o.id}>
+          <summary className="cursor-pointer">
+            #{o.number} · {o.createdAt.toLocaleDateString("tr-TR")} · {o.status}{" "}
+            ·{" "}
+            {price(
+              o.items.reduce(
+                (s, p) => s + p.priceKurus * p.quantity,
+                o.feeKurus,
+              ),
+            )}
+          </summary>
+          {o.items.map((p) => (
+            <p className="my-3" key={p.id}>
+              {p.quantity} × {p.name} · {price(p.priceKurus * p.quantity)}
+            </p>
+          ))}
+          <p>
+            {o.delivery} · {o.slot} · {o.address}
+          </p>
+          <p>
+            {o.method} · {o.payment}
+          </p>
+          <p>Teslimat {price(o.feeKurus)}</p>
+        </details>
+      ))
+    ) : (
+      <Empty title="Henüz siparişiniz yok." />
+    );
+  }
+  return (
+    <div className="box">
+      <h3>Kişisel bilgiler</h3>
+      <small>
+        Üyelik tarihi · {user.createdAt.toLocaleDateString("tr-TR")}
+      </small>
+      <AccountForm
+        profile={{ name: user.name, email: user.email, phone: user.phone }}
+      />
+    </div>
+  );
+}
+function Empty({ title }: { title: string }) {
+  return (
+    <div className="box text-center">
+      <p className="mb-6">{title}</p>
+      <Link href="/urunler" className="cta">
+        Ürünleri keşfet
+      </Link>
+    </div>
+  );
+}
+export default async function Account({
+  searchParams,
+}: {
+  searchParams: Promise<{ bolum?: string }>;
+}) {
+  const user = await requireCustomer(),
+    { bolum } = await searchParams,
+    active = tabs.find((t) => t[0] === bolum) ?? tabs[0];
+  return (
+    <main className="customer wrap">
+      <h1>Hesabım</h1>
+      <div className="account">
+        <aside>
+          <div className="flex items-center gap-3 mb-5">
+            <span className="rounded-full grid place-items-center bg-soft-mint w-11 h-11 shrink-0 font-semibold">
+              {user.name.slice(0, 1).toLocaleUpperCase("tr")}
+            </span>
+            <div className="break-all">
+              <b>{user.name}</b>
+              <small>{user.email}</small>
+            </div>
+          </div>
+          <nav>
+            {tabs.map(([key, label, icon]) => (
+              <Link
+                key={key}
+                aria-current={active[0] === key ? "page" : undefined}
+                href={"/hesabim?bolum=" + key}
+              >
+                <span className="material-symbols-outlined">{icon}</span>
+                {label}
+              </Link>
+            ))}
+            <Link href="/sepet">
+              <span className="material-symbols-outlined">shopping_cart</span>
+              Sepetim
+            </Link>
+          </nav>
+          <form action={signOut}>
+            <button className="underline mt-5">Çıkış yap</button>
+          </form>
+        </aside>
+        <section className="min-w-0">
+          <h2>{active[1]}</h2>
+          {user.demo && (
+            <p className="mb-4 text-sm">
+              Deneme hesabı · Yalnızca örnek iletişim ve adres bilgileri
+              kullanın.
+            </p>
+          )}
+          <Content tab={active[0]} />
+        </section>
+      </div>
+    </main>
+  );
+}

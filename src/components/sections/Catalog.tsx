@@ -1,34 +1,15 @@
 import Link from "next/link";
-import { ProductsList } from "@/data/products";
-export default function Catalog({ category }: { category: string }) {
-  return [
-    "",
-    "ekmek",
-    "simit-pogaca",
-    "borek",
-    "pasta",
-    "tatli",
-    "kurabiye",
-  ].map((id, i) => (
-    <li key={id}>
+import { catalog } from "@/lib/db";
+export default async function Catalog({ category }: { category: string }) {
+  const { products, categories } = await catalog();
+  return [{ slug: "", name: "Tümü" }, ...categories].map(({ slug, name }) => (
+    <li key={slug}>
       <Link
         className="block px-3 py-2 rounded-md hover:bg-cream aria-current:bg-soft-mint text-label-md"
-        aria-current={id === category ? "page" : undefined}
-        href={"/urunler" + (id ? "?kategori=" + id : "")}
-        scroll={false}
+        aria-current={slug === category ? "page" : undefined}
+        href={slug ? "/urunler?kategori=" + slug : "/urunler"}
       >
-        {
-          [
-            "Tümü",
-            "Ekmek",
-            "Simit & Poğaça",
-            "Börek",
-            "Pasta",
-            "Tatlı",
-            "Kurabiye",
-          ][i]
-        }{" "}
-        ({ProductsList.filter((p) => !id || p.category === id).length})
+        {name} ({products.filter((p) => !slug || p.category === slug).length})
       </Link>
     </li>
   ));

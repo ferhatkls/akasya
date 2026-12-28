@@ -1,7 +1,10 @@
+import { customer } from "@/lib/customer";
+import { cart } from "@/lib/cart";
 import Link from "next/link";
 
 import MobileMenu from "./MobileMenu";
-export default function Header() {
+export default async function Header() {
+  const [{ count }, user] = await Promise.all([cart(), customer()]);
   return (
     <header className="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
       <div className="max-w-[1280px] mx-auto px-gutter-xl h-20 flex items-center justify-between gap-gutter-lg">
@@ -72,17 +75,18 @@ export default function Header() {
           <Link
             aria-label="Hesabım"
             className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant transition-colors duration-state-change hover:bg-light-secondary hover:text-light-on-secondary"
-            href="/giris"
+            href={user ? "/hesabim" : "/giris"}
+            title={user?.name ?? "Giriş yap"}
           >
             <span
               aria-hidden="true"
               className="material-symbols-outlined text-[20px]"
             >
-              person
+              {user ? "account_circle" : "person"}
             </span>
           </Link>
           <Link
-            aria-label="Sepetim, 3 ürün"
+            aria-label={"Sepetim, " + count + " ürün"}
             className="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-primary text-light-on-primary transition-opacity duration-state-change hover:opacity-90"
             href="/sepet"
           >
@@ -96,7 +100,7 @@ export default function Header() {
               aria-hidden="true"
               className="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-accent text-on-accent font-label text-label-sm tabular-nums"
             >
-              <span id="header-cart-count">3</span>
+              <span id="header-cart-count">{count}</span>
             </span>
           </Link>
         </div>

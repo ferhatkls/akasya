@@ -1,0 +1,137 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Category {
+  id       String    @id @default(cuid())
+  slug     String    @unique
+  name     String
+  position Int       @default(0)
+  products Product[]
+}
+
+model Product {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  name        String
+  description String
+  priceKurus  Int
+  stock       Int        @default(0)
+  image       String
+  badge       String?
+  featured    Boolean    @default(false)
+  position    Int        @default(0)
+  seasonal    Boolean    @default(false)
+  favorites   Favorite[]
+  cartItems   CartItem[]
+  active      Boolean    @default(true)
+  categoryId  String
+  category    Category   @relation(fields: [categoryId], references: [id])
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([categoryId])
+}
+
+model CartItem {
+  session   String
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity  Int
+  updatedAt DateTime @updatedAt
+
+  @@id([session, productId])
+}
+
+model Customer {
+  id           String            @id @default(cuid())
+  name         String
+  email        String            @unique
+  phone        String?
+  createdAt    DateTime          @default(now())
+  orders       Order[]
+  passwordHash String?
+  demo         Boolean           @default(false)
+  sessions     CustomerSession[]
+  addresses    Address[]
+  favorites    Favorite[]
+}
+
+model Order {
+  id         String      @id @default(cuid())
+  number     String      @unique
+  customerId String
+  customer   Customer    @relation(fields: [customerId], references: [id])
+  status     String
+  payment    String
+  method     String
+  delivery   String
+  address    String
+  slot       String
+  branch     String
+  note       String      @default("")
+  feeKurus   Int         @default(0)
+  createdAt  DateTime    @default(now())
+  items      OrderItem[]
+
+  @@index([customerId])
+}
+
+model OrderItem {
+  id          String @id @default(cuid())
+  orderId     String
+  order       Order  @relation(fields: [orderId], references: [id])
+  name        String
+  image       String
+  description String
+  priceKurus  Int
+  quantity    Int
+
+  @@index([orderId])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  name      String
+  body      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model CustomerSession {
+  tokenHash  String   @id
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+
+  @@index([customerId])
+  @@index([expiresAt])
+}
+
+model Address {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  title      String
+  city       String
+  district   String
+  details    String
+  updatedAt  DateTime @updatedAt
+
+  @@index([customerId])
+}
+
+model Favorite {
+  customerId String
+  productId  String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([customerId, productId])
+}

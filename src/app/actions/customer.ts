@@ -1,0 +1,170 @@
+"use server";
+import { db } from "@/lib/db";
+import {
+  customerCart,
+  hash,
+  requireCustomer,
+  sessionName,
+} from "@/lib/customer";
+import { cookies } from "next/headers";
+import { randomBytes } from "node:crypto";
+import bcrypt from "bcryptjs";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+const field = (f: FormData, key: string) => String(f.get(key) ?? "").trim();
+const attempts = new Map<string, { until: number; count: number }>();
+export async function authenticate(_: string, f: FormData) {
+  const email = field(f, "email").toLowerCase(),
+    password = String(f.get("password") ?? ""),
+    register = field(f, "mode") === "register";
+  if (
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+    email.length > 254 ||
+    !password ||
+    Buffer.byteLength(password) > 72
+  )
+    return "E-posta adresinizi ve şifrenizi kontrol edin.";
+  const now = Date.now();
+  for (const [key, a] of attempts) if (a.until <= now) attempts.delete(key);
+  const attempt = attempts.get(email) ?? { until: now + 300000, count: 0 };
+  if (attempt.count >= 10)
+    return "Çok fazla deneme yapıldı. Beş dakika sonra tekrar deneyin.";
+  attempt.count++;
+  attempts.set(email, attempt);
+  let user = await db.customer.findUnique({ where: { email } });
+  if (register) {
+    if (process.env.NODE_ENV !== "development")
+      return "Kayıt henüz etkin değil.";
+    const name = field(f, "name");
+    if (
+      name.length < 2 ||
+      name.length > 100 ||
+      password.length < 10 ||
+      password !== String(f.get("confirm") ?? "")
+    )
+      return "Adınızı kontrol edin. Şifreler aynı ve en az 10 karakter olmalı.";
+    if (user) return "Bu e-posta ile kayıt yapılamadı. Giriş yapmayı deneyin.";
+    try {
+      user = await db.customer.create({
+        data: {
+          name,
+          email,
+          passwordHash: await bcrypt.hash(password, 12),
+          demo: true,
+        },
+      });
+    } catch {
+      return "Kayıt oluşturulamadı.";
+    }
+  } else if (
+    !user?.passwordHash ||
+    (user.demo && process.env.NODE_ENV !== "development") ||
+    !(await bcrypt.compare(password, user.passwordHash))
+  )
+    return "E-posta adresi veya şifre hatalı.";
+  attempts.delete(email);
+  const jar = await cookies(),
+    guest = jar.get("akasya_cart")?.value,
+    old = jar.get(sessionName)?.value;
+  const token = randomBytes(32).toString("hex"),
+    life = f.has("remember") ? 2592000 : 86400;
+  const customerId = user.id,
+    session = customerCart(customerId);
+  await db.$transaction(
+    async (tx) => {
+      if (old)
+        await tx.customerSession.deleteMany({
+          where: { tokenHash: hash(old) },
+        });
+      await tx.customerSession.deleteMany({
+        where: { customerId, expiresAt: { lte: new Date() } },
+      });
+      await tx.customerSession.create({
+        data: {
+          tokenHash: hash(token),
+          customerId,
+          expiresAt: new Date(Date.now() + life * 1000),
+        },
+      });
+      if (guest) {
+        const source = hash(guest);
+        await tx.$executeRaw`INSERT INTO "CartItem" ("session","productId","quantity","updatedAt")
+SELECT ${session},c."productId",LEAST(c.quantity,p.stock),NOW() FROM "CartItem" c JOIN "Product" p ON p.id=c."productId"
+WHERE c.session=${source} AND p.active AND p.stock>0
+ON CONFLICT ("session","productId") DO UPDATE SET quantity=LEAST("CartItem".quantity+EXCLUDED.quantity,(SELECT stock FROM "Product" WHERE id=EXCLUDED."productId")),"updatedAt"=NOW()`;
+        await tx.cartItem.deleteMany({ where: { session: source } });
+      }
+    },
+    { timeout: 15000 },
+  );
+  jar.delete("akasya_cart");
+  jar.set(sessionName, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: f.has("remember") ? life : undefined,
+  });
+  revalidatePath("/", "layout");
+  redirect(field(f, "next") === "odeme" ? "/odeme" : "/hesabim");
+}
+export async function signOut() {
+  const jar = await cookies(),
+    token = jar.get(sessionName)?.value;
+  if (token)
+    await db.customerSession.deleteMany({ where: { tokenHash: hash(token) } });
+  jar.delete(sessionName);
+  jar.delete("akasya_cart");
+  revalidatePath("/", "layout");
+  redirect("/giris");
+}
+export async function editCustomer(_: string, f: FormData) {
+  const user = await requireCustomer(),
+    mode = field(f, "mode"),
+    customerId = user.id,
+    id = field(f, "id");
+  if (mode === "profile") {
+    const name = field(f, "name"),
+      phone = field(f, "phone");
+    if (
+      name.length < 2 ||
+      name.length > 100 ||
+      (phone && !/^[+0-9() -]{10,22}$/.test(phone))
+    )
+      return "Adınızı ve telefonunuzu kontrol edin.";
+    await db.customer.update({
+      where: { id: customerId },
+      data: { name, phone: phone || null },
+    });
+  } else if (mode === "address") {
+    const data = {
+      title: field(f, "title"),
+      city: field(f, "city"),
+      district: field(f, "district"),
+      details: field(f, "details"),
+    };
+    if (Object.values(data).some((v) => !v || v.length > 400))
+      return "Adres alanlarını kontrol edin.";
+    if (id) await db.address.updateMany({ where: { customerId, id }, data });
+    else await db.address.create({ data: { customerId, ...data } });
+  } else if (mode === "delete")
+    await db.address.deleteMany({ where: { customerId, id } });
+  else return "İşlem geçersiz.";
+  revalidatePath("/", "layout");
+  return mode === "delete" ? "Adres kaldırıldı." : "Kaydedildi.";
+}
+export async function toggleFavorite(f: FormData) {
+  const { id: customerId } = await requireCustomer(),
+    productId = field(f, "id");
+  if (field(f, "remove") === "yes")
+    await db.favorite.deleteMany({ where: { customerId, productId } });
+  else if (
+    await db.product.findFirst({ where: { id: productId, active: true } })
+  )
+    await db.favorite.upsert({
+      where: { customerId_productId: { customerId, productId } },
+      create: { customerId, productId },
+      update: {},
+    });
+  revalidatePath("/", "layout");
+}
