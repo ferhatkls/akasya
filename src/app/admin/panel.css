@@ -3,7 +3,7 @@
   padding: 18px;
   flex: 1;
   font-size: 13px;
-  color: #3b2418;
+  color: #233e30;
 }
 .panel .frame {
   max-width: 1500px;
@@ -34,15 +34,15 @@
   background: white;
 }
 .panel nav a[aria-current] {
-  background: #3b2418;
+  background: #233e30;
   color: white;
 }
 .panel nav b,
 .panel .task b {
-  background: #b0dcd1;
+  background: #dbe5bf;
   border-radius: 8px;
   padding: 2px 7px;
-  color: #3b2418;
+  color: #233e30;
   margin-left: auto;
   font-size: 11px;
 }
@@ -128,7 +128,7 @@
 }
 .panel .tabs button[aria-pressed="true"] {
   background: white;
-  box-shadow: 0 2px 5px #3b241818;
+  box-shadow: 0 2px 5px #233e3018;
   font-weight: 600;
 }
 .panel .stat {
@@ -138,7 +138,7 @@
   display: block;
   font-size: clamp(20px, 2vw, 27px);
   margin-top: 10px;
-  color: #3b2418;
+  color: #233e30;
   letter-spacing: -0.8px;
 }
 .panel .stat:first-child,
@@ -147,7 +147,7 @@
   color: #fff9f0;
 }
 .panel .stat:first-child span {
-  color: #b0dcd1;
+  color: #dbe5bf;
 }
 .panel .bars {
   height: 170px;
@@ -183,7 +183,7 @@
 .panel .bar:hover,
 .panel .bar:focus,
 .panel .bars > div:last-child .bar {
-  background: #e8964a;
+  background: #efb64b;
 }
 .panel .bar span {
   display: none;
@@ -192,7 +192,7 @@
   padding: 4px 7px;
   border-radius: 7px;
   color: white;
-  background: #3b2418;
+  background: #233e30;
   font-size: 11px;
   z-index: 1;
 }

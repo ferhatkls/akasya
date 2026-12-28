@@ -1,3 +1,4 @@
+import "./home.css";
 import Hero from "@/components/sections/Hero";
 import Categories from "@/components/sections/Categories";
 import Bestsellers from "@/components/sections/Bestsellers";
@@ -6,12 +7,12 @@ import Seasonal from "@/components/sections/Seasonal";
 import Delivery from "@/components/sections/Delivery";
 export default function Home() {
   return (
-    <main className="flex-1">
+    <main className="flex-1 akHome">
       <Hero />
       <Categories />
       <Bestsellers />
-      <Story />
       <Seasonal />
+      <Story />
       <Delivery />
     </main>
   );

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { bakery } from "@/lib/bakery";
 
 export default function Branch() {
   return (
@@ -27,22 +27,21 @@ export default function Branch() {
               </span>
               Akasya Unlu Mamulleri
             </span>
-            <h1 className="font-headline text-display-md mt-4">Şubemiz</h1>
+            <h1 className="font-headline text-display-md mt-4">
+              Niksar Fırınımız
+            </h1>
           </div>
           <dl className="rounded-xl bg-white border border-light-outline-variant divide-y divide-light-outline-variant px-gutter-lg">
             {[
-              [
-                "location_on",
-                "Şube konumu",
-                "Yol tarifi için bize ulaşabilirsiniz.",
-              ],
+              ["location_on", "Şube konumu", bakery.address, bakery.google],
               [
                 "schedule",
                 "Çalışma Saatleri",
-                "Gelmeden önce güncel saatleri telefonla teyit edebilirsiniz.",
+                "Güncel açılış ve kapanış saatleri için bizi arayın.",
+                bakery.tel,
               ],
-              ["call", "Telefon", "0541 101 06 60"],
-            ].map(([icon, title, value]) => (
+              ["call", "Telefon", bakery.phone, bakery.tel],
+            ].map(([icon, title, value, href]) => (
               <div key={icon} className="flex gap-4 py-5">
                 <span
                   aria-hidden="true"
@@ -53,24 +52,26 @@ export default function Branch() {
                 <div>
                   <dt className="text-title-md">{title}</dt>
                   <dd className="mt-1 text-body-md text-light-on-surface-variant">
-                    {value}
+                    <a href={href} className="hover:underline">
+                      {value}
+                    </a>
                   </dd>
                 </div>
               </div>
             ))}
           </dl>
-          <Link
+          <a
             className="inline-flex self-start items-center gap-2 rounded-full px-gutter-lg py-3 bg-apricot text-label-lg hover:opacity-90"
-            href="/iletisim"
+            href={bakery.directions}
           >
-            İletişime Geç
+            Yol tarifi al
             <span
               className="material-symbols-outlined text-[18px]"
               aria-hidden="true"
             >
               arrow_forward
             </span>
-          </Link>
+          </a>
         </div>
       </div>
     </main>

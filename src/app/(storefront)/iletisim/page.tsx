@@ -1,4 +1,5 @@
 "use client";
+import { bakery } from "@/lib/bakery";
 import { useActionState } from "react";
 import { sendMessage } from "@/app/actions/message";
 import Link from "next/link";
@@ -20,6 +21,15 @@ export default function Contact() {
             <h2 className="font-headline text-headline-md">
               İletişim Bilgileri
             </h2>
+            <a
+              className="flex items-start gap-gutter-sm hover:underline"
+              href={bakery.directions}
+            >
+              <span aria-hidden className="material-symbols-outlined">
+                location_on
+              </span>
+              <span>{bakery.address}</span>
+            </a>
             <div className="flex items-start gap-gutter-sm">
               <span
                 aria-hidden="true"
@@ -29,7 +39,9 @@ export default function Contact() {
               </span>
               <div>
                 <div className="font-label text-label-md">Telefon</div>
-                <div className="font-body text-body-md">0541 101 06 60</div>
+                <div className="font-body text-body-md">
+                  <a href={bakery.tel}>{bakery.phone}</a>
+                </div>
               </div>
             </div>
             <div className="flex items-start gap-gutter-sm">
@@ -61,7 +73,7 @@ export default function Contact() {
                   className="text-body-md hover:underline"
                   target="_blank"
                   rel="noreferrer"
-                  href="https://www.instagram.com/akasyaunlumamulleri/"
+                  href={bakery.instagram}
                 >
                   @akasyaunlumamulleri
                 </a>

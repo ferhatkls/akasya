@@ -9,15 +9,17 @@ export default function About() {
             Akasya Unlu Mamulleri
           </span>
           <h1 className="font-headline text-display-lg text-light-on-surface text-balance">
-            Mahallemizin Sıcak Fırın Hikayesi
+            Niksar’da bir mahalle fırını
           </h1>
           <p className="font-body text-body-lg text-light-on-surface-variant text-pretty">
-            Akasya Unlu Mamulleri, her sabah taze ekmek kokusuyla güne başlayan
-            komşularımız için kurulmuş bir aile fırınıdır.
+            Bengiler Mahallesi’nde, Cumhuriyet Caddesi üzerindeki fırınımızda
+            sabah simidinden akşam sofrasının ekmeğine kadar günün her saatine
+            bir lezzet bulabilirsiniz.
           </p>
           <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
-            Geleneksel taş fırın ustalığını modern hijyen ve özenle
-            birleştiriyoruz.
+            Vitrinimizdeki ürünleri incelemek için bize uğrayın. Toplu
+            siparişleriniz için telefonla ya da Instagram üzerinden
+            ulaşabilirsiniz.
           </p>
         </div>
         <div className="col-span-6">
@@ -35,7 +37,7 @@ export default function About() {
       <section className="bg-light-secondary text-light-on-secondary py-section">
         <div className="max-w-[1280px] mx-auto px-gutter-xl">
           <h2 className="font-headline text-headline-lg text-center mb-gutter-xl">
-            Fırınımızın Üç Temel İlkesi
+            Akasya’nın tezgâhında
           </h2>
           <div className="grid grid-cols-3 gap-gutter-lg items-stretch">
             <article className="rounded-xl bg-light-surface text-light-on-surface p-gutter-xl border border-light-outline-variant flex flex-col gap-gutter-sm">
@@ -45,12 +47,10 @@ export default function About() {
               >
                 grain
               </span>
-              <h3 className="font-headline text-headline-sm">
-                Doğal Ekşi Maya
-              </h3>
+              <h3 className="font-headline text-headline-sm">Ekmekler</h3>
               <p className="font-body text-body-md text-light-on-surface-variant">
-                Ekmeklerimizi kendi kültürümüz olan ekşi maya ile 24 saat soğuk
-                fermantasyonda dinlendiriyoruz.
+                Kahvaltıdan akşam yemeğine, sofranıza uygun ekmeği ürünlerimiz
+                arasından seçin.
               </p>
             </article>
             <article className="rounded-xl bg-light-surface text-light-on-surface p-gutter-xl border border-light-outline-variant flex flex-col gap-gutter-sm">
@@ -60,12 +60,9 @@ export default function About() {
               >
                 local_fire_department
               </span>
-              <h3 className="font-headline text-headline-sm">
-                Günlük Taş Fırın
-              </h3>
+              <h3 className="font-headline text-headline-sm">Simit ve börek</h3>
               <p className="font-body text-body-md text-light-on-surface-variant">
-                Sabahın ilk ışıklarından akşam saatlerine kadar gün boyu taze
-                partiler halinde pişiriyoruz.
+                Çayın yanına susamlı simit, poğaça veya bir dilim börek alın.
               </p>
             </article>
             <article className="rounded-xl bg-light-surface text-light-on-surface p-gutter-xl border border-light-outline-variant flex flex-col gap-gutter-sm">
@@ -76,11 +73,11 @@ export default function About() {
                 verified
               </span>
               <h3 className="font-headline text-headline-sm">
-                Katkısız Malzeme
+                Pastalar ve tatlılar
               </h3>
               <p className="font-body text-body-md text-light-on-surface-variant">
-                Gerçek tereyağı, taş değirmen unu ve mevsim meyveleri dışında
-                hiçbir katkı maddesi kullanmıyoruz.
+                Kutlamanız için pasta çeşitlerini ve kaç kişilik
+                hazırlayabileceğimizi bize sorun.
               </p>
             </article>
           </div>

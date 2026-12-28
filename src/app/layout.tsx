@@ -7,9 +7,10 @@ import "@fontsource/red-hat-mono/500.css";
 import "material-symbols/outlined.css";
 import "./styles.css";
 export const metadata = {
-  title: "Akasya Unlu Mamulleri · Demo",
-  description: "Akasya Unlu Mamulleri demo mağazası",
-  icons: { icon: "/images/logo/akasya-profil.webp" },
+  title: "Akasya Unlu Mamulleri · Niksar, Tokat",
+  description:
+    "Niksar Bengiler’deki Akasya Unlu Mamulleri’nin ekmek, simit, börek ve tatlı çeşitlerini keşfedin.",
+  icons: { icon: "/images/logo/akasya.svg" },
   robots: { index: false, follow: false },
 };
 export default function Layout({ children }: { children: React.ReactNode }) {

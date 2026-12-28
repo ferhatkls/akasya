@@ -15,7 +15,7 @@
   vertical-align: middle;
 }
 :focus-visible {
-  outline: 3px solid #e8964a;
+  outline: 3px solid #efb64b;
   outline-offset: 3px;
 }
 a,
@@ -30,7 +30,7 @@ img {
 }
 .product-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 12px 28px #3b241812;
+  box-shadow: 0 12px 28px #233e3012;
 }
 .product-card:hover img,
 .group:hover img {
@@ -46,36 +46,11 @@ img {
     translate: 0 0;
   }
 }
-@keyframes zoom {
-  from {
-    transform: scale(1.085);
-  }
-  to {
-    transform: scale(1);
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
   main {
     animation: rise 0.32s ease-out;
   }
-  .hero-zoom-img {
-    animation: zoom 8s ease-out both;
-  }
-  section:has(#hero-img) h1 {
-    animation: rise 0.65s 0.09s both;
-  }
-  section:has(#hero-img) p {
-    animation: rise 0.65s 0.17s both;
-  }
-  section:has(#hero-img) .flex-wrap {
-    animation: rise 0.65s 0.25s both;
-  }
   @supports (animation-timeline: view()) {
-    .hero-zoom-img {
-      animation: zoom linear both;
-      animation-timeline: scroll();
-      animation-range: 0 600px;
-    }
     .reveal-on-scroll,
     .product-card {
       animation: rise linear both;

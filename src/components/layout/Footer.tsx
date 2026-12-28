@@ -1,3 +1,5 @@
+import { bakery } from "@/lib/bakery";
+import Brand from "@/components/layout/Brand";
 import Link from "next/link";
 
 export default function Footer() {
@@ -6,21 +8,11 @@ export default function Footer() {
       <div className="max-w-[1280px] mx-auto px-gutter-xl">
         <div className="grid grid-cols-12 gap-gutter-xl pb-gutter-xl border-b border-light-primary-container">
           <div className="col-span-4 flex flex-col gap-gutter-md">
-            <div className="flex items-center gap-gutter-sm">
-              <div className="w-10 h-10 rounded-full bg-light-secondary flex items-center justify-center text-light-on-secondary">
-                <span
-                  aria-hidden="true"
-                  className="material-symbols-outlined text-[22px]"
-                >
-                  bakery_dining
-                </span>
-              </div>
-              <span className="font-headline text-headline-sm text-light-on-primary">
-                Akasya Unlu Mamulleri
-              </span>
-            </div>
+            <Link href="/">
+              <Brand inverse />
+            </Link>
             <p className="font-body text-body-md text-light-on-primary-container max-w-sm">
-              Mahallemizin günlük taze ekmek, börek ve simit fırını.
+              Niksar’da ekmek, simit ve börekten kutlama pastalarına.
             </p>
           </div>
           <div className="col-span-2 flex flex-col gap-gutter-sm">
@@ -53,10 +45,12 @@ export default function Footer() {
               </Link>
             </h3>
             <p className="font-body text-body-md text-light-on-primary-container">
-              Adres ve çalışma saatleri için bizi arayın.
+              <a href={bakery.directions} className="hover:underline">
+                {bakery.address}
+              </a>
             </p>
             <p className="font-body text-body-md text-light-on-primary-container">
-              0541 101 06 60
+              <a href={bakery.tel}>{bakery.phone}</a>
             </p>
           </div>
           <div className="col-span-3 flex flex-col gap-gutter-sm">
@@ -64,7 +58,9 @@ export default function Footer() {
               Teslimat &amp; Destek
             </h3>
             <p className="font-body text-body-md text-light-on-primary-container">
-              Kurye ile Teslimat &amp; Gel-Al
+              <a href={bakery.instagram} className="hover:underline">
+                @akasyaunlumamulleri
+              </a>
             </p>
             <Link
               className="font-body text-body-md text-accent hover:underline"

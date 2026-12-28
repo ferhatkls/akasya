@@ -1,4 +1,5 @@
 "use client";
+import Brand from "@/components/layout/Brand";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -19,15 +20,7 @@ export default function Nav({ counts }: { counts: Record<string, number> }) {
           className="flex items-center gap-3"
           onClick={() => toggle(false)}
         >
-          <span className="grid place-items-center rounded-full bg-soft-mint w-11 h-11">
-            <Icon name="bakery_dining" />
-          </span>
-          <span>
-            <strong className="font-headline text-2xl block leading-none">
-              Akasya
-            </strong>
-            <small>Unlu Mamulleri</small>
-          </span>
+          <Brand />
         </Link>
         <button
           className="lg:hidden"

@@ -1,35 +1,37 @@
 import { customer } from "@/lib/customer";
 import { cart } from "@/lib/cart";
+import AkasyaSign from "./AkasyaSign";
 import Link from "next/link";
 
 import MobileMenu from "./MobileMenu";
 export default async function Header() {
   const [{ count }, user] = await Promise.all([cart(), customer()]);
   return (
-    <header className="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant">
+    <header className="sticky top-0 z-40 bg-[#fffaf0] border-b border-[#e7dcc5]">
       <div className="max-w-[1280px] mx-auto px-gutter-xl h-20 flex items-center justify-between gap-gutter-lg">
         <Link
           className="flex items-center gap-gutter-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-md"
           href="/"
         >
-          <div className="w-10 h-10 rounded-full bg-light-secondary flex items-center justify-center text-light-on-secondary border border-light-outline-variant">
-            <span
-              aria-hidden="true"
-              className="material-symbols-outlined text-[22px]"
-            >
-              bakery_dining
-            </span>
-          </div>
-          <div className="flex flex-col">
-            <span className="font-headline text-headline-sm text-light-on-surface leading-none">
-              Akasya
-            </span>
-            <span className="font-label text-label-sm text-light-on-surface-variant">
-              Unlu Mamulleri
-            </span>
-          </div>
+          <AkasyaSign
+            fill="#973727"
+            className="w-[174px] max-md:w-[clamp(132px,calc(100vw-180px),158px)]"
+          />
         </Link>
         <MobileMenu />
+        <form role="search" action="/urunler" className="homeSearch hidden">
+          <input
+            type="search"
+            aria-label="Ürünlerde ara"
+            placeholder="Ekmek, simit, pasta ara…"
+            name="q"
+          />
+          <button aria-label="Ara">
+            <span className="material-symbols-outlined" aria-hidden>
+              search
+            </span>
+          </button>
+        </form>
         <nav
           aria-label="Ana menü"
           className="hidden lg:flex items-center gap-gutter-lg"

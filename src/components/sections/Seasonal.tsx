@@ -5,12 +5,10 @@ export default async function Seasonal() {
   const p = (await catalog()).products.find((p) => p.seasonal);
   if (!p) return null;
   return (
-    <section className="max-w-[1280px] mx-auto px-gutter-xl pb-section reveal-on-scroll">
+    <section className="homeSeasonal">
       <div className="rounded-xl bg-light-secondary text-light-on-secondary overflow-hidden grid grid-cols-12 items-center border border-light-outline-variant">
         <div className="col-span-6 p-gutter-xl flex flex-col gap-gutter-md">
-          <span className="self-start px-3 py-1 rounded-full bg-accent text-on-accent font-label text-label-sm">
-            Mevsimlik Seçki
-          </span>
+          <span className="flourLabel">Mevsimlik Seçki</span>
           <h2 className="font-headline text-display-md text-light-on-secondary text-balance">
             {p.name}
           </h2>

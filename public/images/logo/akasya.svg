@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<title>Akasya Unlu Mamulleri</title>
+<circle cx="50" cy="50" r="49" fill="#243f30"/>
+<circle cx="50" cy="50" r="44" fill="none" stroke="#efc777" stroke-width="1.6"/>
+<path fill="#fff9e9" d="M15 71q6-1 9-8l21-48h5l22 49q2 5 9 7v3H52v-3q10-1 7-8L44 28 30 63q-3 7 8 8v3H15Z"/>
+<path d="M24 65Q61 57 77 26" fill="none" stroke="#243f30" stroke-width="8"/>
+<g fill="#bcd48a" stroke="#243f30" stroke-width="1.5">
+<path d="M39 60Q26 47 40 39Q48 51 39 60M49 55Q40 41 52 35Q59 47 49 55M61 46Q54 32 65 27Q70 39 61 46M70 36Q68 22 80 21Q82 32 70 36"/>
+<path d="M40 60Q52 54 60 65Q46 72 40 60M53 53Q67 44 75 55Q63 64 53 53M65 43Q76 33 85 41Q78 51 65 43"/>
+</g>
+<path d="M24 65Q61 57 77 26" fill="none" stroke="#efc777" stroke-width="3" stroke-linecap="round"/>
+<g fill="#f4bd4e"><circle cx="50" cy="82" r="3.6"/><circle cx="40" cy="81" r="2"/><circle cx="60" cy="81" r="2"/></g></svg>
