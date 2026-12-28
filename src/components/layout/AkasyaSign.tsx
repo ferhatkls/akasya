@@ -29,7 +29,7 @@ export default function AkasyaSign(props: SVGProps<SVGSVGElement>) {
         fontWeight="800"
         textLength="214"
         lengthAdjust="spacingAndGlyphs"
-        fill="#233e30"
+        fill="var(--sign-caption, #233e30)"
       >
         UNLU MAMULLERİ
       </text>

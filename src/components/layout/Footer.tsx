@@ -1,77 +1,85 @@
-import { bakery } from "@/lib/bakery";
-import Brand from "@/components/layout/Brand";
 import Link from "next/link";
+import { bakery } from "@/lib/bakery";
+import { documents } from "@/lib/legal";
+import AkasyaSign from "./AkasyaSign";
+import "./footer.css";
+
+const stores: { name: string; icon: string; url?: string }[] = [
+  { name: "App Store", icon: "phone_iphone" },
+  { name: "Google Play", icon: "play_arrow" },
+];
 
 export default function Footer() {
   return (
-    <footer className="bg-light-primary text-light-on-primary pt-section pb-gutter-xl">
-      <div className="max-w-[1280px] mx-auto px-gutter-xl">
-        <div className="grid grid-cols-12 gap-gutter-xl pb-gutter-xl border-b border-light-primary-container">
-          <div className="col-span-4 flex flex-col gap-gutter-md">
+    <footer className="bakeryFooter">
+      <div className="footerWrap">
+        <div className="footerMain">
+          <div className="footerIdentity">
             <Link href="/">
-              <Brand inverse />
+              <AkasyaSign width="195" fill="#fff6dc" />
             </Link>
-            <p className="font-body text-body-md text-light-on-primary-container max-w-sm">
-              Niksar’da ekmek, simit ve börekten kutlama pastalarına.
-            </p>
+            <p>Niksar’ın kalbinde, Bengiler’in mahalle fırını.</p>
+            <a href={bakery.instagram}>
+              <span aria-hidden className="material-symbols-outlined">
+                photo_camera
+              </span>
+              @akasyaunlumamulleri
+            </a>
           </div>
-          <div className="col-span-2 flex flex-col gap-gutter-sm">
-            <h3 className="font-title text-title-md text-light-on-primary mb-1">
-              Menü
-            </h3>
-            <Link
-              className="font-body text-body-md text-light-on-primary-container hover:text-light-on-primary"
-              href="/urunler"
-            >
-              Ürünler
-            </Link>
-            <Link
-              className="font-body text-body-md text-light-on-primary-container hover:text-light-on-primary"
-              href="/hakkimizda"
-            >
-              Hakkımızda
-            </Link>
-            <Link
-              className="font-body text-body-md text-light-on-primary-container hover:text-light-on-primary"
-              href="/siparislerim"
-            >
-              Siparişlerim
-            </Link>
+          <nav aria-label="Mağaza">
+            <h2>Keşfet</h2>
+            <Link href="/urunler">Tüm ürünler</Link>
+            <Link href="/hakkimizda">Hikâyemiz</Link>
+            <Link href="/hesabim">Hesabım</Link>
+            <Link href="/siparislerim">Siparişlerim</Link>
+          </nav>
+          <div>
+            <h2>Fırınımız</h2>
+            <a href={bakery.directions}>{bakery.address}</a>
+            <a href={bakery.tel}>{bakery.phone}</a>
+            <Link href="/subemiz">Şubemiz ve saatler</Link>
+            <Link href="/iletisim">Bize ulaşın ↗</Link>
           </div>
-          <div className="col-span-3 flex flex-col gap-gutter-sm">
-            <h3 className="font-title text-title-md text-light-on-primary mb-1">
-              <Link href="/subemiz" className="hover:underline">
-                Şubemiz &amp; Saatler
-              </Link>
-            </h3>
-            <p className="font-body text-body-md text-light-on-primary-container">
-              <a href={bakery.directions} className="hover:underline">
-                {bakery.address}
-              </a>
+          <div className="footerApp">
+            <h2>Akasya cebinde</h2>
+            <p>
+              {stores.some((s) => s.url)
+                ? "Uygulamamızı indirin."
+                : "Mobil uygulamamız yakında burada."}
             </p>
-            <p className="font-body text-body-md text-light-on-primary-container">
-              <a href={bakery.tel}>{bakery.phone}</a>
-            </p>
-          </div>
-          <div className="col-span-3 flex flex-col gap-gutter-sm">
-            <h3 className="font-title text-title-md text-light-on-primary mb-1">
-              Teslimat &amp; Destek
-            </h3>
-            <p className="font-body text-body-md text-light-on-primary-container">
-              <a href={bakery.instagram} className="hover:underline">
-                @akasyaunlumamulleri
-              </a>
-            </p>
-            <Link
-              className="font-body text-body-md text-accent hover:underline"
-              href="/iletisim"
-            >
-              Bize Ulaşın
-            </Link>
+            <div className="footerStores">
+              {stores.map(({ name, icon, url }) => {
+                const content = (
+                  <>
+                    <span aria-hidden className="material-symbols-outlined">
+                      {icon}
+                    </span>
+                    <span>
+                      <small>{url ? "İndir" : "Yakında"}</small>
+                      {name}
+                    </span>
+                  </>
+                );
+                return url ? (
+                  <a key={name} href={url}>
+                    {content}
+                  </a>
+                ) : (
+                  <span key={name}>{content}</span>
+                );
+              })}
+            </div>
           </div>
         </div>
-        <div className="pt-gutter-lg flex items-center justify-between text-body-sm text-light-on-primary-container">
-          <span>© 2026 Akasya Unlu Mamulleri. Tüm hakları saklıdır.</span>
+        <nav className="footerLegal" aria-label="Yasal bilgiler">
+          {documents.map((d) => (
+            <Link key={d.slug} href={"/yasal/" + d.slug}>
+              {d.title}
+            </Link>
+          ))}
+        </nav>
+        <div className="footerBase">
+          <span>© {new Date().getFullYear()} Akasya Unlu Mamulleri</span>
           <span>Demo mağaza · Gerçek sipariş veya ödeme alınmaz.</span>
         </div>
       </div>

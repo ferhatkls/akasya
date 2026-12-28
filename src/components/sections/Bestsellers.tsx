@@ -1,17 +1,55 @@
+import Image from "next/image";
 import Link from "next/link";
-
-import ProductGrid from "@/components/sections/ProductGrid";
+import Add from "@/components/ui/Add";
+import Favorite from "@/components/ui/Favorite";
 import { catalog } from "@/lib/db";
+
 export default async function Bestsellers() {
-  const HomeList = (await catalog()).products.filter((p) => p.featured);
-  if (!HomeList.length) return null;
+  const products = (await catalog()).products.filter((p) => p.featured);
+  if (!products.length) return null;
+
   return (
-    <section className="homeFeatured">
+    <section className="homeFeatured" aria-labelledby="featured-title">
       <div>
         <span className="flourLabel">Fırından seçtiklerimiz</span>
-        <h2>Öne çıkanlar</h2>
-        <div className="grid grid-cols-4 gap-gutter-lg items-stretch">
-          <ProductGrid items={HomeList} mode="Home" />
+        <h2 id="featured-title">Öne çıkanlar</h2>
+        <div className="featuredShelf">
+          {products.map((p, index) => (
+            <article
+              key={p.id}
+              className={index === 0 ? "featuredLead" : "featuredRow"}
+            >
+              <Link href={"/urun?slug=" + p.slug}>
+                <div className="featuredPhoto">
+                  <Image
+                    fill
+                    sizes={
+                      index === 0 ? "(max-width: 900px) 90vw, 560px" : "145px"
+                    }
+                    src={p.image}
+                    alt=""
+                    className="object-cover"
+                  />
+                  {index === 0 && p.badge && <span>{p.badge}</span>}
+                </div>
+                <div className="featuredInfo">
+                  <h3 className="font-headline">{p.name}</h3>
+                  <p>{p.description}</p>
+                </div>
+              </Link>
+              <div className="featuredFavorite">
+                <Favorite id={p.id} />
+              </div>
+              <div className="featuredBuy">
+                <strong>{p.price}</strong>
+                <Add
+                  id={p.id}
+                  stock={p.stock}
+                  label={index === 0 ? "Sepete ekle" : "＋ Ekle"}
+                />
+              </div>
+            </article>
+          ))}
         </div>
         <Link className="textLink" href="/urunler">
           Tüm ürünleri gör →
