@@ -1,4 +1,5 @@
 "use client";
+import { adminLogout } from "@/app/actions/admin";
 import Brand from "@/components/layout/Brand";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -39,6 +40,15 @@ export default function Nav({ counts }: { counts: Record<string, number> }) {
             <Icon name="north_east" />
           </span>
         </Link>
+        <form action={adminLogout}>
+          <button
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[#973727] hover:bg-white"
+            type="submit"
+          >
+            <Icon name="logout" />
+            Çıkış yap
+          </button>
+        </form>
         {groups.map(([label, items]) => (
           <div key={label}>
             <h3>{label}</h3>

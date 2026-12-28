@@ -1,6 +1,11 @@
 "use client";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { articles, questions } from "@/lib/storeContent";
+import {
+  deleteMessage,
+  replyAdminMessage,
+  setMessageRead,
+} from "./message-actions";
 import { Picture } from "./Settings";
 type Entry = {
   title: string;
@@ -217,208 +222,292 @@ export function Editor({ blog }: { blog: boolean }) {
 type Message = {
   id: string;
   name: string;
+  email: string;
+  phone: string;
+  subject: string;
   body: string;
   read: boolean;
+  hasAccount: boolean;
   date: string;
-  source: string;
+  replies: {
+    id: string;
+    sender: string;
+    body: string;
+    date: string;
+  }[];
 };
-const sources = [
-  "Site formu",
-  "Toptan",
-  "WhatsApp",
-  "Instagram",
-  "E-posta",
-  "Canlı sohbet",
-  "Facebook",
+const quickReplies = [
+  "Sipariş numaranızı paylaşabilir misiniz?",
+  "Saat kaçta teslim almak istersiniz?",
+  "Talebiniz alındı, en kısa sürede dönüş yapacağız.",
 ];
-const examples = [
-  "Yarın saat 10.00 için pasta ayırabilir miyim?",
-  "Toplantı için 60 adet poğaça siparişi verebilir miyiz?",
-  "Şubeden teslim saatimi değiştirebilir miyim?",
-  "Fıstıklı pasta kaç kişilik?",
-  "Siparişimin faturasını alabilir miyim?",
-  "Bugün ekşi mayalı ekmek var mı?",
-  "Pazar günü açık mısınız?",
-].map((body, i) => ({
-  body,
-  id: String(i),
-  source: sources[i],
-  name: [
-    "Ada K.",
-    "Ofis Ekibi",
-    "Can T.",
-    "Elif S.",
-    "Efe D.",
-    "Ada K.",
-    "Deniz B.",
-  ][i],
-  read: i > 1,
-  date: "Bugün 10:0" + i,
-}));
 export function Inbox({ messages }: { messages: Message[] }) {
-  const [demo, toggle] = useState(!messages.length),
-    [q, set] = useState(""),
-    [source, filter] = useState(""),
-    [unread, only] = useState(false),
+  const [q, set] = useState(""),
+    [filter, setFilter] = useState<"all" | "unread" | "read">("all"),
     [id, select] = useState(""),
-    [replies, update] = useState<Record<string, string>>({}),
-    [closed, close] = useState<string[]>([]);
-  const data = demo ? examples : messages,
-    rows = data.filter(
-      (m) =>
-        (!source || m.source === source) &&
-        (!unread || !m.read) &&
-        (m.name + " " + m.body)
-          .toLocaleLowerCase("tr")
-          .includes(q.toLocaleLowerCase("tr")),
-    ),
-    current = rows.find((m) => m.id === id) ?? rows[0];
+    [drafts, setDrafts] = useState<Record<string, string>>({}),
+    [note, notify] = useState(""),
+    [busy, start] = useTransition();
+  const unreadCount = messages.filter((m) => !m.read).length,
+    readCount = messages.length - unreadCount;
+  const rows = messages.filter(
+    (m) =>
+      (filter === "all" || (filter === "unread" ? !m.read : m.read)) &&
+      [
+        m.name,
+        m.email,
+        m.phone,
+        m.subject,
+        m.body,
+        ...m.replies.map((r) => r.body),
+      ]
+        .join(" ")
+        .toLocaleLowerCase("tr")
+        .includes(q.toLocaleLowerCase("tr").trim()),
+  );
+  const current = rows.find((m) => m.id === id) ?? rows[0];
+  const draft = current ? (drafts[current.id] ?? "") : "";
+
+  function mark(messageId: string, read: boolean, feedback?: string) {
+    start(async () => {
+      const error = await setMessageRead(messageId, read);
+      if (error) notify(error);
+      else if (feedback) notify(feedback);
+    });
+  }
+
+  function openMessage(m: Message) {
+    select(m.id);
+    notify("");
+    if (!m.read) mark(m.id, true);
+  }
+
+  function sendReply(e: React.FormEvent) {
+    e.preventDefault();
+    if (!current || !draft.trim()) return;
+    const targetId = current.id,
+      text = draft;
+    start(async () => {
+      const error = await replyAdminMessage(targetId, text);
+      if (error) {
+        notify(error);
+      } else {
+        setDrafts((prev) => ({ ...prev, [targetId]: "" }));
+        notify("Yanıt gönderildi.");
+      }
+    });
+  }
+
+  function remove(messageId: string) {
+    if (!confirm("Bu mesajı ve tüm yanıtlarını silmek istiyor musunuz?"))
+      return;
+    start(async () => {
+      const error = await deleteMessage(messageId);
+      notify(error || "Mesaj silindi.");
+      if (!error && id === messageId) select("");
+    });
+  }
+
   return (
-    <>
-      <div className="tools">
+    <article>
+      <input
+        type="search"
+        placeholder="Kişi, konu veya mesajda ara"
+        aria-label="Mesaj ara"
+        value={q}
+        onChange={(e) => set(e.target.value)}
+      />
+      <div className="tools my-3">
         <button
+          type="button"
           className="tool"
-          aria-pressed={!demo}
-          onClick={() => toggle(false)}
+          aria-pressed={filter === "all"}
+          onClick={() => {
+            setFilter("all");
+            set("");
+          }}
         >
-          Gelen kutusu ({messages.length})
+          Tümü {messages.length}
         </button>
         <button
+          type="button"
           className="tool"
-          aria-pressed={demo}
-          onClick={() => toggle(true)}
+          aria-pressed={filter === "unread"}
+          onClick={() => setFilter("unread")}
         >
-          Örnek konuşmalar
+          Okunmamış {unreadCount}
+        </button>
+        <button
+          type="button"
+          className="tool"
+          aria-pressed={filter === "read"}
+          onClick={() => setFilter("read")}
+        >
+          Okundu {readCount}
         </button>
       </div>
-      <article>
-        <input
-          type="search"
-          placeholder="Kişi veya mesajda ara"
-          aria-label="Mesaj ara"
-          value={q}
-          onChange={(e) => set(e.target.value)}
-        />
-        <div className="tools my-3">
-          <button
-            className="tool"
-            onClick={() => {
-              only(false);
-              filter("");
-              set("");
-            }}
-          >
-            Tümü {data.length}
-          </button>
-          <button
-            className="tool"
-            aria-pressed={unread}
-            onClick={() => only(!unread)}
-          >
-            Okunmamış {data.filter((m) => !m.read).length}
-          </button>
-          {sources.map((s) => (
-            <button
-              className="tool"
-              key={s}
-              aria-pressed={source === s}
-              onClick={() => filter(source === s ? "" : s)}
-            >
-              {s}
-            </button>
-          ))}
-        </div>
-        {current ? (
-          <div className="inbox">
-            <div>
-              {rows.map((m) => (
+      {note && (
+        <p role="status" className="mb-3 text-sm">
+          {note}
+        </p>
+      )}
+      {current ? (
+        <div className="inbox">
+          <div>
+            {rows.map((m) => {
+              const lastBody = m.replies[m.replies.length - 1]?.body ?? m.body;
+              return (
                 <button
+                  type="button"
                   className="thread"
                   aria-pressed={m.id === current.id}
                   key={m.id}
-                  onClick={() => select(m.id)}
+                  onClick={() => openMessage(m)}
                 >
                   {!m.read && "● "}
                   <b>{m.name}</b>
                   <small>
-                    {m.source} · {m.date}
+                    {[
+                      m.subject,
+                      m.hasAccount ? "Üye" : "Misafir",
+                      m.replies.length ? m.replies.length + " yanıt" : "",
+                      m.date,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </small>
-                  {m.body}
+                  <span className="line-clamp-2">{lastBody}</span>
                 </button>
-              ))}
-            </div>
-            <div key={current.id}>
+              );
+            })}
+          </div>
+          <div key={current.id}>
+            <div className="line">
               <h2>{current.name}</h2>
-              <small>
-                {current.source} · {current.date}
-              </small>
-              <p className="bg-cream rounded-xl p-4 my-3">{current.body}</p>
-              {demo &&
-                data
-                  .filter((m) => m.name === current.name && m !== current)
-                  .map((m) => (
-                    <button
-                      className="underline"
-                      key={m.id}
-                      onClick={() => {
-                        filter("");
-                        only(false);
-                        set("");
-                        select(m.id);
-                      }}
-                    >
-                      Diğer mesajı · {m.body}
-                    </button>
-                  ))}
+              <div className="flex gap-2">
+                <span className="badge">
+                  {current.hasAccount ? "Üye" : "Misafir"}
+                </span>
+                <span className="badge">
+                  {current.read ? "Okundu" : "Okunmamış"}
+                </span>
+              </div>
+            </div>
+            <small>
+              {[current.subject, current.email, current.phone, current.date]
+                .filter(Boolean)
+                .join(" · ")}
+            </small>
+
+            <div className="space-y-3 my-4">
+              <div className="bg-cream rounded-xl p-4">
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <b>{current.name}</b>
+                  <small>{current.date}</small>
+                </div>
+                <p className="whitespace-pre-line">{current.body}</p>
+              </div>
+
+              {current.replies.map((r) => {
+                const isAdmin = r.sender === "admin";
+                return (
+                  <div
+                    key={r.id}
+                    className="rounded-xl p-4"
+                    style={{
+                      background: isAdmin ? "#e7f0e6" : "#f6f1ea",
+                      marginLeft: isAdmin ? "20px" : "0",
+                    }}
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <b>{isAdmin ? "Akasya (Yönetici)" : current.name}</b>
+                      <small>{r.date}</small>
+                    </div>
+                    <p className="whitespace-pre-line">{r.body}</p>
+                  </div>
+                );
+              })}
+            </div>
+
+            <form onSubmit={sendReply} className="space-y-3">
               <label>
-                Yanıt taslağı
+                Yanıt yaz
                 <textarea
-                  rows={4}
-                  value={replies[current.id] ?? ""}
+                  rows={3}
+                  maxLength={3000}
+                  required
+                  value={draft}
+                  placeholder="Müşteriye yanıtınızı yazın…"
                   onChange={(e) =>
-                    update({ ...replies, [current.id]: e.target.value })
+                    setDrafts((prev) => ({
+                      ...prev,
+                      [current.id]: e.target.value,
+                    }))
                   }
                 />
               </label>
               <div className="tools">
-                {[
-                  "Sipariş numaranızı paylaşabilir misiniz?",
-                  "Saat kaçta teslim almak istersiniz?",
-                ].map((t) => (
+                {quickReplies.map((t) => (
                   <button
+                    type="button"
                     className="tool"
                     key={t}
-                    onClick={() => update({ ...replies, [current.id]: t })}
+                    onClick={() =>
+                      setDrafts((prev) => ({ ...prev, [current.id]: t }))
+                    }
                   >
                     {t}
                   </button>
                 ))}
-                <button className="tool primary" disabled>
-                  {current.source === "Site formu"
-                    ? "E-postayla yanıtla"
-                    : "Gönder"}
+              </div>
+              <small>
+                {current.hasAccount
+                  ? "Gönderilen yanıt müşterinin Hesabım › Mesajlarım bölümünde anında görünür."
+                  : "Misafir mesajı · Yanıt panele kaydedilir (üye hesabı olmadığından site içi hesap ekranında gösterilmez)."}
+              </small>
+              <div className="tools">
+                <button
+                  type="submit"
+                  className="tool primary"
+                  disabled={busy || !draft.trim()}
+                >
+                  {busy ? "Gönderiliyor…" : "Yanıt gönder"}
                 </button>
                 <button
+                  type="button"
                   className="tool"
+                  disabled={busy}
                   onClick={() =>
-                    close(
-                      closed.includes(current.id)
-                        ? closed.filter((x) => x !== current.id)
-                        : [...closed, current.id],
+                    mark(
+                      current.id,
+                      !current.read,
+                      current.read
+                        ? "Okunmadı olarak işaretlendi."
+                        : "Okundu olarak işaretlendi.",
                     )
                   }
                 >
-                  {closed.includes(current.id)
-                    ? "Yeniden aç"
-                    : "Çözüldü işaretle"}
+                  {current.read ? "Okunmadı işaretle" : "Okundu işaretle"}
+                </button>
+                <button
+                  type="button"
+                  className="tool text-red-800"
+                  disabled={busy}
+                  onClick={() => remove(current.id)}
+                >
+                  Sil
                 </button>
               </div>
-            </div>
+            </form>
           </div>
-        ) : (
-          <p>Bu görünümde mesaj yok.</p>
-        )}
-      </article>
-    </>
+        </div>
+      ) : (
+        <p>
+          {messages.length
+            ? "Bu görünümde mesaj yok."
+            : "Henüz site üzerinden gönderilmiş mesaj yok."}
+        </p>
+      )}
+    </article>
   );
 }

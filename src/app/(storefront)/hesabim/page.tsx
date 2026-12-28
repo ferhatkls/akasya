@@ -4,11 +4,13 @@ import { catalog, db, price } from "@/lib/db";
 import { signOut } from "@/app/actions/customer";
 import ProductGrid from "@/components/sections/ProductGrid";
 import { AccountForm } from "./Forms";
+import { CustomerMessages } from "./Messages";
 const tabs = [
   ["profil", "Profilim", "person"],
   ["adresler", "Adreslerim", "location_on"],
   ["favoriler", "Favorilerim", "favorite"],
   ["siparisler", "Siparişlerim", "shopping_bag"],
+  ["mesajlar", "Mesajlarım", "chat_bubble"],
 ];
 async function Content({ tab }: { tab: string }) {
   const user = await requireCustomer(),
@@ -93,6 +95,32 @@ async function Content({ tab }: { tab: string }) {
       <Empty title="Henüz siparişiniz yok." />
     );
   }
+  if (tab === "mesajlar") {
+    const rows = await db.message.findMany({
+      where: { customerId },
+      include: { replies: { orderBy: { createdAt: "asc" } } },
+      orderBy: { updatedAt: "desc" },
+    });
+    const formatDate = (d: Date) =>
+      d.toLocaleString("tr-TR", { timeZone: "Europe/Istanbul" });
+    return (
+      <CustomerMessages
+        messages={rows.map((m) => ({
+          id: m.id,
+          subject: m.subject,
+          body: m.body,
+          customerRead: m.customerRead,
+          date: formatDate(m.createdAt),
+          replies: m.replies.map((r) => ({
+            id: r.id,
+            sender: r.sender,
+            body: r.body,
+            date: formatDate(r.createdAt),
+          })),
+        }))}
+      />
+    );
+  }
   return (
     <div className="box">
       <h3>Kişisel bilgiler</h3>
@@ -121,7 +149,12 @@ export default async function Account({
   searchParams: Promise<{ bolum?: string }>;
 }) {
   const user = await requireCustomer(),
-    { bolum } = await searchParams,
+    [{ bolum }, unreadMessages] = await Promise.all([
+      searchParams,
+      db.message.count({
+        where: { customerId: user.id, customerRead: false },
+      }),
+    ]),
     active = tabs.find((t) => t[0] === bolum) ?? tabs[0];
   return (
     <main className="customer wrap">
@@ -146,6 +179,11 @@ export default async function Account({
               >
                 <span className="material-symbols-outlined">{icon}</span>
                 {label}
+                {key === "mesajlar" && unreadMessages > 0 && (
+                  <b className="ml-auto rounded-lg bg-[#dbe5bf] px-2 py-0.5 text-xs text-[#233e30]">
+                    {unreadMessages}
+                  </b>
+                )}
               </Link>
             ))}
             <Link href="/sepet">

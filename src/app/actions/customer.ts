@@ -1,4 +1,5 @@
 "use server";
+import { adminEmail } from "@/lib/admin";
 import { db } from "@/lib/db";
 import {
   customerCart,
@@ -31,72 +32,71 @@ export async function authenticate(_: string, f: FormData) {
     return "Çok fazla deneme yapıldı. Beş dakika sonra tekrar deneyin.";
   attempt.count++;
   attempts.set(email, attempt);
-  let user = await db.customer.findUnique({ where: { email } });
+  if (email === adminEmail) return "Bu e-posta ile müşteri işlemi yapılamıyor.";
+  const user = await db.customer.findUnique({ where: { email } });
   if (register) {
-    if (process.env.NODE_ENV !== "development")
-      return "Kayıt henüz etkin değil.";
-    const name = field(f, "name");
-    if (
-      name.length < 2 ||
-      name.length > 100 ||
-      password.length < 10 ||
-      password !== String(f.get("confirm") ?? "")
-    )
-      return "Adınızı kontrol edin. Şifreler aynı ve en az 10 karakter olmalı.";
+    if (password.length < 8) return "Şifreniz en az 8 karakter olmalı.";
     if (user) return "Bu e-posta ile kayıt yapılamadı. Giriş yapmayı deneyin.";
-    try {
-      user = await db.customer.create({
-        data: {
-          name,
-          email,
-          passwordHash: await bcrypt.hash(password, 12),
-          demo: true,
-        },
-      });
-    } catch {
-      return "Kayıt oluşturulamadı.";
-    }
   } else if (
     !user?.passwordHash ||
     (user.demo && process.env.NODE_ENV !== "development") ||
     !(await bcrypt.compare(password, user.passwordHash))
-  )
+  ) {
     return "E-posta adresi veya şifre hatalı.";
-  attempts.delete(email);
+  }
+  const passwordHash = register ? await bcrypt.hash(password, 12) : null;
   const jar = await cookies(),
     guest = jar.get("akasya_cart")?.value,
     old = jar.get(sessionName)?.value;
   const token = randomBytes(32).toString("hex"),
     life = f.has("remember") ? 2592000 : 86400;
-  const customerId = user.id,
-    session = customerCart(customerId);
-  await db.$transaction(
-    async (tx) => {
-      if (old)
+  try {
+    await db.$transaction(
+      async (tx) => {
+        const customerId =
+          user?.id ??
+          (
+            await tx.customer.create({
+              data: {
+                email,
+                name: email.split("@")[0].slice(0, 100),
+                passwordHash,
+              },
+              select: { id: true },
+            })
+          ).id;
+        const session = customerCart(customerId);
+        if (old)
+          await tx.customerSession.deleteMany({
+            where: { tokenHash: hash(old) },
+          });
         await tx.customerSession.deleteMany({
-          where: { tokenHash: hash(old) },
+          where: { customerId, expiresAt: { lte: new Date() } },
         });
-      await tx.customerSession.deleteMany({
-        where: { customerId, expiresAt: { lte: new Date() } },
-      });
-      await tx.customerSession.create({
-        data: {
-          tokenHash: hash(token),
-          customerId,
-          expiresAt: new Date(Date.now() + life * 1000),
-        },
-      });
-      if (guest) {
-        const source = hash(guest);
-        await tx.$executeRaw`INSERT INTO "CartItem" ("session","productId","quantity","updatedAt")
+        await tx.customerSession.create({
+          data: {
+            tokenHash: hash(token),
+            customerId,
+            expiresAt: new Date(Date.now() + life * 1000),
+          },
+        });
+        if (guest) {
+          const source = hash(guest);
+          await tx.$executeRaw`INSERT INTO "CartItem" ("session","productId","quantity","updatedAt")
 SELECT ${session},c."productId",LEAST(c.quantity,p.stock),NOW() FROM "CartItem" c JOIN "Product" p ON p.id=c."productId"
 WHERE c.session=${source} AND p.active AND p.stock>0
 ON CONFLICT ("session","productId") DO UPDATE SET quantity=LEAST("CartItem".quantity+EXCLUDED.quantity,(SELECT stock FROM "Product" WHERE id=EXCLUDED."productId")),"updatedAt"=NOW()`;
-        await tx.cartItem.deleteMany({ where: { session: source } });
-      }
-    },
-    { timeout: 15000 },
-  );
+          await tx.cartItem.deleteMany({ where: { session: source } });
+        }
+      },
+      { timeout: 15000 },
+    );
+  } catch (error) {
+    if ((error as { code?: string }).code === "P2002")
+      return "Bu e-posta ile kayıt yapılamadı. Giriş yapmayı deneyin.";
+    return "İşlem tamamlanamadı. Lütfen tekrar deneyin.";
+  }
+  attempts.delete(email);
   jar.delete("akasya_cart");
   jar.set(sessionName, token, {
     httpOnly: true,

@@ -1,16 +1,8 @@
+import { requireAdmin } from "@/lib/admin";
 import { cache } from "react";
 import { db, price } from "@/lib/db";
-import { headers } from "next/headers";
-import { notFound } from "next/navigation";
-export async function localOnly() {
-  if (
-    process.env.NODE_ENV !== "development" ||
-    (await headers()).get("host") !== "localhost:3188"
-  )
-    notFound();
-}
 export const counters = cache(async () => {
-  await localOnly();
+  await requireAdmin();
   const [siparisler, uretim, mesajlar] = await Promise.all([
     db.order.count({ where: { status: "Yeni" } }),
     db.order.count({
@@ -23,7 +15,7 @@ export const counters = cache(async () => {
   return { siparisler, uretim, mesajlar };
 });
 export const getSales = cache(async () => {
-  await localOnly();
+  await requireAdmin();
   const orders = await db.order.findMany({
     include: { customer: true, items: true },
     orderBy: { createdAt: "desc" },

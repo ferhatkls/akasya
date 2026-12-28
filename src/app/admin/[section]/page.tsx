@@ -1,8 +1,9 @@
+import { requireAdmin } from "@/lib/admin";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { groups } from "../navigation";
 import { catalog } from "@/lib/db";
-import { getSales, localOnly } from "../data";
+import { getSales } from "../data";
 import OrderBook from "../OrderBook";
 import Records from "../Records";
 import Workspace from "../Workspace";
@@ -82,7 +83,7 @@ export default async function Section({
   );
   const item = group?.[1].find(([slug]) => slug === section);
   if (!group || !item) notFound();
-  await localOnly();
+  await requireAdmin();
   const { q, stok, id } = await searchParams;
   return (
     <>

@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/admin";
 import Link from "next/link";
 import Icon from "./Icon";
 import Performance from "./Performance";
@@ -6,6 +7,7 @@ import { catalog } from "@/lib/db";
 import { counters, getSales } from "./data";
 import { money } from "./sales";
 export default async function Dashboard() {
+  await requireAdmin();
   const [{ products }, sales, counts] = await Promise.all([
     catalog(true),
     getSales(),

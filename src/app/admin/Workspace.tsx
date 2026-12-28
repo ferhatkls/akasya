@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/admin";
 import { db, catalog } from "@/lib/db";
 import { Settings, Security, Logs } from "./Settings";
 import { Editor, Inbox } from "./Content";
@@ -44,18 +45,31 @@ async function DashboardReport() {
   );
 }
 async function Messages() {
-  const rows = await db.message.findMany({ orderBy: { createdAt: "desc" } });
+  await requireAdmin();
+  const rows = await db.message.findMany({
+    orderBy: { updatedAt: "desc" },
+    include: { replies: { orderBy: { createdAt: "asc" } } },
+  });
+  const formatDate = (d: Date) =>
+    d.toLocaleString("tr-TR", { timeZone: "Europe/Istanbul" });
   return (
     <Inbox
-      messages={rows.map(({ createdAt, id, body, read, name }) => ({
-        id,
-        body,
-        read,
-        name,
-        date: createdAt.toLocaleString("tr-TR", {
-          timeZone: "Europe/Istanbul",
-        }),
-        source: "Site formu",
+      messages={rows.map((m) => ({
+        id: m.id,
+        body: m.body,
+        read: m.read,
+        name: m.name,
+        email: m.email ?? "",
+        phone: m.phone ?? "",
+        subject: m.subject,
+        hasAccount: Boolean(m.customerId),
+        date: formatDate(m.createdAt),
+        replies: m.replies.map((r) => ({
+          id: r.id,
+          sender: r.sender,
+          body: r.body,
+          date: formatDate(r.createdAt),
+        })),
       }))}
     />
   );
@@ -71,21 +85,31 @@ export default function Workspace({ section }: { section: string }) {
     guvenlik: <Security />,
     loglar: <Logs />,
   };
-  const partial = section === "raporlar" || section === "mesajlar";
+  const partial = section === "raporlar";
   return (
     <div className="workspace" key={section}>
-      <div className="notice" role="note">
-        <b>{partial ? "Kısmi bağlantı" : "Önizleme · API bağlantısı yok"}</b>
-        <p>
-          {section === "raporlar"
-            ? "Sipariş, stok ve mesajlar Supabase’den okunuyor. Fatura, indirim, hazırlık süresi, il ve ziyaretçi verileri bağlı değil."
-            : section === "mesajlar"
-              ? "Site mesajları Supabase’den okunuyor. Örnek konuşmalar ayrıdır. Kanal, yanıt ve durum API’leri bağlı değil. Yanıtlar gönderilmez."
+      {section === "mesajlar" ? (
+        <div className="notice" role="note">
+          <b>E-posta bildirimi henüz bağlı değil</b>
+          <p>
+            Site mesajları ve yanıtlar Supabase’e kaydedilir; üye müşteriler
+            yanıtları Hesabım › Mesajlarım bölümünde görür. Giriş yapmadan
+            yazan misafirlere otomatik e-posta gönderimi Resend / SMTP
+            bağlandığında eklenecek.
+          </p>
+        </div>
+      ) : (
+        <div className="notice" role="note">
+          <b>{partial ? "Kısmi bağlantı" : "Önizleme · API bağlantısı yok"}</b>
+          <p>
+            {section === "raporlar"
+              ? "Sipariş, stok ve mesajlar Supabase’den okunuyor. Fatura, indirim, hazırlık süresi, il ve ziyaretçi verileri bağlı değil."
               : "Örnek içerik gösteriliyor. Değişiklikler yalnızca bu ekranda görünür, kaydedilmez ve mağazaya yansımaz."}{" "}
-          {["guvenlik", "entegrasyonlar", "ayarlar"].includes(section) &&
-            "Gerçek şifre veya API anahtarı girmeyin."}
-        </p>
-      </div>
+            {["guvenlik", "entegrasyonlar", "ayarlar"].includes(section) &&
+              "Gerçek şifre veya API anahtarı girmeyin."}
+          </p>
+        </div>
+      )}
       {screens[section]}
     </div>
   );

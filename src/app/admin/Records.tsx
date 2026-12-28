@@ -1,6 +1,8 @@
+import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 import Table from "./Table";
 export default async function Records({ section }: { section: string }) {
+  await requireAdmin();
   if (section === "musteriler") {
     const rows = await db.customer.findMany({
       orderBy: { createdAt: "desc" },

@@ -1,8 +1,8 @@
+import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 import Trends from "./Trends";
-import { localOnly } from "./data";
 export default async function Performance() {
-  await localOnly();
+  await requireAdmin();
   const hour = 3600000,
     day = 24 * hour;
   const now = new Date(Date.now() + 3 * hour);
