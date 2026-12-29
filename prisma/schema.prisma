@@ -231,3 +231,20 @@ model SitePage {
   data Json
   version Int @default(0)
 }
+
+model StoreSettings {
+  id Int @id @default(1)
+  lowStock Int @default(10)
+  announcement String @default("")
+  showAnnouncement Boolean @default(false)
+  version Int @default(0)
+}
+
+model Activity {
+  id BigInt @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  area String
+  event String
+  target String
+  @@index([createdAt])
+}

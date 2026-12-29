@@ -1,3 +1,4 @@
+import { storeSettings } from "@/lib/store-settings";
 import { requireAdmin } from "@/lib/admin";
 import Link from "next/link";
 import Icon from "./Icon";
@@ -8,10 +9,11 @@ import { counters, getSales } from "./data";
 import { money } from "./sales";
 export default async function Dashboard() {
   await requireAdmin();
-  const [{ products }, sales, counts] = await Promise.all([
+  const [{ products }, sales, counts, settings] = await Promise.all([
     catalog(true),
     getSales(),
     counters(),
+    storeSettings(),
   ]);
   const orders = sales.map((o) => [
     "#" + o.id,
@@ -33,13 +35,9 @@ export default async function Dashboard() {
       <h2>Yapılacaklar</h2>
       <div className="grid gap-3 sm:grid-cols-3 mt-3 mb-7">
         {[
+          [counts.siparisler, "Yeni sipariş", "siparisler"],
           [
-            counts.siparisler,
-            "Yeni sipariş",
-            "siparisler",
-          ],
-          [
-            products.filter((p) => p.stock < 10).length,
+            products.filter((p) => p.stock < settings.lowStock).length,
             "Stoku azalan ürün",
             "urunler?stok=az",
           ],

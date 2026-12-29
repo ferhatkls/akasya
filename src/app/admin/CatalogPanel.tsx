@@ -316,8 +316,14 @@ export default function CatalogPanel({
   categories,
   category,
   low,
+  threshold,
   query,
-}: Data & { category: boolean; low: boolean; query: string }) {
+}: Data & {
+  category: boolean;
+  low: boolean;
+  threshold: number;
+  query: string;
+}) {
   const [q, search] = useState(query),
     [group, filter] = useState(""),
     [state, status] = useState(""),
@@ -337,7 +343,7 @@ export default function CatalogPanel({
         (state === "archive"
           ? !x.categoryId
           : x.active === (state === "live"))) &&
-      (!only || x.stock < 10),
+      (!only || x.stock < threshold),
   );
   const linked = (id: string) => products.filter((x) => x.categoryId === id);
   const options = categories.map((c) => (
@@ -383,7 +389,7 @@ export default function CatalogPanel({
                 Ürün: products.length,
                 Yayında: products.filter((x) => x.active).length,
                 Gizli: products.filter((x) => !x.active).length,
-                "Stok az": products.filter((x) => x.stock < 10).length,
+                "Stok az": products.filter((x) => x.stock < threshold).length,
               }
         }
       />
@@ -656,7 +662,7 @@ export default function CatalogPanel({
                     checked={only}
                     onChange={(e) => limit(e.target.checked)}
                   />{" "}
-                  10 adetten az
+                  {threshold} adetten az
                 </label>
               </>
             )}
@@ -719,7 +725,7 @@ export default function CatalogPanel({
                         ? "Gizli"
                         : !x.stock
                           ? "Tükendi"
-                          : x.stock < 10
+                          : x.stock < threshold
                             ? "Stok az"
                             : "Yayında"}
                     </span>

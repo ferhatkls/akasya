@@ -86,17 +86,6 @@ export const SETTING_GROUPS: { title: string; fields: Field[] }[] = [
     ],
   },
   {
-    title: "Duyuru şeridi",
-    fields: [
-      {
-        key: "announcement_enabled",
-        label: "Duyuru şeridi açık",
-        type: "bool",
-      },
-      { key: "announcement", label: "Duyuru metni" },
-    ],
-  },
-  {
     title: "Ek kargo seçenekleri",
     fields: [
       {
@@ -201,11 +190,6 @@ export const SETTING_GROUPS: { title: string; fields: Field[] }[] = [
         hint: "Ürün etiketine on-siparis eklenen ürünlerde stok 0 iken gösterilir.",
       },
       { key: "return_days", label: "İade süresi (gün)", type: "number" },
-      {
-        key: "low_stock_threshold",
-        label: "Az stok uyarı sınırı",
-        type: "number",
-      },
     ],
   },
   {

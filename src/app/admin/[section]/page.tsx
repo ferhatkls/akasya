@@ -1,3 +1,5 @@
+import { storeSettings } from "@/lib/store-settings";
+import Logs from "../Logs";
 import { actionablePayments, productionStages } from "@/lib/order";
 import { requireAdmin } from "@/lib/admin";
 import Link from "next/link";
@@ -88,6 +90,7 @@ async function Screen({
     return <Coupons categories={data.categories.map((c) => c.name)} />;
   return (
     <CatalogPanel
+      threshold={(await storeSettings()).lowStock}
       key={section + q + stok}
       {...data}
       category={section === "kategoriler"}
@@ -101,7 +104,12 @@ export default async function Section({
   searchParams,
 }: {
   params: Promise<{ section: string }>;
-  searchParams: Promise<{ q?: string; stok?: string; id?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    stok?: string;
+    sayfa?: string;
+    id?: string;
+  }>;
 }) {
   const { section } = await params;
   const group = groups.find(([, items]) =>
@@ -110,14 +118,16 @@ export default async function Section({
   const item = group?.[1].find(([slug]) => slug === section);
   if (!group || !item) notFound();
   await requireAdmin();
-  const { q, stok, id } = await searchParams;
+  const { q, stok, id, sayfa } = await searchParams;
   return (
     <>
       <Link href="/admin">← Genel Bakış</Link>
       <div className="line mt-5">
         <h1>{item[1]}</h1>
       </div>
-      {["Sistem", "İçerik"].includes(group[0]) ? (
+      {section === "loglar" ? (
+        <Logs query={q} page={sayfa} />
+      ) : ["Sistem", "İçerik"].includes(group[0]) ? (
         <Workspace section={section} />
       ) : ["musteriler", "yorumlar"].includes(section) ? (
         <div className="workspace">

@@ -1,20 +1,20 @@
+import { storeSettings } from "@/lib/store-settings";
+import StoreForm from "./StoreForm";
 import SitePages from "./SitePages";
 import SessionList from "./SessionList";
 import ShippingForm from "./ShippingForm";
 import { requireAdmin } from "@/lib/admin";
 import { db, catalog } from "@/lib/db";
 import Security from "./Security";
-import { Settings, Logs } from "./Settings";
+import { Settings } from "./Settings";
 import { Editor, Inbox } from "./Content";
 import { getSales, counters } from "./data";
 import Reports from "./Reports";
 import "./workspace.css";
 async function DashboardReport() {
-  const [sales, { products, categories }, counts] = await Promise.all([
-    getSales(),
-    catalog(true),
-    counters(),
-  ]);
+  const [sales, { products, categories }, counts, settings] = await Promise.all(
+    [getSales(), catalog(true), counters(), storeSettings()],
+  );
   const clients = new Map<string, number>();
   const rows = sales
     .filter((o) => !o.isTest && o.method !== "Telefon")
@@ -34,6 +34,7 @@ async function DashboardReport() {
     });
   return (
     <Reports
+      threshold={settings.lowStock}
       now={Date.now()}
       rows={rows}
       unread={counts.mesajlar}
@@ -83,11 +84,14 @@ async function Messages() {
 async function Shipping() {
   await requireAdmin();
   return (
-    <ShippingForm
-      settings={await db.shippingSettings.findUniqueOrThrow({
-        where: { id: 1 },
-      })}
-    />
+    <>
+      <StoreForm settings={await storeSettings()} />
+      <ShippingForm
+        settings={await db.shippingSettings.findUniqueOrThrow({
+          where: { id: 1 },
+        })}
+      />
+    </>
   );
 }
 
@@ -135,8 +139,6 @@ export default function Workspace({ section }: { section: string }) {
     raporlar: <DashboardReport />,
     ayarlar: <Settings integration={false} />,
     entegrasyonlar: <Settings integration />,
-
-    loglar: <Logs />,
   };
   const partial = section === "raporlar";
   return (

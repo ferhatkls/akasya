@@ -1,12 +1,11 @@
 "use client";
 import { useState } from "react";
 import { services, SETTING_GROUPS, type Field } from "./fields";
-import Table from "./Table";
+
 const defaults: Record<string, string> = {
   store_name: "Akasya Unlu Mamulleri",
   store_tagline: "Her gün fırından taze",
   theme_color: "#3b2418",
-  announcement: "Kargo ücretini sepetinizde görebilirsiniz.",
   store_hours: "07:00 – 20:00",
   home_story_title: "Fırınımızın hikâyesi",
   home_story_text:
@@ -132,42 +131,5 @@ export function Settings({ integration }: { integration: boolean }) {
         )}
       </div>
     </>
-  );
-}
-const logs = [
-  ["10:45", "Mağaza sorumlusu", "Stok güncelledi", "Simit", "192.0.2.1"],
-  [
-    "10:12",
-    "Üretim sorumlusu",
-    "Sipariş durumunu değiştirdi",
-    "Hazırlanıyor",
-    "192.0.2.2",
-  ],
-  ["09:20", "Editör", "Blog yazısı kaydetti", "Ekşi maya", "192.0.2.3"],
-  ["09:05", "Yönetici", "Ayarları kaydetti", "Mağaza bilgileri", "192.0.2.1"],
-  ["08:59", "Yönetici", "Giriş yaptı", "Yönetim paneli", "192.0.2.1"],
-];
-export function Logs() {
-  const [q, set] = useState("");
-  const rows = logs.filter((r) =>
-    r.join(" ").toLocaleLowerCase("tr").includes(q.toLocaleLowerCase("tr")),
-  );
-  return (
-    <article>
-      <label>
-        İşlem kayıtlarında ara
-        <input
-          type="search"
-          value={q}
-          onChange={(e) => set(e.target.value)}
-          placeholder="Yönetici, işlem, kayıt veya IP"
-        />
-      </label>
-      <Table
-        headers={["Tarih", "Yönetici", "İşlem", "Kayıt", "IP"]}
-        rows={rows.map(([t, ...r]) => ["Bugün " + t, ...r])}
-      />
-      {!rows.length && <p>Eşleşen işlem yok.</p>}
-    </article>
   );
 }

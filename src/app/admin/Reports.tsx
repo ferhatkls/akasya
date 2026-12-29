@@ -61,11 +61,13 @@ function download(rows: (string | number)[][]) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 export default function Reports({
+  threshold,
   rows,
   products,
   unread,
   now,
 }: {
+  threshold: number;
   rows: Row[];
   products: {
     name: string;
@@ -104,7 +106,7 @@ export default function Reports({
     };
   });
   const low = products
-    .filter((p) => p.stock < 10)
+    .filter((p) => p.stock < threshold)
     .sort((a, b) => a.stock - b.stock);
   return (
     <>
