@@ -42,8 +42,13 @@ export default async function LegalPage(props: Props) {
           {bakery.phone}
         </a>{" "}
         ·{" "}
-        <Link className="underline" href="/iletisim">
-          İletişim formu
+        <Link
+          className="underline"
+          href={doc.slug === "iptal-iade" ? "/iletisim?konu=iade" : "/iletisim"}
+        >
+          {doc.slug === "iptal-iade"
+            ? "İptal ve iade için iletişim"
+            : "İletişim formu"}
         </Link>
       </address>
     </main>

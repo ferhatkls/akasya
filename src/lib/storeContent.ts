@@ -42,10 +42,10 @@ export const questions = [
     "Sepete git",
   ],
   [
-    "İptal ve iade koşullarını nereden öğrenebilirim?",
-    "Ürünün niteliğine göre değişebilen koşulları ve sorun yaşadığınızda bize nasıl ulaşacağınızı ilgili sayfada bulabilirsiniz.",
-    "/yasal/iptal-iade",
-    "İptal ve iade koşulları",
+    "İptal veya iade için nasıl ulaşabilirim?",
+    "Sipariş numaranızla birlikte fırınımızı doğrudan arayın. Site üzerinden iptal veya iade talebi alınmıyor.",
+    "/iletisim?konu=iade",
+    "İletişim bilgileri",
   ],
 ] as const;
 

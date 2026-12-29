@@ -1,10 +1,9 @@
 "use client";
 import Link from "next/link";
 import { advanceOrder } from "./order-actions";
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import type { Sale } from "./data";
 import { productionStages } from "@/lib/order";
-import { money } from "./sales";
 export function Notice({
   children,
   partial = false,
@@ -144,115 +143,6 @@ export function Board({ tickets: rows }: { tickets: Ticket[] }) {
           );
         })}
       </div>
-    </>
-  );
-}
-const statuses = [
-  "Değerlendiriliyor",
-  "Onaylandı",
-  "Reddedildi",
-  "Ücret İadesi Yapıldı",
-];
-const requests = [
-  "Pasta kutusu hasarlı",
-  "Siparişimde bir paket eksik",
-  "Farklı ürün teslim edildi",
-  "Sipariş iki kez alındı",
-].map((reason, i) => ({
-  reason,
-  id: "ÖR-" + (58 - i),
-  customer: ["Ada K.", "Ela B.", "Can S.", "Ali D."][i],
-  item: [
-    "1 × Kayısılı pasta · 6 kişilik",
-    "1 × Simit · 4’lü paket",
-    "1 × Su böreği · 500 g",
-    "2 × Köy ekmeği · 850 g",
-  ][i],
-  amount: [680, 80, 240, 190][i],
-  status: statuses[i],
-  note: [
-    "",
-    "Talebiniz onaylandı.",
-    "Sipariş içeriği kontrol edildi.",
-    "İade kaydı oluşturuldu.",
-  ][i],
-}));
-export function Returns() {
-  const [rows, set] = useState(requests),
-    [status, filter] = useState(""),
-    [done, mark] = useState("");
-  const list = rows.filter((r) => !status || r.status === status);
-  return (
-    <>
-      <Notice>
-        Örnek talepler gösteriliyor. Durum ve notlar yalnızca bu ekranda
-        değişir. Para iadesi yapılmaz ve müşteriye mesaj gönderilmez.
-      </Notice>
-      <div className="tools">
-        {["", ...statuses].map((s) => (
-          <button
-            className="tool"
-            key={s}
-            aria-pressed={s === status}
-            onClick={() => filter(s)}
-          >
-            {s || "Tümü"} · {rows.filter((r) => !s || s === r.status).length}
-          </button>
-        ))}
-      </div>
-      {done && <p role="status">{done} önizlemesi güncellendi.</p>}
-      {!list.length && <article>Bu durumda iade talebi yok.</article>}
-      {list.map((r) => (
-        <article key={r.id}>
-          <div className="line">
-            <b>
-              #{r.id} · {r.customer}
-            </b>
-            <span className="badge">{r.status}</span>
-          </div>
-          <p>
-            {r.item} · {money(r.amount)}
-          </p>
-          <p className="my-2">
-            <b>Sebep</b> · {r.reason}
-          </p>
-          <form
-            className="fields"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const f = new FormData(e.currentTarget);
-              set(
-                rows.map((x) =>
-                  x === r
-                    ? {
-                        ...r,
-                        status: String(f.get("status")),
-                        note: String(f.get("note")),
-                      }
-                    : x,
-                ),
-              );
-              mark(r.id);
-            }}
-          >
-            <label>
-              Durum
-              <select name="status" defaultValue={r.status}>
-                {statuses.map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Müşteriye görünen not
-              <input name="note" defaultValue={r.note} />
-            </label>
-            <button className="tool primary justify-self-start">
-              Önizlemeye kaydet
-            </button>
-          </form>
-        </article>
-      ))}
     </>
   );
 }

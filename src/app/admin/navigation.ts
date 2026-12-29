@@ -5,7 +5,6 @@ export const groups: [string, [string, string, string][]][] = [
       ["", "Genel Bakış", "grid_view"],
       ["siparisler", "Siparişler", "shopping_bag"],
       ["uretim", "Üretim Kuyruğu", "bakery_dining"],
-      ["iadeler", "İade Talepleri", "undo"],
       ["musteriler", "Müşteriler", "group"],
     ],
   ],

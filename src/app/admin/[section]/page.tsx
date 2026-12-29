@@ -9,7 +9,7 @@ import OrderBook from "../OrderBook";
 import Records from "../Records";
 import Workspace from "../Workspace";
 import CatalogPanel from "../CatalogPanel";
-import { Board, Returns } from "../Operations";
+import { Board } from "../Operations";
 import { Coupons, Gifts } from "../Marketing";
 import "../workspace.css";
 import "../operations.css";
@@ -24,7 +24,6 @@ async function Screen({
   stok?: string;
   id?: string;
 }) {
-  if (section === "iadeler") return <Returns />;
   if (section === "hediye-cekleri") return <Gifts />;
   if (section === "uretim") {
     const sales = await getSales();

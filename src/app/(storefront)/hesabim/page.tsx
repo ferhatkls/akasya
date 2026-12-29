@@ -131,9 +131,9 @@ async function Content({ tab, order }: { tab: string; order?: string }) {
             ))}
           </ol>
           <p>
-            Değişiklik ve iptal talepleriniz için{" "}
-            <Link className="underline" href="/iletisim">
-              bizimle iletişime geçin
+            Sipariş değişikliği, iptal veya iade için{" "}
+            <Link className="underline" href="/iletisim?konu=iade">
+              fırınımızla iletişime geçin
             </Link>
             .
           </p>
