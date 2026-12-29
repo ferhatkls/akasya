@@ -1,18 +1,62 @@
+import { orderStages, paymentStates } from "@/lib/order";
 import Favorite from "@/components/ui/Favorite";
-import { catalog } from "@/lib/db";
+import { catalog, db } from "@/lib/db";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Add from "@/components/ui/Add";
 import ProductGrid from "@/components/sections/ProductGrid";
-export default async function Detail({
-  searchParams,
-}: {
-  searchParams: Promise<{ slug?: string }>;
-}) {
-  const { slug } = await searchParams,
-    { products, categories } = await catalog();
+type Props = { searchParams: Promise<{ slug?: string }> };
+async function productFor({ searchParams }: Props) {
+  const { slug } = await searchParams;
+  const { products, categories } = await catalog();
   const p = slug ? products.find((i) => i.slug === slug) : products[0];
   if (!p) notFound();
+  return { p, products, categories };
+}
+export async function generateMetadata(props: Props) {
+  const { p } = await productFor(props);
+  return {
+    title: p.metaTitle || p.name + " · Akasya Unlu Mamulleri",
+    description: p.metaDescription || p.description || p.name,
+  };
+}
+export default async function Detail(props: Props) {
+  const { p, products, categories } = await productFor(props);
+  const reviews = await db.review.findMany({
+    where: {
+      hidden: false,
+      item: {
+        productId: p.id,
+        order: {
+          status: orderStages[4],
+          OR: [
+            { isTest: false, payment: paymentStates.paid },
+            ...(process.env.NODE_ENV === "development"
+              ? [{ isTest: true, payment: paymentStates.test }]
+              : []),
+          ],
+        },
+      },
+    },
+    select: {
+      stars: true,
+      body: true,
+      createdAt: true,
+      itemId: true,
+      item: { select: { order: { select: { isTest: true } } } },
+    },
+    orderBy: { createdAt: "desc" },
+  });
+  const average = reviews.length
+    ? (
+        reviews.reduce((n, r) => n + r.stars, 0) / reviews.length
+      ).toLocaleString("tr-TR", { maximumFractionDigits: 1 })
+    : null;
+  const details = [
+    ["İçindekiler", p.ingredients],
+    ["Alerjen bilgisi", p.allergens],
+    ["Saklama koşulları", p.storage],
+  ].filter(([, value]) => value);
   return (
     <main className="flex-1 max-w-[1280px] w-full mx-auto px-gutter-xl py-10">
       <Link href="/urunler">← Tüm ürünler</Link>
@@ -36,7 +80,60 @@ export default async function Detail({
             <Add {...p} label="Sepete ekle" />
             <Favorite id={p.id} />
           </div>
+          {details.length > 0 && (
+            <dl className="space-y-4 border-t pt-5">
+              {details.map(([label, value]) => (
+                <div key={label}>
+                  <dt className="font-semibold">{label}</dt>
+                  <dd className="whitespace-pre-line break-words mt-1">
+                    {value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
+      </section>
+      <section className="my-10 space-y-5 border-t pt-8">
+        <h2 className="font-headline text-3xl">Müşteri yorumları</h2>
+        {average ? (
+          <strong>
+            ★ {average} / 5 · {reviews.length} yorum
+          </strong>
+        ) : (
+          <p>Henüz yorum yok.</p>
+        )}
+        <p>
+          Ürünü teslim aldıysanız{" "}
+          <Link className="underline" href="/hesabim?bolum=siparisler">
+            Siparişlerim
+          </Link>{" "}
+          bölümünden değerlendirebilirsiniz.
+        </p>
+        {reviews.map((r) => (
+          <article key={r.itemId} className="rounded-xl border p-5 bg-white">
+            <div className="flex flex-wrap gap-3 items-center">
+              <span
+                aria-label={r.stars + " yıldız"}
+                className="text-xl text-[#9c501e]"
+              >
+                {"★".repeat(r.stars)}
+                {"☆".repeat(5 - r.stars)}
+              </span>
+              <b>
+                {r.item.order.isTest
+                  ? "Test siparişi"
+                  : "Doğrulanmış alışveriş"}
+              </b>
+              <small>
+                {r.createdAt.toLocaleDateString("tr-TR", {
+                  timeZone: "Europe/Istanbul",
+                })}
+              </small>
+            </div>
+            <p className="mt-2 whitespace-pre-line break-words">{r.body}</p>
+          </article>
+        ))}
       </section>
       <h2 className="font-headline text-3xl mb-5">Diğer lezzetler</h2>
       <div className="grid grid-cols-4 gap-5">

@@ -17,6 +17,11 @@ model Category {
 }
 
 model Product {
+  ingredients String?
+  allergens   String?
+  storage     String?
+  metaTitle   String?
+  metaDescription String?
   id          String      @id @default(cuid())
   slug        String      @unique
   name        String
@@ -93,6 +98,7 @@ model Order {
 }
 
 model OrderItem {
+  review        Review?
   id          String  @id @default(cuid())
   orderId     String
   order       Order   @relation(fields: [orderId], references: [id])
@@ -197,4 +203,14 @@ model AdminAccount {
   email        String @unique
   passwordHash String
   version      Int    @default(0)
+}
+
+model Review {
+  itemId    String   @id
+  item      OrderItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  stars     Int
+  body      String
+  createdAt DateTime @default(now())
+  hidden    Boolean  @default(false)
+  @@index([createdAt])
 }

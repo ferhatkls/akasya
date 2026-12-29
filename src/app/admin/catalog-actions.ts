@@ -95,7 +95,23 @@ export async function saveCatalog(data: FormData) {
           return "Fiyat veya stok geçersiz.";
         if (!/^\/images\/[a-zA-Z0-9_/-]+\.(webp|png|jpe?g)$/.test(image))
           return "Katalogdan görsel seçin.";
+        const details = {
+          ingredients: get("ingredients") || null,
+          allergens: get("allergens") || null,
+          storage: get("storage") || null,
+          metaTitle: get("metaTitle") || null,
+          metaDescription: get("metaDescription") || null,
+        };
+        if (
+          (details.ingredients?.length ?? 0) > 3000 ||
+          (details.allergens?.length ?? 0) > 1000 ||
+          (details.storage?.length ?? 0) > 1500 ||
+          (details.metaTitle?.length ?? 0) > 160 ||
+          (details.metaDescription?.length ?? 0) > 320
+        )
+          return "Ürün bilgileri için karakter sınırını kontrol edin.";
         const values = {
+          ...details,
           ...base,
           image,
           priceKurus: Math.round(Number(price) * 100),
@@ -107,8 +123,16 @@ export async function saveCatalog(data: FormData) {
           seasonal: data.has("seasonal"),
           badge: get("badge") || null,
         };
-        if (id) await db.product.update({ where: { id }, data: values });
-        else await db.product.create({ data: values });
+        if (id) {
+          const original = get("originalStock");
+          if (!valid(original)) return "Ürün sayfasını yenileyin.";
+          const saved = await db.product.updateMany({
+            where: { id, stock: Number(original) },
+            data: values,
+          });
+          if (!saved.count)
+            return "Stok değişti. Güncel stoğu kontrol etmek için sayfayı yenileyin.";
+        } else await db.product.create({ data: values });
       } else return "Geçersiz işlem.";
     }
   } catch (e) {

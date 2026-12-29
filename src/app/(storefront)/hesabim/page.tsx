@@ -1,4 +1,5 @@
-import { dhlTracking, orderStages } from "@/lib/order";
+import ReviewForm from "./ReviewForm";
+import { dhlTracking, orderStages, paymentStates } from "@/lib/order";
 import Link from "next/link";
 import { requireCustomer, favoriteIds } from "@/lib/customer";
 import { catalog, db, price } from "@/lib/db";
@@ -65,7 +66,12 @@ async function Content({ tab, order }: { tab: string; order?: string }) {
         customerId,
         ...(process.env.NODE_ENV === "development" ? {} : { isTest: false }),
       },
-      include: { items: true, history: { orderBy: { id: "asc" } } },
+      include: {
+        items: {
+          include: { review: { select: { hidden: true, stars: true } } },
+        },
+        history: { orderBy: { id: "asc" } },
+      },
       orderBy: { createdAt: "desc" },
     });
     return orders.length ? (
@@ -90,9 +96,21 @@ async function Content({ tab, order }: { tab: string; order?: string }) {
             )}
           </summary>
           {o.items.map((p) => (
-            <p className="my-3" key={p.id}>
+            <div className="my-3" key={p.id}>
               {p.quantity} × {p.name} · {price(p.priceKurus * p.quantity)}
-            </p>
+              {o.status === orderStages[4] &&
+                (o.payment === paymentStates.paid || o.isTest) &&
+                (p.review ? (
+                  <small className="block">
+                    {p.review.stars}/5 ·{" "}
+                    {p.review.hidden
+                      ? "Yorumunuz yayından kaldırıldı"
+                      : "Yorumunuz yayında"}
+                  </small>
+                ) : (
+                  <ReviewForm item={p.id} />
+                ))}
+            </div>
           ))}
           <section className="border-y py-4 my-4 space-y-1 break-words">
             <b>

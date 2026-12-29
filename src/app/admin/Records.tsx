@@ -1,3 +1,4 @@
+import Reviews from "./Reviews";
 import { requireAdmin } from "@/lib/admin";
 import { db, price } from "@/lib/db";
 import { paymentStates } from "@/lib/order";
@@ -40,8 +41,7 @@ export default async function Records({
   query?: string;
 }) {
   await requireAdmin();
-  if (section !== "musteriler")
-    return <article>Bu bölüm henüz etkin değil.</article>;
+  if (section === "yorumlar") return <Reviews />;
   if (!id) {
     const rows = await db.customer.findMany({
       orderBy: { createdAt: "desc" },

@@ -36,22 +36,15 @@ function Extra({ category }: { category: boolean }) {
           </>
         ) : (
           <>
-            {[
-              "İngilizce açıklama",
-              "İçindekiler ve alerjenler",
-              "Saklama koşulları",
-              "Meta açıklama",
-            ].map((t) => (
-              <label key={t}>
-                {t}
-                <textarea />
-              </label>
-            ))}
+            <label>
+              İngilizce açıklama
+              <textarea />
+            </label>
             {[
               "Ürün kodu (SKU)",
               "Marka",
               "Etiketler",
-              "Meta başlık",
+
               "Eski fiyat (TL)",
               "Toptan fiyat (TL)",
               "Asgari toptan adet",
@@ -68,7 +61,7 @@ function Extra({ category }: { category: boolean }) {
             </div>
           </>
         )}
-        <Picture label={category ? "Kategori görseli" : "Ek fotoğraflar"} />
+        {category && <Picture label="Kategori görseli" />}
       </div>
     </details>
   );
@@ -373,7 +366,7 @@ export default function CatalogPanel({
       <Notice partial>
         {category
           ? "Kategori ekleyebilir, düzenleyebilir ve silebilirsiniz. Ek alanlar henüz kaydedilmiyor."
-          : "Temel ürün bilgileri, fiyat, stok, kategori ve yayın durumu Supabase’e kaydedilir. Ek alanlar, görsel yükleme ve CSV içe aktarma bağlı değil."}
+          : "Ürün, stok, içerik, alerjen, saklama ve SEO bilgileri Supabase’e kaydedilir. Ek alanlar, görsel yükleme ve CSV içe aktarma bağlı değil."}
       </Notice>
       <Stats
         values={
@@ -485,6 +478,13 @@ export default function CatalogPanel({
                   </label>
                   <label>
                     Stok *
+                    {p && (
+                      <input
+                        type="hidden"
+                        name="originalStock"
+                        value={p.stock}
+                      />
+                    )}
                     <input
                       type="number"
                       name="stock"
@@ -539,6 +539,63 @@ export default function CatalogPanel({
                 </>
               )}
             </div>
+            {!category && (
+              <details className="my-4" open>
+                <summary className="cursor-pointer font-semibold">
+                  Ürün bilgileri ve SEO
+                </summary>
+                <p className="hint">
+                  Yalnızca doğrulanmış bilgileri girin. Boş bırakılan ürün
+                  bilgileri mağazada gösterilmez.
+                </p>
+                <div className="fields">
+                  <label>
+                    İçindekiler
+                    <textarea
+                      name="ingredients"
+                      rows={3}
+                      maxLength={3000}
+                      defaultValue={p?.ingredients ?? ""}
+                    />
+                  </label>
+                  <label>
+                    Alerjen bilgisi
+                    <textarea
+                      name="allergens"
+                      rows={3}
+                      maxLength={1000}
+                      defaultValue={p?.allergens ?? ""}
+                    />
+                  </label>
+                  <label className="wide">
+                    Saklama koşulları
+                    <textarea
+                      name="storage"
+                      maxLength={1500}
+                      defaultValue={p?.storage ?? ""}
+                    />
+                  </label>
+                  <label>
+                    Meta başlık
+                    <input
+                      name="metaTitle"
+                      maxLength={160}
+                      defaultValue={p?.metaTitle ?? ""}
+                      placeholder={p?.name ?? "Ürün adı"}
+                    />
+                  </label>
+                  <label>
+                    Meta açıklama
+                    <textarea
+                      name="metaDescription"
+                      maxLength={320}
+                      defaultValue={p?.metaDescription ?? ""}
+                      placeholder="Ürün açıklaması"
+                    />
+                  </label>
+                </div>
+              </details>
+            )}
             <Extra category={category} />
             <div className="tools">
               <button disabled={busy} className="tool primary">
