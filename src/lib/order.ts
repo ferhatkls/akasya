@@ -13,6 +13,24 @@ export const paymentStates = {
   failed: "Ödeme başarısız",
   refunded: "İade edildi",
   test: "Test ödemesi",
+  manual: "Ödeme takibi yok",
 } as const;
 export const carrier = "DHL Kargo";
-export const orderMethods = ["iyzico", "Test"];
+export const orderMethods = ["iyzico", "Test", "Telefon"];
+
+export const actionablePayments = [
+  paymentStates.paid,
+  paymentStates.test,
+  paymentStates.manual,
+];
+export const dhlTracking = "https://www.dhl.com/tr-tr/home/tracking.html";
+export type ShippingRules = {
+  minimumKurus: number;
+  feeKurus: number;
+  freeFromKurus: number | null;
+};
+export function shippingFee(subtotal: number, rules: ShippingRules) {
+  return rules.freeFromKurus !== null && subtotal >= rules.freeFromKurus
+    ? 0
+    : rules.feeKurus;
+}

@@ -1,4 +1,4 @@
-import { orderStages, productionStages } from "@/lib/order";
+import { actionablePayments, orderStages, productionStages } from "@/lib/order";
 import { requireAdmin } from "@/lib/admin";
 import { cache } from "react";
 import { db, price } from "@/lib/db";
@@ -9,6 +9,7 @@ export const counters = cache(async () => {
     db.order.count({
       where: {
         status: { in: productionStages },
+        payment: { in: actionablePayments },
       },
     }),
     db.message.count({ where: { read: false } }),

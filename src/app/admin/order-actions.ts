@@ -1,8 +1,14 @@
 "use server";
 import { requireAdmin } from "@/lib/admin";
-import { db } from "@/lib/db";
-import { orderStages, paymentStates } from "@/lib/order";
-import { revalidatePath } from "next/cache";
+import { db, catalogTag } from "@/lib/db";
+import {
+  orderStages,
+  actionablePayments,
+  carrier,
+  paymentStates,
+  shippingFee,
+} from "@/lib/order";
+import { revalidatePath, updateTag } from "next/cache";
 import { headers } from "next/headers";
 
 export async function advanceOrder(_: string, data: FormData) {
@@ -18,7 +24,7 @@ export async function advanceOrder(_: string, data: FormData) {
     where: {
       number,
       status,
-      payment: { in: [paymentStates.test, paymentStates.paid] },
+      payment: { in: actionablePayments },
     },
     data: { status: orderStages[index + 1] },
   });
@@ -27,4 +33,123 @@ export async function advanceOrder(_: string, data: FormData) {
   return result.count
     ? ""
     : "Sipariş güncellenemedi. Güncel durumu ve ödeme bilgisini kontrol edin.";
+}
+
+class InvalidOrder extends Error {}
+export async function createPhoneOrder(form: FormData) {
+  await requireAdmin();
+  if ((await headers()).get("origin") !== "http://localhost:3188")
+    return { error: "Yerel erişim gerekli." };
+  const field = (key: string) => String(form.get(key) ?? "").trim();
+  const recipientName = field("recipientName"),
+    recipientPhone = field("recipientPhone"),
+    address = field("address"),
+    note = field("note"),
+    requestId = field("requestId");
+  if (
+    !/^[a-f0-9-]{36}$/.test(requestId) ||
+    recipientName.length < 2 ||
+    recipientName.length > 100 ||
+    !/^\+?[0-9() -]{10,22}$/.test(recipientPhone) ||
+    recipientPhone.replace(/\D/g, "").length < 10 ||
+    !address ||
+    address.length > 500 ||
+    note.length > 500
+  )
+    return { error: "Alıcı adı, telefon ve adresi kontrol edin." };
+  const ids = [
+    ...new Set(
+      [...form.keys()]
+        .filter((k) => k.startsWith("qty:") && Number(field(k)) > 0)
+        .map((k) => k.slice(4)),
+    ),
+  ].sort();
+  if (!ids.length) return { error: "En az bir ürün seçin." };
+  let number: string;
+  try {
+    number = await db.$transaction(
+      async (tx) => {
+        const id = "phone-" + requestId;
+        const existing = await tx.order.findUnique({ where: { id } });
+        if (existing) return existing.number;
+        const products = await tx.product.findMany({
+          where: { id: { in: ids }, active: true },
+          orderBy: { id: "asc" },
+        });
+        if (products.length !== ids.length)
+          throw new InvalidOrder("Ürün listesi değişti. Sayfayı yenileyin.");
+        const items = products.map((p) => {
+          const quantity = Number(field("qty:" + p.id));
+          if (
+            !Number.isSafeInteger(quantity) ||
+            quantity < 1 ||
+            quantity > p.stock
+          )
+            throw new InvalidOrder(p.name + " için stok yetersiz.");
+          if (String(p.priceKurus) !== field("price:" + p.id))
+            throw new InvalidOrder("Fiyat değişti. Sayfayı yenileyin.");
+          return {
+            productId: p.id,
+            name: p.name,
+            image: p.image,
+            description: p.description,
+            priceKurus: p.priceKurus,
+            quantity,
+          };
+        });
+        const subtotal = items.reduce(
+          (n, i) => n + i.quantity * i.priceKurus,
+          0,
+        );
+        const rules = await tx.shippingSettings.findUniqueOrThrow({
+          where: { id: 1 },
+        });
+        const feeKurus = shippingFee(subtotal, rules);
+        if (subtotal < rules.minimumKurus || String(feeKurus) !== field("fee"))
+          throw new InvalidOrder(
+            "Minimum tutarı ve kargo ayarlarını kontrol edip sayfayı yenileyin.",
+          );
+        for (const item of items) {
+          const result = await tx.product.updateMany({
+            where: {
+              id: item.productId,
+              active: true,
+              stock: { gte: item.quantity },
+              priceKurus: item.priceKurus,
+            },
+            data: { stock: { decrement: item.quantity } },
+          });
+          if (!result.count)
+            throw new InvalidOrder("Stok değişti. Ürünleri kontrol edin.");
+        }
+        const order = await tx.order.create({
+          data: {
+            id,
+            recipientName,
+            recipientPhone,
+            recipientEmail: "",
+            address,
+            note,
+            delivery: carrier,
+            feeKurus,
+            method: "Telefon",
+            payment: paymentStates.manual,
+            items: { create: items },
+          },
+        });
+        return order.number;
+      },
+      { isolationLevel: "Serializable", timeout: 20000 },
+    );
+  } catch (error) {
+    return {
+      error:
+        error instanceof InvalidOrder
+          ? error.message
+          : "Sipariş kaydedilemedi. Sipariş listesini ve stoğu kontrol edin.",
+    };
+  }
+  updateTag(catalogTag);
+  revalidatePath("/admin", "layout");
+  return { number };
 }

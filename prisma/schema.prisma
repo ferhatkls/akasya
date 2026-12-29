@@ -68,8 +68,8 @@ model Customer {
 model Order {
   id             String               @id @default(cuid())
   number         String               @unique @default(dbgenerated("('AK-'::text || upper(\"left\"(replace((gen_random_uuid())::text, '-'::text, ''::text), 12)))"))
-  customerId     String
-  customer       Customer             @relation(fields: [customerId], references: [id])
+  customerId     String?
+  customer       Customer? @relation(fields: [customerId], references: [id], onDelete: Restrict)
   status         String               @default("Sipariş alındı")
   payment        String               @default("Ödeme bekleniyor")
   method         String               @default("iyzico")

@@ -1,3 +1,4 @@
+import { dhlTracking, orderStages } from "@/lib/order";
 import Link from "next/link";
 import { requireCustomer, favoriteIds } from "@/lib/customer";
 import { catalog, db, price } from "@/lib/db";
@@ -101,6 +102,16 @@ async function Content({ tab, order }: { tab: string; order?: string }) {
               {o.recipientName} · {o.recipientPhone}
             </p>
             <p>{o.address}</p>
+            {(o.status === orderStages[3] || o.status === orderStages[4]) && (
+              <a
+                href={dhlTracking}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block underline"
+              >
+                DHL’de kargoyu takip et ↗
+              </a>
+            )}
             {o.note && <p>Notunuz · {o.note}</p>}
             <p>
               {o.isTest ? "Test ödemesi · Gerçek ödeme alınmadı." : o.payment}

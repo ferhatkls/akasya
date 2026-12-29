@@ -1,3 +1,4 @@
+import { shippingFee } from "./order";
 import type { ShippingSettings } from "@prisma/client";
 import { price } from "./db";
 import "server-only";
@@ -5,10 +6,7 @@ import { headers } from "next/headers";
 import { hash } from "./customer";
 
 export function quoteShipping(subtotal: number, rules: ShippingSettings) {
-  const feeKurus =
-    rules.freeFromKurus !== null && subtotal >= rules.freeFromKurus
-      ? 0
-      : rules.feeKurus;
+  const feeKurus = shippingFee(subtotal, rules);
   const missing = Math.max(0, rules.minimumKurus - subtotal);
   const freeGap =
     rules.freeFromKurus === null || !feeKurus

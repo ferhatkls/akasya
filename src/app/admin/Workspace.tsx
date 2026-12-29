@@ -14,7 +14,7 @@ async function DashboardReport() {
   ]);
   const clients = new Map<string, number>();
   const rows = sales
-    .filter((o) => !o.isTest)
+    .filter((o) => !o.isTest && o.method !== "Telefon")
     .map((o) => {
       if (!clients.has(o.email)) clients.set(o.email, clients.size + 1);
       return {

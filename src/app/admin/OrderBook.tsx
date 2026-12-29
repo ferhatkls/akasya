@@ -1,7 +1,14 @@
 "use client";
 import { advanceOrder } from "./order-actions";
 import { useActionState, useState, useEffect, useRef } from "react";
-import { carrier, paymentStates, productionStages } from "@/lib/order";
+import PhoneOrder from "./PhoneOrder";
+import {
+  dhlTracking,
+  type ShippingRules,
+  carrier,
+  paymentStates,
+  productionStages,
+} from "@/lib/order";
 import { methods, money, stages } from "./sales";
 import type { Product } from "@/types/product";
 import type { Sale } from "./data";
@@ -28,63 +35,6 @@ function Sheet({
       </div>
       {children}
     </dialog>
-  );
-}
-function Draft({ products }: { products: Product[] }) {
-  const [qty, set] = useState(products.map(() => 0));
-  return (
-    <>
-      <h2>Elle sipariş</h2>
-      <p className="hint">Deneme sepeti · Sipariş oluşturulmaz.</p>
-      <div className="tools my-4">
-        <select aria-label="Teslimat">
-          <option>{carrier}</option>
-        </select>
-        <select aria-label="Ödeme">
-          {methods.map((m) => (
-            <option key={m}>{m}</option>
-          ))}
-        </select>
-      </div>
-      {products.map((p, i) => (
-        <div className="flex items-center gap-3 border-b py-2" key={p.name}>
-          <img src={p.image} alt="" className="thumb" />
-          <span className="flex-1">
-            {p.name}
-            <small>{p.price}</small>
-          </span>
-          <input
-            type="number"
-            min={0}
-            max={99}
-            aria-label={p.name}
-            value={qty[i]}
-            className="w-20"
-            onChange={(e) =>
-              set(
-                qty.map((n, j) =>
-                  j === i
-                    ? Math.min(
-                        99,
-                        Math.max(0, Math.floor(Number(e.target.value))),
-                      )
-                    : n,
-                ),
-              )
-            }
-          />
-        </div>
-      ))}
-      <h2 className="mt-4">
-        Ürün toplamı ·{" "}
-        {money(
-          qty.reduce(
-            (sum, n, i) => sum + (products[i].priceKurus * n) / 100,
-            0,
-          ),
-        )}
-      </h2>
-    </>
   );
 }
 function Detail({ o }: { o: Sale }) {
@@ -148,6 +98,17 @@ function Detail({ o }: { o: Sale }) {
           </b>
           <p>{o.delivery}</p>
           <p>{o.address}</p>
+          {(o.status === stages[3] || o.status === stages[4]) && (
+            <a
+              href={dhlTracking}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block underline"
+            >
+              DHL’de kargoyu takip et ↗
+            </a>
+          )}
+          <small>DHL API · Bağlı değil</small>
         </article>
         <article>
           <h2>Ödeme</h2>
@@ -183,11 +144,13 @@ function Detail({ o }: { o: Sale }) {
 }
 export default function OrderBook({
   products,
+  rules,
   sales,
 
   initial = "",
 }: {
   products: Product[];
+  rules: ShippingRules;
   sales: Sale[];
 
   initial?: string;
@@ -403,7 +366,13 @@ export default function OrderBook({
             </span>
           </span>
           <span>
-            <b>{o.isTest ? "Test siparişi" : o.slot}</b>
+            <b>
+              {o.isTest
+                ? "Test siparişi"
+                : o.method === "Telefon"
+                  ? "Telefon siparişi"
+                  : o.slot}
+            </b>
             <small>{o.delivery}</small>
           </span>
           <span>
@@ -425,7 +394,7 @@ export default function OrderBook({
       {selected && (
         <Sheet close={() => select("")}>
           {selected === "new" ? (
-            <Draft products={products} />
+            <PhoneOrder products={products} rules={rules} onCreated={select} />
           ) : (
             <Detail o={selected} />
           )}

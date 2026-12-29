@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { advanceOrder } from "./order-actions";
+import { useActionState, useState } from "react";
 import type { Sale } from "./data";
-import { carrier, productionStages } from "@/lib/order";
+import { productionStages } from "@/lib/order";
 import { money } from "./sales";
 export function Notice({
   children,
@@ -33,74 +34,53 @@ export function Stats({ values }: { values: Record<string, number | string> }) {
 const columns = productionStages;
 type Ticket = Pick<
   Sale,
-  "id" | "name" | "slot" | "delivery" | "note" | "day" | "time" | "status"
+  | "id"
+  | "name"
+  | "method"
+  | "isTest"
+  | "delivery"
+  | "note"
+  | "day"
+  | "time"
+  | "status"
 > & { items: { name: string; qty: number }[] };
-const examples: Ticket[] = [
-  "Poğaça",
-  "Ekşi mayalı ekmek",
-  "Su böreği",
-  "Fıstıklı pasta",
-].map((name, i) => ({
-  id: "ÖR-" + (24 - i),
-  name: ["Ada K.", "Ela B.", "Can S.", "Ali D."][i],
-  day: "Bugün",
-  time: "08:1" + i,
-  slot: ["12:00", "11:30", "11:00", "10:30"][i],
-  delivery: carrier,
-  note: [
-    "İki ayrı paket",
-    "Dilimlensin",
-    "500 g paket",
-    "Pasta yazısı: İyi ki doğdun!",
-  ][i],
-  status: columns[i % columns.length],
-  items: [{ name, qty: [8, 2, 3, 1][i] }],
-}));
-export function Board({ tickets }: { tickets: Ticket[] }) {
-  const [demo, set] = useState(false),
-    [changes, move] = useState<Record<string, number>>({}),
-    [delivery, filter] = useState("");
-  const rows = (demo ? examples : tickets)
-    .filter((t) => !delivery || t.delivery === delivery)
-    .map((t) => ({
-      ...t,
-      stage: changes[t.id] ?? columns.findIndex((stage) => stage === t.status),
-    }))
-    .filter((t) => t.stage >= 0)
-    .sort((a, b) => a.slot.localeCompare(b.slot));
+function ProductionAction({
+  ticket,
+  stage,
+}: {
+  ticket: Ticket;
+  stage: number;
+}) {
+  const [error, submit, busy] = useActionState(advanceOrder, "");
+  if (stage === columns.length - 1)
+    return (
+      <Link
+        className="tool primary"
+        href={"/admin/siparisler?id=" + encodeURIComponent(ticket.id)}
+      >
+        Kargo işlemleri ↗
+      </Link>
+    );
+  return (
+    <form action={submit}>
+      <input type="hidden" name="number" value={ticket.id} />
+      <input type="hidden" name="status" value={ticket.status} />
+      <button className="tool primary" disabled={busy}>
+        {busy
+          ? "Kaydediliyor…"
+          : stage === 0
+            ? "Hazırlığa al"
+            : "Paketlendi olarak işaretle"}
+      </button>
+      {error && <p role="alert">{error}</p>}
+    </form>
+  );
+}
+export function Board({ tickets: rows }: { tickets: Ticket[] }) {
   return (
     <>
-      <Notice partial>
-        Aktif siparişler Supabase’den okunur. Aşama değişiklikleri ve teslim
-        işlemi bağlı değil. Örnek pano mağaza verilerini değiştirmez.
-      </Notice>
       <div className="tools">
-        {[false, true].map((d) => (
-          <button
-            key={String(d)}
-            className="tool"
-            aria-pressed={demo === d}
-            onClick={() => {
-              set(d);
-              move({});
-            }}
-          >
-            {d ? "Örnek pano" : "Üretim kuyruğu"}
-          </button>
-        ))}
-        <select
-          aria-label="Teslimat"
-          value={delivery}
-          onChange={(e) => filter(e.target.value)}
-        >
-          <option value="">Tüm teslimatlar</option>
-          <option>{carrier}</option>
-        </select>
-        {demo && (
-          <button className="tool" onClick={() => move({})}>
-            Sıfırla
-          </button>
-        )}
+        <span>En eski siparişler önce gösterilir.</span>
         <button className="tool" onClick={() => window.print()}>
           Yazdır
         </button>
@@ -109,14 +89,14 @@ export function Board({ tickets }: { tickets: Ticket[] }) {
         values={{
           "Hattaki sipariş": rows.length,
           "Hazırlanacak adet": rows
-            .filter((t) => t.stage < 2)
+            .filter((t) => t.status !== columns[2])
             .reduce((n, t) => n + t.items.reduce((a, i) => a + i.qty, 0), 0),
-          Paketlendi: rows.filter((t) => t.stage === 2).length,
+          Paketlendi: rows.filter((t) => t.status === columns[2]).length,
         }}
       />
       <div className="lanes">
         {columns.map((title, i) => {
-          const group = rows.filter((t) => t.stage === i);
+          const group = rows.filter((t) => t.status === title);
           return (
             <section key={title}>
               <div className="line">
@@ -137,40 +117,27 @@ export function Board({ tickets }: { tickets: Ticket[] }) {
               )}
               {group.map((t) => (
                 <article key={t.id}>
-                  {demo ? (
-                    <b>#{t.id}</b>
-                  ) : (
-                    <Link
-                      className="underline"
-                      href={"/admin/siparisler?id=" + encodeURIComponent(t.id)}
-                    >
-                      #{t.id} ↗
-                    </Link>
+                  <Link
+                    className="underline"
+                    href={"/admin/siparisler?id=" + encodeURIComponent(t.id)}
+                  >
+                    #{t.id} ↗
+                  </Link>{" "}
+                  {t.method === "Telefon" && (
+                    <span className="badge">Telefon</span>
                   )}
+                  {t.isTest && <span className="badge">Test</span>}
                   <small>
                     {t.name} · {t.day} {t.time}
                   </small>
-                  <p className="my-3 font-semibold">
-                    {t.slot} · {t.delivery}
-                  </p>
+                  <p className="my-3 font-semibold">{t.delivery}</p>
                   {t.items.map((p, j) => (
                     <p key={j}>
                       {p.qty} × {p.name}
                     </p>
                   ))}
                   {t.note && <p className="order-note my-3">{t.note}</p>}
-                  {demo && i < columns.length - 1 ? (
-                    <button
-                      className="tool primary"
-                      onClick={() => move({ ...changes, [t.id]: i + 1 })}
-                    >
-                      {["Hazırlığa al", "Paketlendi işaretle"][i]}
-                    </button>
-                  ) : (
-                    <button disabled className="tool">
-                      {columns[i + 1] ?? "DHL Kargo’ya ver"}
-                    </button>
-                  )}
+                  <ProductionAction ticket={t} stage={i} />
                 </article>
               ))}
             </section>
@@ -194,7 +161,7 @@ const requests = [
 ].map((reason, i) => ({
   reason,
   id: "ÖR-" + (58 - i),
-  customer: examples[i].name,
+  customer: ["Ada K.", "Ela B.", "Can S.", "Ali D."][i],
   item: [
     "1 × Kayısılı pasta · 6 kişilik",
     "1 × Simit · 4’lü paket",

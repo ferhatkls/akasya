@@ -19,7 +19,7 @@ export default async function Performance() {
   const since = { gte: new Date(months[0]) };
   const [sales, customers] = await Promise.all([
     db.order.findMany({
-      where: { createdAt: since, isTest: false },
+      where: { createdAt: since, isTest: false, method: { not: "Telefon" } },
       select: {
         createdAt: true,
         payment: true,

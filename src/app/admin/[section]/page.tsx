@@ -1,9 +1,9 @@
-import { productionStages } from "@/lib/order";
+import { actionablePayments, productionStages } from "@/lib/order";
 import { requireAdmin } from "@/lib/admin";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { groups } from "../navigation";
-import { catalog } from "@/lib/db";
+import { db, catalog } from "@/lib/db";
 import { getSales } from "../data";
 import OrderBook from "../OrderBook";
 import Records from "../Records";
@@ -31,12 +31,29 @@ async function Screen({
     return (
       <Board
         tickets={sales
-          .filter((o) => productionStages.some((stage) => stage === o.status))
+          .reverse()
+          .filter(
+            (o) =>
+              actionablePayments.some((v) => v === o.payment) &&
+              productionStages.some((stage) => stage === o.status),
+          )
           .map(
-            ({ id, name, slot, delivery, note, day, time, status, items }) => ({
+            ({
               id,
               name,
-              slot,
+              method,
+              isTest,
+              delivery,
+              note,
+              day,
+              time,
+              status,
+              items,
+            }) => ({
+              id,
+              name,
+              method,
+              isTest,
               delivery,
               note,
               day,
@@ -49,9 +66,22 @@ async function Screen({
     );
   }
   if (section === "siparisler") {
-    const [data, sales] = await Promise.all([catalog(true), getSales()]);
+    const [data, sales, rules] = await Promise.all([
+      catalog(true),
+      getSales(),
+      db.shippingSettings.findUniqueOrThrow({
+        where: { id: 1 },
+        select: { minimumKurus: true, feeKurus: true, freeFromKurus: true },
+      }),
+    ]);
     return (
-      <OrderBook products={data.products} sales={sales} initial={id} key={id} />
+      <OrderBook
+        rules={rules}
+        products={data.products.filter((p) => p.active)}
+        sales={sales}
+        initial={id}
+        key={id}
+      />
     );
   }
   const data = await catalog(true);
