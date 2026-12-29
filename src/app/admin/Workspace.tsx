@@ -1,3 +1,4 @@
+import SitePages from "./SitePages";
 import SessionList from "./SessionList";
 import ShippingForm from "./ShippingForm";
 import { requireAdmin } from "@/lib/admin";
@@ -90,7 +91,38 @@ async function Shipping() {
   );
 }
 
+async function BlogAdmin() {
+  await requireAdmin();
+  const [posts, products] = await Promise.all([
+    db.blogPost.findMany({ orderBy: [{ createdAt: "desc" }, { id: "asc" }] }),
+    db.product.findMany({ select: { image: true } }),
+  ]);
+  const images = Array.from(
+    new Set([...products, ...posts].map((p) => p.image)),
+  );
+  return (
+    <Editor
+      posts={posts.map(({ createdAt, updatedAt, ...p }) => ({
+        ...p,
+        version: updatedAt.toISOString(),
+      }))}
+      images={images}
+    />
+  );
+}
 export default function Workspace({ section }: { section: string }) {
+  if (section === "sayfalar")
+    return (
+      <div className="workspace">
+        <SitePages />
+      </div>
+    );
+  if (section === "blog")
+    return (
+      <div className="workspace">
+        <BlogAdmin />
+      </div>
+    );
   if (section === "guvenlik")
     return (
       <div className="workspace">
@@ -99,8 +131,6 @@ export default function Workspace({ section }: { section: string }) {
       </div>
     );
   const screens: Record<string, React.ReactNode> = {
-    blog: <Editor blog />,
-    sayfalar: <Editor blog={false} />,
     mesajlar: <Messages />,
     raporlar: <DashboardReport />,
     ayarlar: <Settings integration={false} />,

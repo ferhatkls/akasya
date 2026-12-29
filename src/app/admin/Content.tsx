@@ -1,72 +1,23 @@
 "use client";
 import { useState, useTransition } from "react";
-import { articles, questions } from "@/lib/storeContent";
+
 import {
   deleteMessage,
   replyAdminMessage,
   setMessageRead,
 } from "./message-actions";
-import { Picture } from "./Settings";
+import { writePost } from "./blog-actions";
 type Entry = {
+  id?: string;
+  version?: string;
+  category?: string;
+  image?: string;
   title: string;
   slug: string;
   content: string;
   excerpt: string;
   live: boolean;
 };
-const posts: Entry[] = [
-  ...articles.map(({ title, slug, excerpt, sections }) => ({
-    title,
-    slug,
-    excerpt,
-    live: true,
-    content: sections
-      .map(([heading, text]) => "## " + heading + "\n" + text)
-      .join("\n\n"),
-  })),
-  {
-    title: "Özel gün pastası seçerken",
-    slug: "ozel-gun-pastasi",
-    excerpt:
-      "Kişi sayısı, teslim saati ve pasta yazısı için küçük bir sipariş rehberi.",
-    content:
-      "## Kaç kişilik pasta almalıyım?\nÜrün açıklamasındaki porsiyon bilgisine bakın. Pasta yazısını sipariş notuna ekleyin.",
-    live: false,
-  },
-];
-const pages: Entry[] = [
-  [
-    "Hakkımızda",
-    "hakkimizda",
-    "## Akasya Unlu Mamulleri\nHer sabah taze ekmek, simit ve börek hazırlıyoruz.",
-  ],
-  [
-    "Şubemiz",
-    "subemiz",
-    "## Şubemiz\nBengiler Mahallesi, Cumhuriyet Caddesi, Niksar.",
-  ],
-  [
-    "İletişim",
-    "iletisim",
-    "## Bize ulaşın\nÜrünler ve özel siparişler için iletişim formunu kullanabilirsiniz.",
-  ],
-  [
-    "Teslimat ve iade",
-    "teslimat-iade",
-    "## Teslimat\nOnline siparişlerde yalnızca DHL Kargo ile adrese teslimat yapılır.",
-  ],
-  [
-    "Sık sorulan sorular",
-    "sss",
-    questions.map(([q, a]) => "## " + q + "\n" + a).join("\n\n"),
-  ],
-].map(([title, slug, content]) => ({
-  title,
-  slug,
-  content,
-  excerpt: "",
-  live: true,
-}));
 const empty: Entry = {
   title: "",
   slug: "",
@@ -83,28 +34,71 @@ function slugify(s: string) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 }
-export function Editor({ blog }: { blog: boolean }) {
-  const [list, save] = useState(blog ? posts : pages),
-    [index, pick] = useState(0),
-    [draft, set] = useState(list[0]),
-    [note, notify] = useState("");
+export function Editor({
+  posts = [],
+  images = [],
+}: {
+  posts?: Entry[];
+  images?: string[];
+}) {
+  const list = posts;
+  const [selected, select] = useState<string | null>(null);
+  const [changes, set] = useState<Entry | null>(null);
+  const index =
+    selected === null
+      ? list.length
+        ? 0
+        : -1
+      : list.findIndex((p) => (p.id ?? p.slug) === selected);
+  const draft = changes ?? list[index] ?? empty;
+  const [note, notify] = useState("");
+  const [busy, start] = useTransition();
   function choose(i: number) {
-    pick(i);
-    set(list[i] ?? empty);
+    if (busy) return;
+    select(list[i]?.id ?? list[i]?.slug ?? "");
+    set(null);
     notify("");
+  }
+  function persist(entry: Entry, remove = false) {
+    if (
+      remove &&
+      !window.confirm("“" + entry.title + "” kalıcı olarak silinsin mi?")
+    )
+      return;
+    const data = new FormData();
+    for (const [k, v] of Object.entries(entry))
+      if (typeof v === "string") data.set(k, v);
+    if (entry.live) data.set("live", "true");
+    if (remove) data.set("action", "remove");
+    start(async () => {
+      const result = await writePost(data);
+      if (result.error) {
+        notify(result.error);
+        return;
+      }
+      select(result.saved || null);
+      set(null);
+      notify(
+        remove
+          ? "Yazı silindi."
+          : entry.live
+            ? "Yazı yayınlandı."
+            : "Taslak kaydedildi.",
+      );
+    });
   }
   const slug = draft.slug || slugify(draft.title);
   return (
     <>
       <article>
         <div className="line">
-          <h2>{blog ? "Blog yazıları" : "İçerik sayfaları"}</h2>
+          <h2>Blog yazıları</h2>
           <button className="tool primary" onClick={() => choose(list.length)}>
-            + Yeni {blog ? "yazı" : "sayfa"}
+            + Yeni yazı
           </button>
         </div>
         {list.map((p, i) => (
-          <div key={i} className="entry">
+          <div key={p.id ?? i} className="entry">
             <button
               className="grow text-left"
               aria-pressed={i === index}
@@ -112,76 +106,104 @@ export function Editor({ blog }: { blog: boolean }) {
             >
               <b>{p.title}</b>
               <small>
-                /{blog ? "blog/" : ""}
+                /blog/
                 {p.slug}
               </small>
             </button>
-            <span>{blog ? (i === 0 ? "Bugün" : "Dün") : ""}</span>
+            <span>
+              {p.version
+                ? new Date(p.version).toLocaleDateString("tr-TR", {
+                    timeZone: "Europe/Istanbul",
+                  })
+                : ""}
+            </span>
             <span className="badge">{p.live ? "Yayında" : "Taslak"}</span>
             <button onClick={() => choose(i)}>Düzenle</button>
-            <button
-              onClick={() => {
-                const next = list.filter((_, j) => i !== j);
-                save(next);
-                pick(0);
-                set(next[0] ?? empty);
-                notify("Önizlemeden kaldırıldı.");
-              }}
-            >
+            <button disabled={busy} onClick={() => persist(p, true)}>
               Sil
             </button>
           </div>
         ))}
       </article>
       <article key={index}>
-        <h2>{index === list.length ? "Yeni içerik" : draft.title}</h2>
-        <div className="fields">
-          <label>
-            Başlık *
-            <input
-              value={draft.title}
-              onChange={(e) => set({ ...draft, title: e.target.value })}
-            />
-          </label>
-          <label>
-            Adres (slug)
-            <input
-              value={draft.slug}
-              placeholder={slug || "Başlıktan oluşturulur"}
-              onChange={(e) => set({ ...draft, slug: slugify(e.target.value) })}
-            />
-          </label>
-          {blog && (
+        <fieldset disabled={busy}>
+          <h2>{index < 0 ? "Yeni içerik" : draft.title}</h2>
+          <div className="fields">
+            <label>
+              Başlık *
+              <input
+                value={draft.title}
+                onChange={(e) => set({ ...draft, title: e.target.value })}
+              />
+            </label>
+            <label>
+              Adres (slug)
+              <input
+                value={draft.slug}
+                placeholder={slug || "Başlıktan oluşturulur"}
+                onChange={(e) =>
+                  set({ ...draft, slug: slugify(e.target.value) })
+                }
+              />
+            </label>
             <label className="wide">
-              Özet · {draft.excerpt.length} / 170 karakter
+              Özet · {draft.excerpt.length} karakter
               <textarea
                 value={draft.excerpt}
                 onChange={(e) => set({ ...draft, excerpt: e.target.value })}
               />
             </label>
-          )}
-          <label className="wide">
-            İçerik *
-            <small>
-              Markdown · ## Başlık, **kalın**, - liste, [metin](/yol)
-            </small>
-            <textarea
-              rows={10}
-              value={draft.content}
-              onChange={(e) => set({ ...draft, content: e.target.value })}
-            />
-          </label>
-          {blog && <Picture label="Kapak fotoğrafı" />}
-          <label>
-            <input
-              type="checkbox"
-              checked={draft.live}
-              onChange={(e) => set({ ...draft, live: e.target.checked })}
-            />{" "}
-            Yayında
-          </label>
-        </div>
-        {blog && (
+            <label className="wide">
+              İçerik *
+              <small>
+                Markdown · ## Başlık, **kalın**, - liste, [metin](/yol)
+              </small>
+              <textarea
+                rows={10}
+                value={draft.content}
+                onChange={(e) => set({ ...draft, content: e.target.value })}
+              />
+            </label>
+            <>
+              <label>
+                Kategori *
+                <input
+                  value={draft.category ?? ""}
+                  maxLength={80}
+                  onChange={(e) => set({ ...draft, category: e.target.value })}
+                />
+              </label>
+              <label>
+                Kapak görseli *
+                <select
+                  value={draft.image ?? ""}
+                  onChange={(e) => set({ ...draft, image: e.target.value })}
+                >
+                  <option value="">Görsel seçin</option>
+                  {images.map((src) => (
+                    <option key={src} value={src}>
+                      {src.split("/").pop()}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {draft.image && (
+                <img
+                  src={draft.image}
+                  className="w-40 rounded-xl"
+                  alt="Seçilen kapak"
+                />
+              )}
+            </>
+            <label>
+              <input
+                type="checkbox"
+                checked={draft.live}
+                onChange={(e) => set({ ...draft, live: e.target.checked })}
+              />{" "}
+              Yayında
+            </label>
+          </div>
           <div className="my-4 rounded-xl bg-cream p-4">
             <b>SEO kontrolü</b>
             {[
@@ -201,19 +223,20 @@ export function Editor({ blog }: { blog: boolean }) {
               </p>
             ))}
           </div>
-        )}
-        <button
-          className="tool primary"
-          disabled={!slug || !draft.title.trim() || !draft.content.trim()}
-          onClick={() => {
-            const next = [...list];
-            next[index] = { ...draft, slug };
-            save(next);
-            notify("Yalnızca bu önizlemede kaydedildi.");
-          }}
-        >
-          Önizlemeye kaydet
-        </button>
+          <button
+            className="tool primary"
+            disabled={
+              busy || !slug || !draft.title.trim() || !draft.content.trim()
+            }
+            onClick={() => persist({ ...draft, slug })}
+          >
+            {busy
+              ? "Kaydediliyor…"
+              : draft.live
+                ? "Kaydet ve yayınla"
+                : "Taslak olarak kaydet"}
+          </button>
+        </fieldset>
         <p role="status">{note}</p>
       </article>
     </>

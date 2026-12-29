@@ -1,0 +1,61 @@
+import "server-only";
+import { cache } from "react";
+import { db } from "./db";
+export const legalSlugs = [
+  "kvkk",
+  "gizlilik",
+  "cerezler",
+  "mesafeli-satis",
+  "iptal-iade",
+];
+export const pageLabels: Record<string, string> = {
+  hakkimizda: "Hakkımızda",
+  subemiz: "Şubemiz",
+  iletisim: "İletişim",
+  sss: "Sık sorulan sorular",
+};
+export type Faq = {
+  question: string;
+  answer: string;
+  href: string;
+  label: string;
+};
+export const sitePage = cache(async (slug: string) => {
+  const row = await db.sitePage.findUniqueOrThrow({ where: { slug } });
+  return row.data as Record<string, string>;
+});
+export const questionsForPage = cache(async () => {
+  const row = await db.sitePage.findUniqueOrThrow({ where: { slug: "sss" } });
+  return (row.data as { questions: Faq[] }).questions;
+});
+export const legalLinks = cache(async () => {
+  const rows = await db.$queryRaw<
+    { slug: string; title: string }[]
+  >`SELECT "slug", "data"->>'title' AS title FROM "SitePage" WHERE "data" ? 'body'`;
+  return legalSlugs.flatMap((slug) => rows.filter((row) => row.slug === slug));
+});
+export const bakeryInfo = cache(async () => {
+  const c = await sitePage("iletisim");
+  const phone = c.phone.replace(/\D/g, "");
+  return {
+    title: c.title,
+    intro: c.intro,
+    returnsTitle: c.returnsTitle,
+    returnsIntro: c.returnsIntro,
+    phone: c.phone,
+    address: c.address,
+    google: c.google,
+    handle: c.instagram,
+    tel:
+      "tel:+" +
+      (phone.length === 10
+        ? "90" + phone
+        : phone.length === 11
+          ? "9" + phone
+          : phone),
+    instagram: "https://www.instagram.com/" + c.instagram + "/",
+    directions:
+      "https://www.google.com/maps/dir/?api=1&destination=" +
+      encodeURIComponent("Akasya Unlu Mamulleri, " + c.address),
+  };
+});

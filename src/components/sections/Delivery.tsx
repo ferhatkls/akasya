@@ -1,6 +1,7 @@
-import { bakery } from "@/lib/bakery";
+import { bakeryInfo } from "@/lib/site-pages";
 import Link from "next/link";
-export default function Delivery() {
+export default async function Delivery() {
+  const bakery = await bakeryInfo();
   return (
     <section className="visitBand">
       <div>

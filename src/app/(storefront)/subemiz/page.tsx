@@ -1,14 +1,15 @@
 import Image from "next/image";
-import { bakery } from "@/lib/bakery";
+import { bakeryInfo, sitePage } from "@/lib/site-pages";
 
-export default function Branch() {
+export default async function Branch() {
+  const [bakery, page] = await Promise.all([bakeryInfo(), sitePage("subemiz")]);
   return (
     <main className="max-w-[1280px] mx-auto w-full flex-1 px-gutter-xl py-section">
       <div className="grid grid-cols-12 gap-gutter-xl items-center">
         <div className="col-span-6">
           <Image
-            src="/images/about/sube-girisi.webp"
-            alt="Akasya Unlu Mamulleri şube girişi ve vitrini"
+            src={page.image1}
+            alt={page.alt1}
             width={720}
             height={900}
             sizes="(max-width: 1023px) 95vw, 50vw"
@@ -25,21 +26,14 @@ export default function Branch() {
               >
                 storefront
               </span>
-              Akasya Unlu Mamulleri
+              {page.brand}
             </span>
-            <h1 className="font-headline text-display-md mt-4">
-              Niksar Fırınımız
-            </h1>
+            <h1 className="font-headline text-display-md mt-4">{page.title}</h1>
           </div>
           <dl className="rounded-xl bg-white border border-light-outline-variant divide-y divide-light-outline-variant px-gutter-lg">
             {[
               ["location_on", "Şube konumu", bakery.address, bakery.google],
-              [
-                "schedule",
-                "Çalışma Saatleri",
-                "Güncel açılış ve kapanış saatleri için bizi arayın.",
-                bakery.tel,
-              ],
+              ["schedule", "Çalışma Saatleri", page.hours, bakery.tel],
               ["call", "Telefon", bakery.phone, bakery.tel],
             ].map(([icon, title, value, href]) => (
               <div key={icon} className="flex gap-4 py-5">

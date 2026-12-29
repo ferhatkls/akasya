@@ -1,12 +1,21 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { bakery } from "@/lib/bakery";
-import { documents } from "@/lib/legal";
+import { bakeryInfo } from "@/lib/site-pages";
+import { legalSlugs, sitePage } from "@/lib/site-pages";
 
 type Props = { params: Promise<{ slug: string }> };
 async function documentFor({ params }: Props) {
   const { slug } = await params;
-  return documents.find((d) => d.slug === slug) ?? notFound();
+  if (!legalSlugs.includes(slug)) notFound();
+  const page = await sitePage(slug);
+  const sections = page.body
+    .split(/^## /m)
+    .filter(Boolean)
+    .map((block) => {
+      const [heading, ...lines] = block.trim().split("\n");
+      return [heading, lines.join("\n").trim()];
+    });
+  return { slug, title: page.title, sections };
 }
 export async function generateMetadata(props: Props) {
   return {
@@ -15,7 +24,7 @@ export async function generateMetadata(props: Props) {
   };
 }
 export default async function LegalPage(props: Props) {
-  const doc = await documentFor(props);
+  const [doc, bakery] = await Promise.all([documentFor(props), bakeryInfo()]);
   return (
     <main className="mx-auto w-full max-w-3xl px-6 py-14">
       <Link href="/" className="text-sm underline">
@@ -29,7 +38,7 @@ export default async function LegalPage(props: Props) {
       {doc.sections.map(([heading, body]) => (
         <section className="my-8" key={heading}>
           <h2 className="font-headline text-2xl mb-3">{heading}</h2>
-          <p className="leading-7 text-[15px]">{body}</p>
+          <p className="whitespace-pre-line leading-7 text-[15px]">{body}</p>
         </section>
       ))}
       <hr />

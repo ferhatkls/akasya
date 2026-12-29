@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { bakery } from "@/lib/bakery";
-import { documents } from "@/lib/legal";
+import { bakeryInfo } from "@/lib/site-pages";
+import { legalLinks } from "@/lib/site-pages";
 import AkasyaSign from "./AkasyaSign";
 import "./footer.css";
 
@@ -9,7 +9,8 @@ const stores: { name: string; icon: string; url?: string }[] = [
   { name: "Google Play", icon: "play_arrow" },
 ];
 
-export default function Footer() {
+export default async function Footer() {
+  const [bakery, documents] = await Promise.all([bakeryInfo(), legalLinks()]);
   return (
     <footer className="bakeryFooter">
       <div className="footerWrap">
@@ -31,7 +32,7 @@ export default function Footer() {
               <span aria-hidden className="material-symbols-outlined">
                 photo_camera
               </span>
-              @akasyaunlumamulleri
+              @{bakery.handle}
             </a>
           </div>
           <nav aria-label="Mağaza">

@@ -1,4 +1,4 @@
-import { bakery } from "@/lib/bakery";
+import { bakeryInfo } from "@/lib/site-pages";
 import { customer } from "@/lib/customer";
 import Link from "next/link";
 import ContactForm from "./ContactForm";
@@ -9,17 +9,18 @@ export default async function Contact({
   searchParams: Promise<{ konu?: string }>;
 }) {
   const returns = (await searchParams).konu === "iade";
-  const user = returns ? null : await customer();
+  const [user, bakery] = await Promise.all([
+    returns ? null : customer(),
+    bakeryInfo(),
+  ]);
   return (
     <main className="mb-section flex-1 max-w-[1280px] mx-auto w-full px-gutter-xl py-gutter-xl">
       <div className="mb-gutter-xl">
         <h1 className="font-headline text-display-md text-light-on-surface">
-          {returns ? "İptal ve iade için iletişim" : "İletişim"}
+          {returns ? bakery.returnsTitle : bakery.title}
         </h1>
         <p className="font-body text-body-md text-light-on-surface-variant mt-1">
-          {returns
-            ? "Sipariş numaranızı hazır bulundurup fırınımızı doğrudan arayın. Site üzerinden iptal veya iade talebi alınmıyor."
-            : "Sorularınız ve toplu sipariş talepleriniz için bize ulaşın."}
+          {returns ? bakery.returnsIntro : bakery.intro}
         </p>
       </div>
       <div className="grid grid-cols-12 gap-gutter-xl items-start">
@@ -93,7 +94,7 @@ export default async function Contact({
                   rel="noreferrer"
                   href={bakery.instagram}
                 >
-                  @akasyaunlumamulleri
+                  @{bakery.handle}
                 </a>
               </div>
             </div>

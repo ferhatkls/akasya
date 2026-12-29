@@ -1,4 +1,5 @@
-import { articles } from "@/lib/storeContent";
+import { publishedPost, publishedPosts } from "@/lib/blog";
+import Markdown from "react-markdown";
 import { blogMetadata, blogOrigin } from "@/lib/blogMetadata";
 import Link from "next/link";
 import Image from "next/image";
@@ -6,7 +7,7 @@ import { notFound } from "next/navigation";
 type Props = { params: Promise<{ slug: string }> };
 async function getArticle({ params }: Props) {
   const { slug } = await params;
-  return articles.find((a) => a.slug === slug) ?? notFound();
+  return (await publishedPost(slug)) ?? notFound();
 }
 export async function generateMetadata(props: Props) {
   const a = await getArticle(props);
@@ -19,6 +20,7 @@ export async function generateMetadata(props: Props) {
 }
 export default async function Article(props: Props) {
   const a = await getArticle(props);
+  const articles = await publishedPosts();
   const schema = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -51,12 +53,28 @@ export default async function Article(props: Props) {
           sizes="(max-width:768px) 95vw, 720px"
           className="w-full aspect-[16/9] rounded-3xl object-cover"
         />
-        {a.sections.map(([heading, body]) => (
-          <section key={heading} className="my-8">
-            <h2 className="text-2xl mb-3">{heading}</h2>
-            <p className="leading-8">{body}</p>
-          </section>
-        ))}
+        <div className="my-8 leading-8 space-y-4 break-words [&_h2]:text-2xl [&_h2]:pt-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:underline">
+          <Markdown
+            skipHtml
+            allowedElements={[
+              "h2",
+              "h3",
+              "p",
+              "a",
+              "em",
+              "strong",
+              "ul",
+              "ol",
+              "li",
+              "blockquote",
+              "br",
+              "code",
+            ]}
+            unwrapDisallowed
+          >
+            {a.content}
+          </Markdown>
+        </div>
         <Link
           href="/urunler"
           className="inline-block rounded-full bg-light-primary text-cream px-6 py-3"
@@ -64,20 +82,22 @@ export default async function Article(props: Props) {
           Ürünleri keşfet →
         </Link>
       </article>
-      <nav aria-label="Diğer yazılar" className="mt-10 border-t pt-7">
-        <h2 className="text-xl mb-3">Diğer yazılar</h2>
-        {articles
-          .filter((item) => item.slug !== a.slug)
-          .map((item) => (
-            <Link
-              className="block py-2 underline underline-offset-4"
-              key={item.slug}
-              href={"/blog/" + item.slug}
-            >
-              {item.title}
-            </Link>
-          ))}
-      </nav>
+      {articles.length > 1 && (
+        <nav aria-label="Diğer yazılar" className="mt-10 border-t pt-7">
+          <h2 className="text-xl mb-3">Diğer yazılar</h2>
+          {articles
+            .filter((item) => item.slug !== a.slug)
+            .map((item) => (
+              <Link
+                className="block py-2 underline underline-offset-4"
+                key={item.slug}
+                href={"/blog/" + item.slug}
+              >
+                {item.title}
+              </Link>
+            ))}
+        </nav>
+      )}
     </main>
   );
 }
