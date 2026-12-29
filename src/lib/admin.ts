@@ -19,15 +19,48 @@ async function localAccess() {
     notFound();
 }
 
-export async function isAdmin() {
+export async function currentAdminSession() {
   await localAccess();
   const token = (await cookies()).get(cookieName)?.value;
-  if (!token) return false;
+  if (!token) return null;
   const session = await db.adminSession.findUnique({
     where: { tokenHash: hash(token) },
-    select: { expiresAt: true },
+    select: { expiresAt: true, tokenHash: true },
   });
-  return Boolean(session && session.expiresAt > new Date());
+  return session && session.expiresAt > new Date() ? session.tokenHash : null;
+}
+
+export async function isAdmin() {
+  return Boolean(await currentAdminSession());
+}
+
+export async function adminSessions() {
+  const current = await currentAdminSession();
+  if (!current) redirect("/admin-giris");
+  const rows = await db.adminSession.findMany({
+    where: { expiresAt: { gt: new Date() } },
+    orderBy: { createdAt: "desc" },
+  });
+  return rows.map(({ tokenHash, createdAt, expiresAt }) => ({
+    id: hash("admin-session:" + tokenHash),
+    current: current === tokenHash,
+    createdAt,
+    expiresAt,
+  }));
+}
+
+export async function revokeOtherSession(id: string) {
+  const current = await currentAdminSession();
+  if (!current) redirect("/admin-giris");
+  const rows = await db.adminSession.findMany({
+    where: { tokenHash: { not: current }, expiresAt: { gt: new Date() } },
+    select: { tokenHash: true },
+  });
+  const target = rows.find((r) => hash("admin-session:" + r.tokenHash) === id);
+  if (target)
+    await db.adminSession.deleteMany({
+      where: { tokenHash: target.tokenHash },
+    });
 }
 
 export async function requireAdmin() {
@@ -43,42 +76,58 @@ export async function endAdminSession() {
   jar.delete(cookieName);
 }
 
+export function limitAdminAttempts() {
+  const now = Date.now();
+  attempts = attempts.filter((t) => t > now - 300000);
+  if (attempts.length >= 10) return false;
+  attempts.push(now);
+  return true;
+}
+
 export async function startAdminSession(email: string, password: string) {
   await localAccess();
-  const now = Date.now();
-  const digest = process.env.ADMIN_PASSWORD_HASH;
-  if (!digest) return "Yerel yönetici parolası ayarlanmamış.";
-  attempts = attempts.filter((t) => t > now - 300000);
-  if (attempts.length >= 10)
+  if ((await headers()).get("origin") !== "http://localhost:3188")
+    return "Yerel erişim gerekli.";
+  if (!limitAdminAttempts())
     return "Çok fazla deneme yapıldı. Beş dakika sonra tekrar deneyin.";
-  attempts.push(now);
+  const user = await db.adminAccount.findUniqueOrThrow({ where: { id: 1 } });
   if (
-    email !== adminEmail ||
+    email !== user.email ||
     !password ||
     Buffer.byteLength(password) > 72 ||
-    !(await bcrypt.compare(password, digest))
+    !(await bcrypt.compare(password, user.passwordHash))
   )
     return "E-posta adresi veya şifre hatalı.";
+  const jar = await cookies(),
+    previous = jar.get(cookieName)?.value,
+    token = randomBytes(32).toString("hex");
+  const ok = await db.$transaction(
+    async (tx) => {
+      const updated = await tx.adminAccount.updateMany({
+        where: { id: 1, version: user.version },
+        data: { version: { increment: 0 } },
+      });
+      if (!updated.count) return false;
+      await tx.adminSession.deleteMany({
+        where: {
+          OR: [
+            { expiresAt: { lte: new Date() } },
+            ...(previous ? [{ tokenHash: hash(previous) }] : []),
+          ],
+        },
+      });
+      await tx.adminSession.create({
+        data: {
+          tokenHash: hash(token),
+          expiresAt: new Date(Date.now() + lifetime * 1000),
+        },
+      });
+      return true;
+    },
+    { timeout: 15000 },
+  );
+  if (!ok) return "Giriş bilgileri değişti. Tekrar deneyin.";
   attempts = [];
-  const jar = await cookies();
-  const previous = jar.get(cookieName)?.value;
-  const token = randomBytes(32).toString("hex");
-  await db.$transaction([
-    db.adminSession.deleteMany({
-      where: {
-        OR: [
-          { expiresAt: { lte: new Date() } },
-          ...(previous ? [{ tokenHash: hash(previous) }] : []),
-        ],
-      },
-    }),
-    db.adminSession.create({
-      data: {
-        tokenHash: hash(token),
-        expiresAt: new Date(now + lifetime * 1000),
-      },
-    }),
-  ]);
   jar.set(cookieName, token, {
     httpOnly: true,
     sameSite: "strict",

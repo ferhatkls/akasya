@@ -1,7 +1,9 @@
+import SessionList from "./SessionList";
 import ShippingForm from "./ShippingForm";
 import { requireAdmin } from "@/lib/admin";
 import { db, catalog } from "@/lib/db";
-import { Settings, Security, Logs } from "./Settings";
+import Security from "./Security";
+import { Settings, Logs } from "./Settings";
 import { Editor, Inbox } from "./Content";
 import { getSales, counters } from "./data";
 import Reports from "./Reports";
@@ -89,6 +91,13 @@ async function Shipping() {
 }
 
 export default function Workspace({ section }: { section: string }) {
+  if (section === "guvenlik")
+    return (
+      <div className="workspace">
+        <Security />
+        <SessionList />
+      </div>
+    );
   const screens: Record<string, React.ReactNode> = {
     blog: <Editor blog />,
     sayfalar: <Editor blog={false} />,
@@ -96,13 +105,14 @@ export default function Workspace({ section }: { section: string }) {
     raporlar: <DashboardReport />,
     ayarlar: <Settings integration={false} />,
     entegrasyonlar: <Settings integration />,
-    guvenlik: <Security />,
+
     loglar: <Logs />,
   };
   const partial = section === "raporlar";
   return (
     <div className="workspace" key={section}>
       {section === "ayarlar" && <Shipping />}
+
       {section === "mesajlar" ? (
         <div className="notice" role="note">
           <b>E-posta bildirimi henüz bağlı değil</b>
@@ -126,7 +136,7 @@ export default function Workspace({ section }: { section: string }) {
             {section === "raporlar"
               ? "Sipariş, stok ve mesajlar Supabase’den okunuyor. Fatura, indirim, hazırlık süresi, il ve ziyaretçi verileri bağlı değil."
               : "Örnek içerik gösteriliyor. Değişiklikler yalnızca bu ekranda görünür, kaydedilmez ve mağazaya yansımaz."}{" "}
-            {["guvenlik", "entegrasyonlar", "ayarlar"].includes(section) &&
+            {["entegrasyonlar", "ayarlar"].includes(section) &&
               "Gerçek şifre veya API anahtarı girmeyin."}
           </p>
         </div>

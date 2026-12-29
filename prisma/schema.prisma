@@ -190,3 +190,9 @@ model ShippingSettings {
   freeFromKurus Int?     @default(50000)
   updatedAt     DateTime @default(now()) @updatedAt
 }
+model AdminAccount {
+  id           Int    @id @default(1)
+  email        String @unique
+  passwordHash String
+  version      Int    @default(0)
+}
