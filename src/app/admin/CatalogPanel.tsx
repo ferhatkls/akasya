@@ -7,15 +7,7 @@ import { Picture } from "./Settings";
 import { saveCatalog } from "./catalog-actions";
 import { saveStock } from "./stock";
 type Data = { products: Product[]; categories: Category[] };
-function Extra({
-  category,
-  categories,
-  id,
-}: {
-  category: boolean;
-  categories: Category[];
-  id?: string;
-}) {
+function Extra({ category }: { category: boolean }) {
   return (
     <details className="my-4">
       <summary className="cursor-pointer font-semibold">
@@ -31,17 +23,6 @@ function Extra({
         </label>
         {category ? (
           <>
-            <label>
-              Üst kategori
-              <select>
-                <option>Ana kategori</option>
-                {categories
-                  .filter((x) => x.id !== id)
-                  .map((c) => (
-                    <option key={c.id}>{c.name}</option>
-                  ))}
-              </select>
-            </label>
             <label className="wide">
               Açıklama ve SEO metni
               <textarea placeholder="Üst ve alt açıklamayı --- ile ayırın." />
@@ -90,6 +71,143 @@ function Extra({
         <Picture label={category ? "Kategori görseli" : "Ek fotoğraflar"} />
       </div>
     </details>
+  );
+}
+function DeleteCategory({
+  source,
+  items,
+  others,
+  busy,
+  submit,
+}: {
+  source: Category;
+  items: Product[];
+  others: Category[];
+  busy: boolean;
+  submit: (data: FormData) => void;
+}) {
+  const [open, show] = useState(false);
+  const [target, pick] = useState("");
+  function remove(action: "empty" | "move" | "archive" | "delete") {
+    const destination = others.find((c) => c.id === target);
+    if (action === "move" && !destination) return;
+    const summary =
+      action === "move"
+        ? items.length +
+          " ürün “" +
+          destination?.name +
+          "” kategorisine taşınacak. "
+        : action === "archive"
+          ? items.length + " ürün yayından kaldırılıp arşivlenecek. "
+          : action === "delete"
+            ? items.length +
+              " ürün sepet ve favori kayıtlarıyla birlikte kalıcı olarak silinecek. Bu işlem geri alınamaz. "
+            : "";
+    if (
+      !window.confirm(
+        summary + "“" + source.name + "” kategorisi kalıcı olarak silinsin mi?",
+      )
+    )
+      return;
+    const data = new FormData();
+    data.set("mode", "delete-category");
+    data.set("id", source.id);
+    data.set("name", source.name);
+    data.set("slug", source.slug);
+    data.set("action", action);
+    data.set("target", target);
+    for (const item of items) data.append("productId", item.id);
+    submit(data);
+  }
+  if (!open)
+    return (
+      <button
+        type="button"
+        disabled={busy}
+        className="tool"
+        onClick={() => (items.length ? show(true) : remove("empty"))}
+      >
+        Kategoriyi sil
+      </button>
+    );
+  return (
+    <section className="w-full rounded-xl border p-4 space-y-3">
+      <p role="alert">
+        <b>
+          “{source.name}” kategorisine bağlı {items.length} ürün var.
+        </b>
+      </p>
+      <p>{items.map((p) => p.name).join(", ")}</p>
+      {others.length ? (
+        <>
+          <label>
+            Ürünleri başka kategoriye taşı
+            <select
+              aria-label="Hedef kategori"
+              value={target}
+              onChange={(e) => pick(e.target.value)}
+              disabled={busy}
+            >
+              <option value="">Hedef kategori seçin</option>
+              {others.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            className="tool primary"
+            disabled={!target || busy}
+            onClick={() => remove("move")}
+          >
+            Taşı ve kategoriyi sil
+          </button>
+        </>
+      ) : (
+        <p>Taşımak için önce başka bir kategori oluşturun.</p>
+      )}
+      <div className="border-t pt-3 space-y-2">
+        <p>
+          Ürünler ve stokları arşivde korunur. Tekrar satışa açmak için yeni bir
+          kategori seçebilirsiniz.
+        </p>
+        <button
+          type="button"
+          className="tool"
+          disabled={busy}
+          onClick={() => remove("archive")}
+        >
+          Ürünleri yayından kaldır ve kategoriyi sil
+        </button>
+      </div>
+      <div className="border-t pt-3 space-y-2">
+        <p>
+          Sipariş geçmişi olan ürünler varsa silme işlemi tamamen durdurulur.
+        </p>
+        <button
+          type="button"
+          className="tool"
+          style={{ color: "#a32626" }}
+          disabled={busy}
+          onClick={() => remove("delete")}
+        >
+          Ürünleri ve kategoriyi kalıcı olarak sil
+        </button>
+      </div>
+      <button
+        type="button"
+        className="tool"
+        disabled={busy}
+        onClick={() => {
+          show(false);
+          pick("");
+        }}
+      >
+        Silmekten vazgeç
+      </button>
+    </section>
   );
 }
 function Variants() {
@@ -222,7 +340,10 @@ export default function CatalogPanel({
     (x) =>
       match(x.name + " " + x.slug) &&
       (!group || x.categoryId === group) &&
-      (!state || x.active === (state === "live")) &&
+      (!state ||
+        (state === "archive"
+          ? !x.categoryId
+          : x.active === (state === "live"))) &&
       (!only || x.stock < 10),
   );
   const linked = (id: string) => products.filter((x) => x.categoryId === id);
@@ -238,7 +359,12 @@ export default function CatalogPanel({
   function submit(data: FormData) {
     start(async () => {
       const error = await saveCatalog(data);
-      tell(error || "Değişiklikler kaydedildi.");
+      tell(
+        error ||
+          (data.get("mode") === "delete-category"
+            ? "Kategori silindi."
+            : "Değişiklikler kaydedildi."),
+      );
       if (!error) edit("");
     });
   }
@@ -246,7 +372,7 @@ export default function CatalogPanel({
     <>
       <Notice partial>
         {category
-          ? "Ad, adres ve sıra Supabase’e kaydedilir. Üst kategori, görsel, açıklama, görünürlük ve silme bağlı değil."
+          ? "Kategori ekleyebilir, düzenleyebilir ve silebilirsiniz. Ek alanlar henüz kaydedilmiyor."
           : "Temel ürün bilgileri, fiyat, stok, kategori ve yayın durumu Supabase’e kaydedilir. Ek alanlar, görsel yükleme ve CSV içe aktarma bağlı değil."}
       </Notice>
       <Stats
@@ -413,11 +539,7 @@ export default function CatalogPanel({
                 </>
               )}
             </div>
-            <Extra
-              category={category}
-              categories={categories}
-              id={current?.id}
-            />
+            <Extra category={category} />
             <div className="tools">
               <button disabled={busy} className="tool primary">
                 {current
@@ -430,9 +552,13 @@ export default function CatalogPanel({
                 Vazgeç
               </button>
               {category && current && (
-                <button type="button" disabled className="tool">
-                  Kategoriyi sil
-                </button>
+                <DeleteCategory
+                  source={current as Category}
+                  items={linked(current.id)}
+                  others={categories.filter((c) => c.id !== current.id)}
+                  busy={busy}
+                  submit={submit}
+                />
               )}
             </div>
           </form>
@@ -465,6 +591,7 @@ export default function CatalogPanel({
                   <option value="">Tüm durumlar</option>
                   <option value="live">Yayında</option>
                   <option value="hidden">Gizli</option>
+                  <option value="archive">Arşivde</option>
                 </select>
                 <label>
                   <input
@@ -524,8 +651,9 @@ export default function CatalogPanel({
                     <div className="grow">
                       <b>{x.name}</b>
                       <small>
-                        {categories.find((c) => c.id === x.categoryId)?.name} ·{" "}
-                        {x.description}
+                        {categories.find((c) => c.id === x.categoryId)?.name ??
+                          "Arşivde"}{" "}
+                        · {x.description}
                       </small>
                     </div>
                     <b>{x.price}</b>
@@ -566,6 +694,10 @@ export default function CatalogPanel({
                       className="tool"
                       disabled={busy}
                       onClick={() => {
+                        if (!x.categoryId) {
+                          open(x.id);
+                          return;
+                        }
                         const d = new FormData();
                         d.set("mode", "visibility");
                         d.set("id", x.id);
@@ -573,7 +705,11 @@ export default function CatalogPanel({
                         submit(d);
                       }}
                     >
-                      {x.active ? "Gizle" : "Yayınla"}
+                      {!x.categoryId
+                        ? "Kategori seç"
+                        : x.active
+                          ? "Gizle"
+                          : "Yayınla"}
                     </button>
                   </div>
                 ))}

@@ -32,8 +32,8 @@ model Product {
   cartItems   CartItem[]
   orderItems  OrderItem[]
   active      Boolean     @default(true)
-  categoryId  String
-  category    Category    @relation(fields: [categoryId], references: [id])
+  categoryId  String?
+  category    Category?   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 

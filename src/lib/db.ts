@@ -24,7 +24,7 @@ async function loadCatalog(admin: boolean) {
     categories,
     products: rows.map((p) => ({
       ...p,
-      category: slugs.get(p.categoryId) ?? "",
+      category: slugs.get(p.categoryId ?? "") ?? "",
       price: price(p.priceKurus),
       badge: p.badge ?? undefined,
     })),

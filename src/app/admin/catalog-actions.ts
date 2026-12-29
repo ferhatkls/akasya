@@ -22,9 +22,63 @@ export async function saveCatalog(data: FormData) {
         .replace(/^-|-$/g, "");
   const valid = (s: string) => /^\d{1,7}$/.test(s);
   try {
-    if (mode === "visibility") {
+    if (mode === "delete-category") {
+      if (!id || !name || !get("slug")) return "Kategori bilgileri eksik.";
+      const target = get("target"),
+        action = get("action");
+      const ids = data.getAll("productId").map(String);
+      if (
+        ids.length
+          ? !["move", "archive", "delete"].includes(action)
+          : action !== "empty"
+      )
+        return "Ürünler için bir işlem seçin.";
+      if (action === "move" && (!target || target === id))
+        return "Farklı bir hedef kategori seçin.";
+      await db.$transaction(
+        async (tx) => {
+          const source = await tx.category.findFirst({
+            where: { id, name, slug },
+            select: { products: { select: { id: true } } },
+          });
+          if (
+            !source ||
+            source.products.length !== ids.length ||
+            source.products.some((p) => !ids.includes(p.id))
+          )
+            throw new Error("changed");
+          if (action === "move") {
+            await tx.category.findUniqueOrThrow({ where: { id: target } });
+            const moved = await tx.product.updateMany({
+              where: { categoryId: id, id: { in: ids } },
+              data: { categoryId: target },
+            });
+            if (moved.count !== ids.length) throw new Error("changed");
+          }
+          if (action === "archive") {
+            const archived = await tx.product.updateMany({
+              where: { categoryId: id, id: { in: ids } },
+              data: { active: false, categoryId: null },
+            });
+            if (archived.count !== ids.length) throw new Error("changed");
+          }
+          if (action === "delete") {
+            const deleted = await tx.product.deleteMany({
+              where: {
+                categoryId: id,
+                id: { in: ids },
+                orderItems: { none: {} },
+              },
+            });
+            if (deleted.count !== ids.length) throw new Error("order-history");
+          }
+          await tx.category.delete({ where: { id, products: { none: {} } } });
+        },
+        { isolationLevel: "Serializable", timeout: 15000 },
+      );
+    } else if (mode === "visibility") {
       await db.product.update({
-        where: { id },
+        where: { id, categoryId: { not: null } },
         data: { active: get("active") === "true" },
       });
     } else {
@@ -58,6 +112,10 @@ export async function saveCatalog(data: FormData) {
       } else return "Geçersiz işlem.";
     }
   } catch (e) {
+    if (e instanceof Error && e.message === "order-history")
+      return "Bu kategoride sipariş geçmişi olan ürünler var. Hiçbir kayıt silinmedi. Ürünleri taşıyabilir veya yayından kaldırabilirsiniz.";
+    if (mode === "delete-category")
+      return "Kategori silinemedi. Kategoriler veya ürünler değişmiş olabilir. Listeyi yenileyip tekrar deneyin.";
     return (e as { code?: string }).code === "P2002"
       ? "Bu adres zaten kullanılıyor."
       : "Kayıt güncellenemedi. Alanları kontrol edin.";
