@@ -1,3 +1,4 @@
+import { productionStages } from "@/lib/order";
 import { requireAdmin } from "@/lib/admin";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -30,11 +31,7 @@ async function Screen({
     return (
       <Board
         tickets={sales
-          .filter((o) =>
-            ["Onaylandı", "Hazırlanıyor", "Paketleniyor", "Hazır"].includes(
-              o.status,
-            ),
-          )
+          .filter((o) => productionStages.some((stage) => stage === o.status))
           .map(
             ({ id, name, slot, delivery, note, day, time, status, items }) => ({
               id,

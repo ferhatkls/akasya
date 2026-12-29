@@ -1,13 +1,14 @@
+import { orderStages, productionStages } from "@/lib/order";
 import { requireAdmin } from "@/lib/admin";
 import { cache } from "react";
 import { db, price } from "@/lib/db";
 export const counters = cache(async () => {
   await requireAdmin();
   const [siparisler, uretim, mesajlar] = await Promise.all([
-    db.order.count({ where: { status: "Yeni" } }),
+    db.order.count({ where: { status: orderStages[0] } }),
     db.order.count({
       where: {
-        status: { in: ["Onaylandı", "Hazırlanıyor", "Paketleniyor", "Hazır"] },
+        status: { in: productionStages },
       },
     }),
     db.message.count({ where: { read: false } }),
@@ -17,7 +18,7 @@ export const counters = cache(async () => {
 export const getSales = cache(async () => {
   await requireAdmin();
   const orders = await db.order.findMany({
-    include: { customer: true, items: true },
+    include: { items: true },
     orderBy: { createdAt: "desc" },
   });
   return orders.map((o) => {
@@ -42,9 +43,10 @@ export const getSales = cache(async () => {
         hour: "2-digit",
         minute: "2-digit",
       }),
-      name: o.customer.name,
-      email: o.customer.email,
-      phone: o.customer.phone ?? "",
+      isTest: o.isTest,
+      name: o.recipientName,
+      email: o.recipientEmail,
+      phone: o.recipientPhone,
       slot: o.slot,
       note: o.note,
       status: o.status,

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { Sale } from "./data";
+import { carrier, productionStages } from "@/lib/order";
 import { money } from "./sales";
 export function Notice({
   children,
@@ -29,7 +30,7 @@ export function Stats({ values }: { values: Record<string, number | string> }) {
     </div>
   );
 }
-const columns = ["Onaylandı", "Hazırlanıyor", "Paketleniyor", "Hazır"];
+const columns = productionStages;
 type Ticket = Pick<
   Sale,
   "id" | "name" | "slot" | "delivery" | "note" | "day" | "time" | "status"
@@ -45,14 +46,14 @@ const examples: Ticket[] = [
   day: "Bugün",
   time: "08:1" + i,
   slot: ["12:00", "11:30", "11:00", "10:30"][i],
-  delivery: i % 2 ? "Kurye" : "Şubeden teslim",
+  delivery: carrier,
   note: [
     "İki ayrı paket",
     "Dilimlensin",
     "500 g paket",
     "Pasta yazısı: İyi ki doğdun!",
   ][i],
-  status: columns[i],
+  status: columns[i % columns.length],
   items: [{ name, qty: [8, 2, 3, 1][i] }],
 }));
 export function Board({ tickets }: { tickets: Ticket[] }) {
@@ -61,7 +62,10 @@ export function Board({ tickets }: { tickets: Ticket[] }) {
     [delivery, filter] = useState("");
   const rows = (demo ? examples : tickets)
     .filter((t) => !delivery || t.delivery === delivery)
-    .map((t) => ({ ...t, stage: changes[t.id] ?? columns.indexOf(t.status) }))
+    .map((t) => ({
+      ...t,
+      stage: changes[t.id] ?? columns.findIndex((stage) => stage === t.status),
+    }))
     .filter((t) => t.stage >= 0)
     .sort((a, b) => a.slot.localeCompare(b.slot));
   return (
@@ -90,8 +94,7 @@ export function Board({ tickets }: { tickets: Ticket[] }) {
           onChange={(e) => filter(e.target.value)}
         >
           <option value="">Tüm teslimatlar</option>
-          <option>Şubeden teslim</option>
-          <option>Kurye</option>
+          <option>{carrier}</option>
         </select>
         {demo && (
           <button className="tool" onClick={() => move({})}>
@@ -108,8 +111,7 @@ export function Board({ tickets }: { tickets: Ticket[] }) {
           "Hazırlanacak adet": rows
             .filter((t) => t.stage < 2)
             .reduce((n, t) => n + t.items.reduce((a, i) => a + i.qty, 0), 0),
-          Paketleniyor: rows.filter((t) => t.stage === 2).length,
-          "Teslime hazır": rows.filter((t) => t.stage === 3).length,
+          Paketlendi: rows.filter((t) => t.stage === 2).length,
         }}
       />
       <div className="lanes">
@@ -125,9 +127,9 @@ export function Board({ tickets }: { tickets: Ticket[] }) {
                 <small>
                   {
                     [
-                      "Onaylanan siparişler burada görünür.",
+                      "Alınan siparişler burada görünür.",
                       "Hazırlığa alınan ürün yok.",
-                      "Paket bekleyen ürün yok.",
+
                       "Teslim bekleyen sipariş yok.",
                     ][i]
                   }
@@ -157,20 +159,16 @@ export function Board({ tickets }: { tickets: Ticket[] }) {
                     </p>
                   ))}
                   {t.note && <p className="order-note my-3">{t.note}</p>}
-                  {demo && i < 3 ? (
+                  {demo && i < columns.length - 1 ? (
                     <button
                       className="tool primary"
                       onClick={() => move({ ...changes, [t.id]: i + 1 })}
                     >
-                      {["Hazırlığa al", "Paketlemeye al", "Hazır işaretle"][i]}
+                      {["Hazırlığa al", "Paketlendi işaretle"][i]}
                     </button>
                   ) : (
                     <button disabled className="tool">
-                      {i === 3
-                        ? t.delivery === "Kurye"
-                          ? "Kuryeye ver"
-                          : "Teslim et"
-                        : columns[i + 1]}
+                      {columns[i + 1] ?? "DHL Kargo’ya ver"}
                     </button>
                   )}
                 </article>

@@ -34,7 +34,7 @@ export default async function Dashboard() {
       <div className="grid gap-3 sm:grid-cols-3 mt-3 mb-7">
         {[
           [
-            orders.filter((o) => o[3] === "Yeni").length,
+            counts.siparisler,
             "Yeni sipariş",
             "siparisler",
           ],

@@ -12,20 +12,22 @@ async function DashboardReport() {
     counters(),
   ]);
   const clients = new Map<string, number>();
-  const rows = sales.map((o) => {
-    if (!clients.has(o.email)) clients.set(o.email, clients.size + 1);
-    return {
-      id: o.id,
-      date: o.timestamp,
-      name: String(clients.get(o.email)),
-      total: o.payment === "Ödendi" ? o.total : 0,
-      amount: o.total,
-      method: o.method,
-      status: o.status,
-      delivery: o.delivery,
-      items: o.items.map(({ name, qty, amount }) => ({ name, qty, amount })),
-    };
-  });
+  const rows = sales
+    .filter((o) => !o.isTest)
+    .map((o) => {
+      if (!clients.has(o.email)) clients.set(o.email, clients.size + 1);
+      return {
+        id: o.id,
+        date: o.timestamp,
+        name: String(clients.get(o.email)),
+        total: o.payment === "Ödendi" ? o.total : 0,
+        amount: o.total,
+        method: o.method,
+        status: o.status,
+        delivery: o.delivery,
+        items: o.items.map(({ name, qty, amount }) => ({ name, qty, amount })),
+      };
+    });
   return (
     <Reports
       now={Date.now()}
@@ -93,9 +95,9 @@ export default function Workspace({ section }: { section: string }) {
           <b>E-posta bildirimi henüz bağlı değil</b>
           <p>
             Site mesajları ve yanıtlar Supabase’e kaydedilir; üye müşteriler
-            yanıtları Hesabım › Mesajlarım bölümünde görür. Giriş yapmadan
-            yazan misafirlere otomatik e-posta gönderimi Resend / SMTP
-            bağlandığında eklenecek.
+            yanıtları Hesabım › Mesajlarım bölümünde görür. Giriş yapmadan yazan
+            misafirlere otomatik e-posta gönderimi Resend / SMTP bağlandığında
+            eklenecek.
           </p>
         </div>
       ) : (

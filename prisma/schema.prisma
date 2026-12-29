@@ -17,24 +17,25 @@ model Category {
 }
 
 model Product {
-  id          String     @id @default(cuid())
-  slug        String     @unique
+  id          String      @id @default(cuid())
+  slug        String      @unique
   name        String
   description String
   priceKurus  Int
-  stock       Int        @default(0)
+  stock       Int         @default(0)
   image       String
   badge       String?
-  featured    Boolean    @default(false)
-  position    Int        @default(0)
-  seasonal    Boolean    @default(false)
+  featured    Boolean     @default(false)
+  position    Int         @default(0)
+  seasonal    Boolean     @default(false)
   favorites   Favorite[]
   cartItems   CartItem[]
-  active      Boolean    @default(true)
+  orderItems  OrderItem[]
+  active      Boolean     @default(true)
   categoryId  String
-  category    Category   @relation(fields: [categoryId], references: [id])
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  category    Category    @relation(fields: [categoryId], references: [id])
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
 
   @@index([categoryId])
 }
@@ -65,29 +66,36 @@ model Customer {
 }
 
 model Order {
-  id         String      @id @default(cuid())
-  number     String      @unique
-  customerId String
-  customer   Customer    @relation(fields: [customerId], references: [id])
-  status     String
-  payment    String
-  method     String
-  delivery   String
-  address    String
-  slot       String
-  branch     String
-  note       String      @default("")
-  feeKurus   Int         @default(0)
-  createdAt  DateTime    @default(now())
-  items      OrderItem[]
+  id             String               @id @default(cuid())
+  number         String               @unique @default(dbgenerated("('AK-'::text || upper(\"left\"(replace((gen_random_uuid())::text, '-'::text, ''::text), 12)))"))
+  customerId     String
+  customer       Customer             @relation(fields: [customerId], references: [id])
+  status         String               @default("Sipariş alındı")
+  payment        String               @default("Ödeme bekleniyor")
+  method         String               @default("iyzico")
+  isTest         Boolean              @default(false)
+  delivery       String               @default("DHL Kargo")
+  recipientName  String
+  recipientPhone String
+  recipientEmail String
+  address        String
+  slot           String               @default("")
+  branch         String               @default("")
+  note           String               @default("")
+  feeKurus       Int                  @default(0)
+  createdAt      DateTime             @default(now())
+  items          OrderItem[]
+  history        OrderStatusHistory[]
 
   @@index([customerId])
 }
 
 model OrderItem {
-  id          String @id @default(cuid())
+  id          String  @id @default(cuid())
   orderId     String
-  order       Order  @relation(fields: [orderId], references: [id])
+  order       Order   @relation(fields: [orderId], references: [id])
+  productId   String
+  product     Product @relation(fields: [productId], references: [id], onDelete: Restrict)
   name        String
   image       String
   description String
@@ -95,6 +103,22 @@ model OrderItem {
   quantity    Int
 
   @@index([orderId])
+}
+
+model OrderStatusHistory {
+  id        Int      @id @default(autoincrement())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    String
+  createdAt DateTime @default(now())
+
+  @@index([orderId, id])
+}
+
+model AdminSession {
+  tokenHash String   @id
+  createdAt DateTime @default(now())
+  expiresAt DateTime
 }
 
 model Message {

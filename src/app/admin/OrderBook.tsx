@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import { carrier, paymentStates, productionStages } from "@/lib/order";
 import { methods, money, stages } from "./sales";
 import type { Product } from "@/types/product";
 import type { Sale } from "./data";
@@ -36,8 +37,7 @@ function Draft({ products }: { products: Product[] }) {
       <p className="hint">Deneme sepeti · Sipariş oluşturulmaz.</p>
       <div className="tools my-4">
         <select aria-label="Teslimat">
-          <option>Şubeden teslim</option>
-          <option>Kurye</option>
+          <option>{carrier}</option>
         </select>
         <select aria-label="Ödeme">
           {methods.map((m) => (
@@ -87,9 +87,6 @@ function Draft({ products }: { products: Product[] }) {
   );
 }
 function Detail({ o }: { o: Sale }) {
-  const flow = stages
-    .slice(0, -1)
-    .filter((s) => s !== "Yolda" || o.delivery === "Kurye");
   return (
     <>
       <div className="line">
@@ -99,7 +96,7 @@ function Detail({ o }: { o: Sale }) {
         </button>
       </div>
       <div className="flex gap-2 flex-wrap mb-4">
-        {(o.status === "İptal" ? ["Yeni", "İptal"] : flow).map((s) => (
+        {stages.map((s) => (
           <span
             key={s}
             className="status"
@@ -145,9 +142,7 @@ function Detail({ o }: { o: Sale }) {
           <b>
             {o.day} · {o.slot}
           </b>
-          <p>
-            {o.branch} · {o.delivery}
-          </p>
+          <p>{o.delivery}</p>
           <p>{o.address}</p>
         </article>
         <article>
@@ -174,7 +169,7 @@ function Detail({ o }: { o: Sale }) {
           aria-label="Durum taslağı"
           defaultValue={o.status}
         >
-          {[...flow, "İptal"].map((s) => (
+          {stages.map((s) => (
             <option key={s}>{s}</option>
           ))}
         </select>
@@ -288,20 +283,22 @@ export default function OrderBook({
             ],
             [
               "Hazırlanacak",
-              sales.filter((o) => stages.slice(0, 3).includes(o.status)).length,
-              "Yeni, onaylı ve üretimde",
+              sales.filter((o) =>
+                productionStages.some((stage) => stage === o.status),
+              ).length,
+              "Kargoya verilmemiş",
               "bakery_dining",
             ],
             [
               "Ödeme bekleyen",
-              sales.filter((o) => o.payment === "Bekliyor").length,
-              "Havale veya teslimde",
+              sales.filter((o) => o.payment === paymentStates.pending).length,
+              "Ödeme bekleyen siparişler",
               "schedule",
             ],
             [
               "Yolda",
-              sales.filter((o) => o.status === "Yolda").length,
-              "Kuryeye teslim edildi",
+              sales.filter((o) => o.status === stages[3]).length,
+              "DHL Kargo’ya teslim edildi",
               "local_shipping",
             ],
           ].map(([title, value, note, icon]) => (
@@ -341,7 +338,7 @@ export default function OrderBook({
           { name: "Tüm ödemeler", options: methods, value: method, set: pay },
           {
             name: "Tüm teslimatlar",
-            options: ["Kurye", "Şubeden teslim"],
+            options: [carrier],
             value: delivery,
             set: ship,
           },
@@ -406,9 +403,7 @@ export default function OrderBook({
           </span>
           <span>
             <b>{o.slot}</b>
-            <small>
-              {o.branch} · {o.delivery}
-            </small>
+            <small>{o.delivery}</small>
           </span>
           <span>
             <b>{money(o.total)}</b>

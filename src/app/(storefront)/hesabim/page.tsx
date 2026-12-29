@@ -60,7 +60,10 @@ async function Content({ tab }: { tab: string }) {
   }
   if (tab === "siparisler") {
     const orders = await db.order.findMany({
-      where: { customerId },
+      where: {
+        customerId,
+        ...(process.env.NODE_ENV === "development" ? {} : { isTest: false }),
+      },
       include: { items: true },
       orderBy: { createdAt: "desc" },
     });
@@ -83,7 +86,7 @@ async function Content({ tab }: { tab: string }) {
             </p>
           ))}
           <p>
-            {o.delivery} · {o.slot} · {o.address}
+            {o.delivery} · {o.address}
           </p>
           <p>
             {o.method} · {o.payment}

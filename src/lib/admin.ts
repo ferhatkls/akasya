@@ -2,19 +2,14 @@ import "server-only";
 import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { randomBytes } from "node:crypto";
+import { db } from "./db";
 import { hash } from "./customer";
 import bcrypt from "bcryptjs";
 
 export const adminEmail = "admin@mail.com";
 const cookieName = "akasya_admin";
 const lifetime = 8 * 60 * 60;
-const state = globalThis as typeof globalThis & {
-  akasyaAdmin?: { sessions: Map<string, number>; attempts: number[] };
-};
-const admin = (state.akasyaAdmin ??= {
-  sessions: new Map<string, number>(),
-  attempts: [] as number[],
-});
+let attempts: number[] = [];
 
 async function localAccess() {
   if (
@@ -27,7 +22,12 @@ async function localAccess() {
 export async function isAdmin() {
   await localAccess();
   const token = (await cookies()).get(cookieName)?.value;
-  return !!token && (admin.sessions.get(hash(token)) ?? 0) > Date.now();
+  if (!token) return false;
+  const session = await db.adminSession.findUnique({
+    where: { tokenHash: hash(token) },
+    select: { expiresAt: true },
+  });
+  return Boolean(session && session.expiresAt > new Date());
 }
 
 export async function requireAdmin() {
@@ -38,7 +38,8 @@ export async function endAdminSession() {
   await localAccess();
   const jar = await cookies();
   const token = jar.get(cookieName)?.value;
-  if (token) admin.sessions.delete(hash(token));
+  if (token)
+    await db.adminSession.deleteMany({ where: { tokenHash: hash(token) } });
   jar.delete(cookieName);
 }
 
@@ -47,10 +48,10 @@ export async function startAdminSession(email: string, password: string) {
   const now = Date.now();
   const digest = process.env.ADMIN_PASSWORD_HASH;
   if (!digest) return "Yerel yönetici parolası ayarlanmamış.";
-  admin.attempts = admin.attempts.filter((t) => t > now - 300000);
-  if (admin.attempts.length >= 10)
+  attempts = attempts.filter((t) => t > now - 300000);
+  if (attempts.length >= 10)
     return "Çok fazla deneme yapıldı. Beş dakika sonra tekrar deneyin.";
-  admin.attempts.push(now);
+  attempts.push(now);
   if (
     email !== adminEmail ||
     !password ||
@@ -58,13 +59,27 @@ export async function startAdminSession(email: string, password: string) {
     !(await bcrypt.compare(password, digest))
   )
     return "E-posta adresi veya şifre hatalı.";
-  admin.attempts = [];
-  for (const [key, expires] of admin.sessions)
-    if (expires <= now) admin.sessions.delete(key);
-  await endAdminSession();
+  attempts = [];
+  const jar = await cookies();
+  const previous = jar.get(cookieName)?.value;
   const token = randomBytes(32).toString("hex");
-  admin.sessions.set(hash(token), now + lifetime * 1000);
-  (await cookies()).set(cookieName, token, {
+  await db.$transaction([
+    db.adminSession.deleteMany({
+      where: {
+        OR: [
+          { expiresAt: { lte: new Date() } },
+          ...(previous ? [{ tokenHash: hash(previous) }] : []),
+        ],
+      },
+    }),
+    db.adminSession.create({
+      data: {
+        tokenHash: hash(token),
+        expiresAt: new Date(now + lifetime * 1000),
+      },
+    }),
+  ]);
+  jar.set(cookieName, token, {
     httpOnly: true,
     sameSite: "strict",
     maxAge: lifetime,
