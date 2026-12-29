@@ -33,7 +33,10 @@ export async function authenticate(_: string, f: FormData) {
   attempt.count++;
   attempts.set(email, attempt);
   if (email === adminEmail) return "Bu e-posta ile müşteri işlemi yapılamıyor.";
-  const user = await db.customer.findUnique({ where: { email } });
+  const user = await db.customer.findUnique({
+    where: { email },
+    select: { id: true, passwordHash: true, demo: true, active: true },
+  });
   if (register) {
     if (password.length < 8) return "Şifreniz en az 8 karakter olmalı.";
     if (user) return "Bu e-posta ile kayıt yapılamadı. Giriş yapmayı deneyin.";
@@ -44,6 +47,8 @@ export async function authenticate(_: string, f: FormData) {
   ) {
     return "E-posta adresi veya şifre hatalı.";
   }
+  if (user && !user.active)
+    return "Hesabınız pasif. Lütfen işletmeyle iletişime geçin.";
   const passwordHash = register ? await bcrypt.hash(password, 12) : null;
   const jar = await cookies(),
     guest = jar.get("akasya_cart")?.value,
@@ -65,6 +70,11 @@ export async function authenticate(_: string, f: FormData) {
               select: { id: true },
             })
           ).id;
+        if (user)
+          await tx.customer.findFirstOrThrow({
+            where: { id: customerId, active: true },
+            select: { id: true },
+          });
         const session = customerCart(customerId);
         if (old)
           await tx.customerSession.deleteMany({

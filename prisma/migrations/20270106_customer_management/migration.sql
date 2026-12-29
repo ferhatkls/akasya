@@ -1,0 +1,3 @@
+ALTER TABLE "Customer"
+  ADD COLUMN "active" BOOLEAN NOT NULL DEFAULT true,
+  ADD COLUMN "adminNote" TEXT NOT NULL DEFAULT '';

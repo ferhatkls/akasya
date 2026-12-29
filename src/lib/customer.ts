@@ -22,12 +22,14 @@ export const customer = cache(async () => {
           phone: true,
           createdAt: true,
           demo: true,
+          active: true,
         },
       },
     },
   });
   if (
     !session ||
+    !session.customer.active ||
     session.expiresAt <= new Date() ||
     (session.customer.demo && process.env.NODE_ENV !== "development")
   )

@@ -120,9 +120,9 @@ export default async function Section({
       {["Sistem", "İçerik"].includes(group[0]) ? (
         <Workspace section={section} />
       ) : ["musteriler", "yorumlar"].includes(section) ? (
-        <article>
-          <Records section={section} />
-        </article>
+        <div className="workspace">
+          <Records section={section} id={id} query={q} />
+        </div>
       ) : (
         <div
           key={section}

@@ -51,6 +51,8 @@ model CartItem {
 }
 
 model Customer {
+  active       Boolean           @default(true)
+  adminNote    String            @default("")
   id           String            @id @default(cuid())
   name         String
   email        String            @unique
