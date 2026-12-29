@@ -18,7 +18,7 @@ export const counters = cache(async () => {
 export const getSales = cache(async () => {
   await requireAdmin();
   const orders = await db.order.findMany({
-    include: { items: true },
+    include: { items: true, history: { orderBy: { id: "asc" } } },
     orderBy: { createdAt: "desc" },
   });
   return orders.map((o) => {
@@ -44,6 +44,13 @@ export const getSales = cache(async () => {
         minute: "2-digit",
       }),
       isTest: o.isTest,
+      history: o.history.map((h) => ({
+        id: h.id,
+        status: h.status,
+        time: h.createdAt.toLocaleString("tr-TR", {
+          timeZone: "Europe/Istanbul",
+        }),
+      })),
       name: o.recipientName,
       email: o.recipientEmail,
       phone: o.recipientPhone,

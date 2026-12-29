@@ -1,5 +1,6 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { advanceOrder } from "./order-actions";
+import { useActionState, useState, useEffect, useRef } from "react";
 import { carrier, paymentStates, productionStages } from "@/lib/order";
 import { methods, money, stages } from "./sales";
 import type { Product } from "@/types/product";
@@ -20,7 +21,7 @@ function Sheet({
   return (
     <dialog ref={ref} onCancel={close} className="sheet">
       <div className="line">
-        <b>Akasya • Sipariş önizlemesi</b>
+        <b>Akasya • Sipariş</b>
         <button className="tool" onClick={close} aria-label="Kapat">
           <Icon name="close" />
         </button>
@@ -87,6 +88,9 @@ function Draft({ products }: { products: Product[] }) {
   );
 }
 function Detail({ o }: { o: Sale }) {
+  const [error, submit, pending] = useActionState(advanceOrder, "");
+  const next = stages[stages.findIndex((s) => s === o.status) + 1];
+
   return (
     <>
       <div className="line">
@@ -140,44 +144,39 @@ function Detail({ o }: { o: Sale }) {
           <p>{o.email}</p>
           <hr className="my-2" />
           <b>
-            {o.day} · {o.slot}
+            {o.day} · {o.time}
           </b>
           <p>{o.delivery}</p>
           <p>{o.address}</p>
         </article>
         <article>
-          <h2>Fatura ve ödeme</h2>
+          <h2>Ödeme</h2>
           <p>Bireysel · {o.name}</p>
           <p>
             {o.method} · {o.payment}
           </p>
           <hr className="my-2" />
           <h2>Geçmiş</h2>
-          <p>
-            {o.day} {o.time} · Sipariş alındı
-          </p>
-          <p>Son durum · {o.status}</p>
+          {o.history.map((h) => (
+            <p key={h.id}>
+              {h.time} · {h.status}
+            </p>
+          ))}
         </article>
       </div>
       <article className="no-print">
-        <h2>Durum ve dahili not</h2>
-        <p className="hint">
-          Yalnızca önizleme. Kapatınca değişiklikler silinir.
-        </p>
-        <select
-          className="my-2"
-          aria-label="Durum taslağı"
-          defaultValue={o.status}
-        >
-          {stages.map((s) => (
-            <option key={s}>{s}</option>
-          ))}
-        </select>
-        <textarea
-          aria-label="Dahili not"
-          className="w-full"
-          placeholder="Sadece ekibin göreceği not…"
-        />
+        <h2>Sipariş durumu</h2>
+        <p className="my-2">{o.status}</p>
+        {next && (
+          <form action={submit}>
+            <input type="hidden" name="number" value={o.id} />
+            <input type="hidden" name="status" value={o.status} />
+            <button className="tool primary" disabled={pending}>
+              {pending ? "Kaydediliyor…" : next + " olarak işaretle"}
+            </button>
+            {error && <p role="alert">{error}</p>}
+          </form>
+        )}
       </article>
     </>
   );
@@ -193,15 +192,17 @@ export default function OrderBook({
 
   initial?: string;
 }) {
-  const [selected, select] = useState<Sale | "new" | undefined>(
-    sales.find((o) => o.id === initial),
-  );
+  const [selectedId, select] = useState(initial);
+  const selected =
+    selectedId === "new" ? "new" : sales.find((o) => o.id === selectedId);
   const [status, filter] = useState(""),
     [q, query] = useState(""),
     [method, pay] = useState(""),
     [delivery, ship] = useState("");
   const source = sales;
-  const paid = sales.filter((o) => o.payment === "Ödendi");
+  const paid = sales.filter(
+    (o) => !o.isTest && o.payment === paymentStates.paid,
+  );
   const rows = source.filter(
     (o) =>
       (!status || o.status === status) &&
@@ -375,7 +376,7 @@ export default function OrderBook({
           : "Sipariş bulunamadı. Filtreleri temizleyin."}
       </p>
       {rows.map((o) => (
-        <button className="order" key={o.id} onClick={() => select(o)}>
+        <button className="order" key={o.id} onClick={() => select(o.id)}>
           <span>
             <b>#{o.id}</b>
             <small>
@@ -402,7 +403,7 @@ export default function OrderBook({
             </span>
           </span>
           <span>
-            <b>{o.slot}</b>
+            <b>{o.isTest ? "Test siparişi" : o.slot}</b>
             <small>{o.delivery}</small>
           </span>
           <span>
@@ -422,7 +423,7 @@ export default function OrderBook({
         </button>
       ))}
       {selected && (
-        <Sheet close={() => select(undefined)}>
+        <Sheet close={() => select("")}>
           {selected === "new" ? (
             <Draft products={products} />
           ) : (

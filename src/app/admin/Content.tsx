@@ -43,7 +43,7 @@ const pages: Entry[] = [
   [
     "Şubemiz",
     "subemiz",
-    "## Fırından teslim\nSiparişinizi şubemizden teslim alabilirsiniz.",
+    "## Şubemiz\nBengiler Mahallesi, Cumhuriyet Caddesi, Niksar.",
   ],
   [
     "İletişim",
@@ -53,7 +53,7 @@ const pages: Entry[] = [
   [
     "Teslimat ve iade",
     "teslimat-iade",
-    "## Teslimat seçenekleri\n- Şubeden teslim\n- Kurye ile teslimat",
+    "## Teslimat\nOnline siparişlerde yalnızca DHL Kargo ile adrese teslimat yapılır.",
   ],
   [
     "Sık sorulan sorular",

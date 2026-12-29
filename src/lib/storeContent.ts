@@ -30,8 +30,8 @@ export const questions = [
     "Talep iletin",
   ],
   [
-    "Teslimat veya fırından teslim seçenekleri neler?",
-    "Adrese teslim imkânı, ücret ve saat bilgisi için mahalle ve sipariş detaylarınızı fırınımıza iletin. Gelip alacaksanız ürünlerin hazır olacağı saati önceden teyit edin.",
+    "Siparişim nasıl teslim edilir?",
+    "Online siparişler için yalnızca DHL Kargo ile adrese teslimat planlanıyor. Güncel kargo ücretini ve varsa minimum sipariş tutarına ulaşmak için gereken tutarı sepetinizde görebilirsiniz.",
     "/iletisim",
     "İletişim bilgileri",
   ],

@@ -29,7 +29,7 @@ const sample = [
     from: "",
     to: "",
     category: "",
-    description: "Kurye teslimatı",
+    description: "DHL Kargo",
     active: false,
   },
 ];

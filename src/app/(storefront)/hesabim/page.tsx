@@ -12,7 +12,7 @@ const tabs = [
   ["siparisler", "Siparişlerim", "shopping_bag"],
   ["mesajlar", "Mesajlarım", "chat_bubble"],
 ];
-async function Content({ tab }: { tab: string }) {
+async function Content({ tab, order }: { tab: string; order?: string }) {
   const user = await requireCustomer(),
     customerId = user.id;
   if (tab === "adresler") {
@@ -64,15 +64,23 @@ async function Content({ tab }: { tab: string }) {
         customerId,
         ...(process.env.NODE_ENV === "development" ? {} : { isTest: false }),
       },
-      include: { items: true },
+      include: { items: true, history: { orderBy: { id: "asc" } } },
       orderBy: { createdAt: "desc" },
     });
     return orders.length ? (
       orders.map((o) => (
-        <details className="box" key={o.id}>
+        <details className="box" key={o.id} open={o.number === order}>
           <summary className="cursor-pointer">
-            #{o.number} · {o.createdAt.toLocaleDateString("tr-TR")} · {o.status}{" "}
-            ·{" "}
+            {o.isTest && (
+              <span className="inline-block bg-light-secondary rounded-full px-3 py-1 mr-2 text-xs">
+                Test siparişi
+              </span>
+            )}{" "}
+            #{o.number} ·{" "}
+            {o.createdAt.toLocaleDateString("tr-TR", {
+              timeZone: "Europe/Istanbul",
+            })}{" "}
+            · {o.status} ·{" "}
             {price(
               o.items.reduce(
                 (s, p) => s + p.priceKurus * p.quantity,
@@ -85,13 +93,39 @@ async function Content({ tab }: { tab: string }) {
               {p.quantity} × {p.name} · {price(p.priceKurus * p.quantity)}
             </p>
           ))}
+          <section className="border-y py-4 my-4 space-y-1 break-words">
+            <b>
+              {o.delivery} · {price(o.feeKurus)}
+            </b>
+            <p>
+              {o.recipientName} · {o.recipientPhone}
+            </p>
+            <p>{o.address}</p>
+            {o.note && <p>Notunuz · {o.note}</p>}
+            <p>
+              {o.isTest ? "Test ödemesi · Gerçek ödeme alınmadı." : o.payment}
+            </p>
+          </section>
+          <h3>Sipariş geçmişi</h3>
+          <ol className="space-y-2 my-4">
+            {o.history.map((h) => (
+              <li key={h.id}>
+                <b>{h.status}</b>
+                <small>
+                  {h.createdAt.toLocaleString("tr-TR", {
+                    timeZone: "Europe/Istanbul",
+                  })}
+                </small>
+              </li>
+            ))}
+          </ol>
           <p>
-            {o.delivery} · {o.address}
+            Değişiklik ve iptal talepleriniz için{" "}
+            <Link className="underline" href="/iletisim">
+              bizimle iletişime geçin
+            </Link>
+            .
           </p>
-          <p>
-            {o.method} · {o.payment}
-          </p>
-          <p>Teslimat {price(o.feeKurus)}</p>
         </details>
       ))
     ) : (
@@ -149,10 +183,10 @@ function Empty({ title }: { title: string }) {
 export default async function Account({
   searchParams,
 }: {
-  searchParams: Promise<{ bolum?: string }>;
+  searchParams: Promise<{ bolum?: string; siparis?: string }>;
 }) {
   const user = await requireCustomer(),
-    [{ bolum }, unreadMessages] = await Promise.all([
+    [{ bolum, siparis }, unreadMessages] = await Promise.all([
       searchParams,
       db.message.count({
         where: { customerId: user.id, customerRead: false },
@@ -206,7 +240,7 @@ export default async function Account({
               kullanın.
             </p>
           )}
-          <Content tab={active[0]} />
+          <Content tab={active[0]} order={siparis} />
         </section>
       </div>
     </main>

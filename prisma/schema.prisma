@@ -182,3 +182,11 @@ model Favorite {
 
   @@id([customerId, productId])
 }
+
+model ShippingSettings {
+  id            Int      @id @default(1)
+  minimumKurus  Int      @default(0)
+  feeKurus      Int      @default(5000)
+  freeFromKurus Int?     @default(50000)
+  updatedAt     DateTime @default(now()) @updatedAt
+}

@@ -4,7 +4,7 @@ import { customer } from "@/lib/customer";
 import { changeCart } from "@/app/actions/cart";
 import Link from "next/link";
 export default async function Basket() {
-  const [{ lines, total, count }, user] = await Promise.all([
+  const [{ lines, total, count, shipping }, user] = await Promise.all([
     cart(),
     customer(),
   ]);
@@ -72,8 +72,19 @@ export default async function Basket() {
             <p className="flex justify-between">
               Ürün toplamı <b>{total}</b>
             </p>
-            <small>Teslimat seçimini sonraki adımda yapabilirsiniz.</small>
-            {valid ? (
+            <p className="flex justify-between">
+              DHL Kargo <b>{shipping?.fee}</b>
+            </p>
+            <hr />
+            <p className="flex justify-between text-lg">
+              Toplam <b>{shipping?.grandTotal}</b>
+            </p>
+            {shipping?.freeHint && <small>{shipping.freeHint}</small>}
+            {shipping?.minimumWarning ? (
+              <p role="alert" className="text-red-800">
+                {shipping.minimumWarning}
+              </p>
+            ) : valid ? (
               <Link
                 className="cta w-full"
                 href={user ? "/odeme" : "/giris?next=odeme"}

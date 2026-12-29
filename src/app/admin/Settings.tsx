@@ -6,7 +6,7 @@ const defaults: Record<string, string> = {
   store_name: "Akasya Unlu Mamulleri",
   store_tagline: "Her gün fırından taze",
   theme_color: "#3b2418",
-  announcement: "Günlük ürünlerimizi şubemizden teslim alabilirsiniz.",
+  announcement: "Kargo ücretini sepetinizde görebilirsiniz.",
   store_hours: "07:00 – 20:00",
   home_story_title: "Fırınımızın hikâyesi",
   home_story_text:

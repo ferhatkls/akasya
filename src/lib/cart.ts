@@ -1,3 +1,4 @@
+import { cartVersion, quoteShipping } from "./checkout";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { db, price } from "./db";
@@ -24,11 +25,22 @@ export const cart = cache(async () => {
     price: price(p.priceKurus),
     amount: price(p.priceKurus * quantity),
   }));
+  const subtotalKurus = rows.reduce(
+    (n, r) => n + r.quantity * r.product.priceKurus,
+    0,
+  );
+  const shipping = lines.length
+    ? quoteShipping(
+        subtotalKurus,
+        await db.shippingSettings.findUniqueOrThrow({ where: { id: 1 } }),
+      )
+    : null;
   return {
     lines,
+    shipping,
     count: lines.reduce((n, i) => n + i.quantity, 0),
-    total: price(
-      rows.reduce((a, r) => a + r.quantity * r.product.priceKurus, 0),
-    ),
+    total: price(subtotalKurus),
+    subtotalKurus,
+    version: cartVersion(rows),
   };
 });

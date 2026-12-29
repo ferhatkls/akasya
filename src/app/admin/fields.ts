@@ -97,19 +97,8 @@ export const SETTING_GROUPS: { title: string; fields: Field[] }[] = [
     ],
   },
   {
-    title: "Kargo",
+    title: "Ek kargo seçenekleri",
     fields: [
-      {
-        key: "free_shipping_threshold",
-        label: "Ücretsiz kargo limiti (TL)",
-        type: "money",
-      },
-      {
-        key: "shipping_fee",
-        label: "Kargo ücreti (TL)",
-        type: "money",
-        hint: "Genel ücret. Aşağıdaki il listesinde olmayan her yerde bu geçerlidir.",
-      },
       {
         key: "shipping_zones",
         label: "İl bazlı kargo ücreti",

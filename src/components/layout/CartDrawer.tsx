@@ -133,6 +133,21 @@ export default function CartDrawer({
               <span>{pending ? "Güncelleniyor…" : "Ara toplam"}</span>
               <strong>{total}</strong>
             </div>
+            {basket.shipping && (
+              <>
+                <div className="drawerRow text-sm">
+                  <span>DHL Kargo</span>
+                  <span>{basket.shipping.fee}</span>
+                </div>
+                <div className="drawerRow">
+                  <span>Toplam</span>
+                  <strong>{basket.shipping.grandTotal}</strong>
+                </div>
+                <small>
+                  {basket.shipping.minimumWarning || basket.shipping.freeHint}
+                </small>
+              </>
+            )}
             <Link
               href="/sepet"
               prefetch={false}

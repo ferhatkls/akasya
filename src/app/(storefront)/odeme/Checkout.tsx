@@ -1,8 +1,12 @@
 "use client";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
 import type { cart } from "@/lib/cart";
-type Props = Pick<Awaited<ReturnType<typeof cart>>, "lines" | "total"> & {
+import { placeTestOrder } from "@/app/actions/order";
+type Basket = Awaited<ReturnType<typeof cart>>;
+type Props = Pick<Basket, "lines" | "total" | "version"> & {
+  shipping: NonNullable<Basket["shipping"]>;
+  local: boolean;
   name: string;
   phone: string | null;
   addresses: {
@@ -11,109 +15,170 @@ type Props = Pick<Awaited<ReturnType<typeof cart>>, "lines" | "total"> & {
     details: string;
     district: string;
     city: string;
+    updatedAt: string;
   }[];
 };
 export default function Checkout({
   name,
   phone,
+  addresses,
   lines,
   total,
-  addresses,
+  shipping,
+  local,
+  version,
 }: Props) {
-  const [courier, set] = useState(false),
-    [id, pick] = useState(addresses[0]?.id);
+  const [id, pick] = useState(addresses[0]?.id ?? "new");
   const selected = addresses.find((a) => a.id === id);
+  const [error, setError] = useState("");
+  const [busy, start] = useTransition();
   return (
     <main className="customer wrap">
       <h1>Teslimat ve ödeme</h1>
-      <div className="grid lg:grid-cols-[1fr_350px] gap-6 items-start">
+      <form
+        className="grid lg:grid-cols-[1fr_350px] gap-6 items-start"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!local || busy) return;
+          const form = new FormData(e.currentTarget);
+          setError("");
+          start(async () => setError(await placeTestOrder(form)));
+        }}
+      >
+        <input type="hidden" name="version" value={version} />
+        <input type="hidden" name="fee" value={shipping.feeKurus} />
+        <input
+          type="hidden"
+          name="addressVersion"
+          value={selected?.updatedAt ?? ""}
+        />
         <div>
-          <section className="box">
-            <h3>İletişim</h3>
-            <p>
-              {name} · {phone || "Telefon girilmedi"}
-            </p>
-            <Link className="underline" href="/hesabim">
-              Profilimi düzenle
-            </Link>
+          <section className="box space-y-4">
+            <h3>Alıcı bilgileri</h3>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <label>
+                Ad soyad
+                <input
+                  required
+                  name="recipientName"
+                  autoComplete="name"
+                  minLength={2}
+                  maxLength={100}
+                  defaultValue={name}
+                />
+              </label>
+              <label>
+                Telefon
+                <input
+                  required
+                  name="recipientPhone"
+                  autoComplete="tel"
+                  type="tel"
+                  minLength={10}
+                  maxLength={22}
+                  defaultValue={phone ?? ""}
+                />
+              </label>
+            </div>
           </section>
           <section className="box space-y-4">
-            <h3>Teslimat şekli</h3>
-            <div className="flex gap-2 flex-wrap">
-              {["Şubeden teslim", "Kurye"].map((label, i) => (
-                <button
-                  key={label}
-                  aria-pressed={courier === Boolean(i)}
-                  onClick={() => set(Boolean(i))}
-                  className={courier === Boolean(i) ? "cta" : "pill"}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            {courier ? (
-              <>
-                {addresses.length ? (
-                  <label>
-                    Kayıtlı adres
-                    <select value={id} onChange={(e) => pick(e.target.value)}>
-                      {addresses.map((a) => (
-                        <option key={a.id} value={a.id}>
-                          {a.title} · {a.district}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                ) : (
-                  <p>Henüz kayıtlı adresiniz yok.</p>
-                )}
-                {selected && (
-                  <p>
-                    {selected.details} · {selected.district} / {selected.city}
-                  </p>
-                )}
-                <Link
-                  className="inline-block underline"
-                  href="/hesabim?bolum=adresler"
-                >
-                  Adreslerimi yönet
-                </Link>
-              </>
+            <h3>Teslimat adresi</h3>
+            <label>
+              Adres seçin
+              <select
+                name="addressId"
+                className="w-full border rounded-xl p-3"
+                value={id}
+                onChange={(e) => pick(e.target.value)}
+              >
+                {addresses.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.title} · {a.district} / {a.city}
+                  </option>
+                ))}
+                <option value="new">Yeni adres ekle</option>
+              </select>
+            </label>
+            {selected ? (
+              <p>
+                {selected.details} · {selected.district} / {selected.city}
+              </p>
             ) : (
-              <Link href="/subemiz" className="inline-block underline">
-                Akasya · Şube bilgileri
-              </Link>
+              <>
+                <label>
+                  Adres başlığı
+                  <input
+                    required
+                    name="title"
+                    placeholder="Ev, iş…"
+                    maxLength={100}
+                  />
+                </label>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <label>
+                    İl
+                    <input required name="city" maxLength={100} />
+                  </label>
+                  <label>
+                    İlçe
+                    <input required name="district" maxLength={100} />
+                  </label>
+                </div>
+                <label>
+                  Açık adres
+                  <textarea required name="details" maxLength={400} rows={3} />
+                </label>
+                <small>
+                  Siparişle birlikte bu adres hesabınıza kaydedilecek.
+                </small>
+              </>
             )}
+            <label>
+              Sipariş notu (isteğe bağlı)
+              <textarea name="note" maxLength={500} rows={2} />
+            </label>
           </section>
-          <section className="box">
+          <section className="box space-y-2">
             <h3>Ödeme</h3>
-            <p>
-              Bu mağaza deneme aşamasında. Şu anda sipariş verilemez ve ödeme
-              alınmaz.
-            </p>
+            <p>iyzico bağlanacak. Henüz ödeme alınmıyor.</p>
           </section>
         </div>
-        <aside className="space-y-4">
+        <aside className="box space-y-4">
           <h3>Sipariş özeti</h3>
-          {lines.map((p) => (
-            <p key={p.id} className="flex gap-3 justify-between">
+          {lines.map((l) => (
+            <div className="flex justify-between gap-3" key={l.id}>
               <span>
-                {p.quantity} × {p.name}
+                {l.quantity} × {l.name}
               </span>
-              <b>{p.amount}</b>
-            </p>
+              <span>{l.amount}</span>
+            </div>
           ))}
-          <hr />
-          <p>
-            Teslimat ·{" "}
-            {courier ? "Kurye ücreti henüz belirlenmedi" : "Şubeden teslim"}
-          </p>
-          <b className="block">Ürün toplamı {total}</b>
-          <Link href="/sepet" className="underline">
+          <div className="flex justify-between border-t pt-4">
+            Ürünler<span>{total}</span>
+          </div>
+          <div className="flex justify-between">
+            DHL Kargo<span>{shipping.fee}</span>
+          </div>
+          <strong className="flex justify-between">
+            Toplam<span>{shipping.grandTotal}</span>
+          </strong>
+          {local && (
+            <>
+              <p className="text-sm">
+                Test siparişi stoktan düşer. Ödeme alınmaz ve DHL’e gönderi
+                iletilmez.
+              </p>
+              <button type="submit" className="cta w-full" disabled={busy}>
+                {busy ? "Kaydediliyor…" : "Test siparişi oluştur"}
+              </button>
+            </>
+          )}
+          {error && <p role="alert">{error}</p>}
+          <Link href="/sepet" className="block underline">
             Sepete dön
           </Link>
         </aside>
-      </div>
+      </form>
     </main>
   );
 }

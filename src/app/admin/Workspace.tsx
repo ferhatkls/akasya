@@ -1,3 +1,4 @@
+import ShippingForm from "./ShippingForm";
 import { requireAdmin } from "@/lib/admin";
 import { db, catalog } from "@/lib/db";
 import { Settings, Security, Logs } from "./Settings";
@@ -76,6 +77,17 @@ async function Messages() {
     />
   );
 }
+async function Shipping() {
+  await requireAdmin();
+  return (
+    <ShippingForm
+      settings={await db.shippingSettings.findUniqueOrThrow({
+        where: { id: 1 },
+      })}
+    />
+  );
+}
+
 export default function Workspace({ section }: { section: string }) {
   const screens: Record<string, React.ReactNode> = {
     blog: <Editor blog />,
@@ -90,6 +102,7 @@ export default function Workspace({ section }: { section: string }) {
   const partial = section === "raporlar";
   return (
     <div className="workspace" key={section}>
+      {section === "ayarlar" && <Shipping />}
       {section === "mesajlar" ? (
         <div className="notice" role="note">
           <b>E-posta bildirimi henüz bağlı değil</b>
@@ -102,7 +115,13 @@ export default function Workspace({ section }: { section: string }) {
         </div>
       ) : (
         <div className="notice" role="note">
-          <b>{partial ? "Kısmi bağlantı" : "Önizleme · API bağlantısı yok"}</b>
+          <b>
+            {section === "ayarlar"
+              ? "Diğer ayarlar · Önizleme"
+              : partial
+                ? "Kısmi bağlantı"
+                : "Önizleme · API bağlantısı yok"}
+          </b>
           <p>
             {section === "raporlar"
               ? "Sipariş, stok ve mesajlar Supabase’den okunuyor. Fatura, indirim, hazırlık süresi, il ve ziyaretçi verileri bağlı değil."
