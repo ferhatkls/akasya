@@ -5,8 +5,9 @@ import { db, price } from "./db";
 import { hash } from "./customer";
 import { sendTestMail, mailReady } from "./resend";
 import { dhlTracking } from "./order";
+import { localOrigin } from "./origin";
 
-export const origin = "http://localhost:3188";
+export const origin = localOrigin;
 export function matchesInbox(email: string) {
   return email === process.env.RESEND_TEST_EMAIL?.trim().toLowerCase();
 }

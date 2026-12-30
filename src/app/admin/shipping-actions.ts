@@ -1,13 +1,12 @@
 "use server";
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
-import { headers } from "next/headers";
+import { isLocalOrigin } from "@/lib/origin";
 import { revalidatePath } from "next/cache";
 
 export async function saveShipping(_: string, form: FormData) {
   await requireAdmin();
-  if ((await headers()).get("origin") !== "http://localhost:3188")
-    return "Yerel erişim gerekli.";
+  if (!(await isLocalOrigin())) return "Yerel erişim gerekli.";
   function amount(key: string) {
     const raw = String(form.get(key) ?? "")
       .trim()

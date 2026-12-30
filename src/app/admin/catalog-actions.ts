@@ -1,13 +1,12 @@
 "use server";
 import { catalogImage } from "@/lib/storage";
 import { requireAdmin } from "@/lib/admin";
-import { headers } from "next/headers";
+import { isLocalOrigin } from "@/lib/origin";
 import { revalidatePath, updateTag } from "next/cache";
 import { catalogTag, db } from "@/lib/db";
 export async function saveCatalog(data: FormData) {
   await requireAdmin();
-  if ((await headers()).get("origin") !== "http://localhost:3188")
-    throw Error("Yerel erişim gerekli");
+  if (!(await isLocalOrigin())) throw Error("Yerel erişim gerekli");
   const get = (key: string) => String(data.get(key) ?? "").trim();
   const id = get("id"),
     mode = get("mode"),

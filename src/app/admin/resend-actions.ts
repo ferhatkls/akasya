@@ -1,11 +1,10 @@
 "use server";
 import { requireAdmin } from "@/lib/admin";
+import { isLocalOrigin } from "@/lib/origin";
 import { sendTestMail, testMail } from "@/lib/resend";
-import { headers } from "next/headers";
 export async function testResend() {
   await requireAdmin();
-  if ((await headers()).get("origin") !== "http://localhost:3188")
-    return "Yerel erişim gerekli.";
+  if (!(await isLocalOrigin())) return "Yerel erişim gerekli.";
   const error = await sendTestMail(
     testMail,
     "akasya-connection-" + Math.floor(Date.now() / 60000),

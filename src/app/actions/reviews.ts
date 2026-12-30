@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { requireCustomer } from "@/lib/customer";
 import { requireAdmin } from "@/lib/admin";
 import { orderStages, paymentStates } from "@/lib/order";
-import { headers } from "next/headers";
+import { isLocalOrigin } from "@/lib/origin";
 import { revalidatePath, updateTag } from "next/cache";
 function refreshReviews() {
   updateTag("reviews");
@@ -54,8 +54,7 @@ export async function publishReview(_: string, form: FormData) {
 }
 export async function moderateReview(_: string, form: FormData) {
   await requireAdmin();
-  if ((await headers()).get("origin") !== "http://localhost:3188")
-    return "Yerel erişim gerekli.";
+  if (!(await isLocalOrigin())) return "Yerel erişim gerekli.";
   const mode = form.get("mode");
   if (mode !== "hide" && mode !== "show") return "Geçersiz işlem.";
   const hidden = mode === "hide";

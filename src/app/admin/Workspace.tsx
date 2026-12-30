@@ -9,7 +9,6 @@ import ShippingForm from "./ShippingForm";
 import { requireAdmin } from "@/lib/admin";
 import { db, catalog } from "@/lib/db";
 import Security from "./Security";
-import { services } from "./fields";
 import { Editor, Inbox } from "./Content";
 import { channelOf, included, channels } from "./sales-channels";
 import { orderStages } from "@/lib/order";
@@ -201,7 +200,10 @@ export default function Workspace({
         </p>
         <ResendTest ready={mailReady()} />
         {[
-          ...services.map((s) => s.title),
+          "iyzico (kartla ödeme)",
+          "SMS (Netgsm)",
+          "Gelen kutusu (Chatwoot)",
+          "Webhook",
           "DHL Kargo",
           "e-Fatura",
           "Looker Studio",

@@ -1,11 +1,10 @@
 import { adminEmail, adminSessions, revokeOtherSession } from "@/lib/admin";
-import { headers } from "next/headers";
+import { isLocalOrigin } from "@/lib/origin";
 import { revalidatePath } from "next/cache";
 
 async function revoke(form: FormData) {
   "use server";
-  if ((await headers()).get("origin") !== "http://localhost:3188")
-    throw Error("Yerel erişim gerekli.");
+  if (!(await isLocalOrigin())) throw Error("Yerel erişim gerekli.");
   await revokeOtherSession(String(form.get("session") ?? ""));
   revalidatePath("/admin/guvenlik");
 }

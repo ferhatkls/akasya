@@ -1,5 +1,6 @@
 import "server-only";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { localOrigin } from "./origin";
 const base = "https://sandbox-api.iyzipay.com";
 export function sandboxReady() {
   return (
@@ -73,7 +74,7 @@ export async function initialize(
       currency: "TRY",
       paymentGroup: "PRODUCT",
       enabledInstallments: [1],
-      callbackUrl: "http://localhost:3188/api/iyzico/callback",
+      callbackUrl: localOrigin + "/api/iyzico/callback",
       buyer: {
         id,
         name: "Test",

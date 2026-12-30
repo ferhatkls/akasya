@@ -1,18 +1,14 @@
 "use server";
 import { randomUUID } from "node:crypto";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { hash, requireCustomer } from "@/lib/customer";
 import { localCheckout } from "@/lib/checkout";
 import { db } from "@/lib/db";
 import { initialize, sandboxReady } from "@/lib/iyzico";
+import { isLocalOrigin } from "@/lib/origin";
 import { prepare, CheckoutError } from "@/lib/sandbox-order";
 export async function startPayment(form: FormData) {
-  if (
-    !(await localCheckout()) ||
-    (await headers()).get("origin") !== "http://localhost:3188" ||
-    !sandboxReady()
-  )
+  if (!(await localCheckout()) || !(await isLocalOrigin()) || !sandboxReady())
     return "iyzico Sandbox bağlantısı hazır değil.";
   const user = await requireCustomer();
   let url: string;

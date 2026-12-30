@@ -1,12 +1,11 @@
 "use server";
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
-import { headers } from "next/headers";
+import { isLocalOrigin } from "@/lib/origin";
 import { revalidatePath, updateTag } from "next/cache";
 export async function saveStore(_: string, form: FormData) {
   await requireAdmin();
-  if ((await headers()).get("origin") !== "http://localhost:3188")
-    return "Yerel erişim gerekli.";
+  if (!(await isLocalOrigin())) return "Yerel erişim gerekli.";
   const announcement = String(form.get("announcement") ?? "").trim();
   const showAnnouncement = form.has("showAnnouncement");
   const low = String(form.get("lowStock") ?? "");

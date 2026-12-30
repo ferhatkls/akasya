@@ -1,13 +1,12 @@
 "use server";
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
+import { isLocalOrigin } from "@/lib/origin";
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 
 async function guard() {
   await requireAdmin();
-  if ((await headers()).get("origin") !== "http://localhost:3188")
-    throw Error("Yerel erişim gerekli");
+  if (!(await isLocalOrigin())) throw Error("Yerel erişim gerekli");
 }
 
 export async function replyAdminMessage(id: string, body: string) {

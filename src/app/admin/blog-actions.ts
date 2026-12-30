@@ -2,13 +2,12 @@
 import { catalogImage } from "@/lib/storage";
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
-import { headers } from "next/headers";
+import { isLocalOrigin } from "@/lib/origin";
 import { revalidatePath, updateTag } from "next/cache";
 
 export async function writePost(form: FormData) {
   await requireAdmin();
-  if ((await headers()).get("origin") !== "http://localhost:3188")
-    return { error: "Yerel erişim gerekli." };
+  if (!(await isLocalOrigin())) return { error: "Yerel erişim gerekli." };
   const value = (key: string) => String(form.get(key) ?? "").trim();
   const id = value("id"),
     remove = value("action") === "remove";

@@ -2,15 +2,14 @@
 import { uploadedImage } from "@/lib/storage";
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
-import { headers } from "next/headers";
+import { isLocalOrigin } from "@/lib/origin";
 import { revalidatePath, updateTag } from "next/cache";
 import { legalSlugs, pageLabels } from "@/lib/site-pages";
 import { pageImages } from "./page-images";
 
 export async function savePage(form: FormData) {
   await requireAdmin();
-  if ((await headers()).get("origin") !== "http://localhost:3188")
-    return "Yerel erişim gerekli.";
+  if (!(await isLocalOrigin())) return "Yerel erişim gerekli.";
   const text = (key: string) => String(form.get(key) ?? "").trim();
   const slug = text("slug");
   if (!Object.hasOwn(pageLabels, slug) && !legalSlugs.includes(slug))

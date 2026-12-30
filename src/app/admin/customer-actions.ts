@@ -1,13 +1,12 @@
 "use server";
-import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
+import { isLocalOrigin } from "@/lib/origin";
 
 export async function manageCustomer(_: string, form: FormData) {
   await requireAdmin();
-  if ((await headers()).get("origin") !== "http://localhost:3188")
-    return "Yerel erişim gerekli.";
+  if (!(await isLocalOrigin())) return "Yerel erişim gerekli.";
   const id = String(form.get("id") ?? "");
   const action = form.get("action");
   if (!id) return "Müşteri seçilmedi.";

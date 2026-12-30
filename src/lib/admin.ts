@@ -1,10 +1,11 @@
 import { cache } from "react";
 import "server-only";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { randomBytes } from "node:crypto";
 import { db } from "./db";
 import { hash } from "./customer";
+import { isLocalHost, isLocalOrigin } from "./origin";
 import bcrypt from "bcryptjs";
 
 export const adminEmail = "admin@mail.com";
@@ -13,11 +14,7 @@ const lifetime = 8 * 60 * 60;
 let attempts: number[] = [];
 
 async function localAccess() {
-  if (
-    process.env.NODE_ENV !== "development" ||
-    (await headers()).get("host") !== "localhost:3188"
-  )
-    notFound();
+  if (!(await isLocalHost())) notFound();
 }
 
 export const currentAdminSession = cache(async () => {
@@ -87,8 +84,7 @@ export function limitAdminAttempts() {
 
 export async function startAdminSession(email: string, password: string) {
   await localAccess();
-  if ((await headers()).get("origin") !== "http://localhost:3188")
-    return "Yerel erişim gerekli.";
+  if (!(await isLocalOrigin())) return "Yerel erişim gerekli.";
   if (!limitAdminAttempts())
     return "Çok fazla deneme yapıldı. Beş dakika sonra tekrar deneyin.";
   const user = await db.adminAccount.findUniqueOrThrow({ where: { id: 1 } });

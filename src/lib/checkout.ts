@@ -2,8 +2,8 @@ import { shippingFee } from "./order";
 import type { ShippingSettings } from "@prisma/client";
 import { price } from "./db";
 import "server-only";
-import { headers } from "next/headers";
 import { hash } from "./customer";
+import { isLocalHost } from "./origin";
 
 export function quoteShipping(subtotal: number, rules: ShippingSettings) {
   const feeKurus = shippingFee(subtotal, rules);
@@ -30,10 +30,7 @@ export function quoteShipping(subtotal: number, rules: ShippingSettings) {
   };
 }
 export async function localCheckout() {
-  return (
-    process.env.NODE_ENV === "development" &&
-    (await headers()).get("host") === "localhost:3188"
-  );
+  return isLocalHost();
 }
 
 export function cartVersion(

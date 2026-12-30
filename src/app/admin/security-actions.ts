@@ -1,16 +1,15 @@
 "use server";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { currentAdminSession, limitAdminAttempts } from "@/lib/admin";
+import { isLocalOrigin } from "@/lib/origin";
 
 export async function changePassword(_: string, form: FormData) {
   const session = await currentAdminSession();
   if (!session) redirect("/admin-giris");
-  if ((await headers()).get("origin") !== "http://localhost:3188")
-    return "Yerel erişim gerekli.";
+  if (!(await isLocalOrigin())) return "Yerel erişim gerekli.";
   if (!limitAdminAttempts())
     return "Çok fazla deneme yapıldı. Beş dakika sonra tekrar deneyin.";
   const user = await db.adminAccount.findUniqueOrThrow({ where: { id: 1 } });

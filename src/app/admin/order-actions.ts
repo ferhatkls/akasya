@@ -13,12 +13,11 @@ import {
   trackingPattern,
 } from "@/lib/order";
 import { revalidatePath, updateTag } from "next/cache";
-import { headers } from "next/headers";
+import { isLocalOrigin } from "@/lib/origin";
 
 export async function advanceOrder(_: string, data: FormData) {
   await requireAdmin();
-  if ((await headers()).get("origin") !== "http://localhost:3188")
-    return "Yerel erişim gerekli.";
+  if (!(await isLocalOrigin())) return "Yerel erişim gerekli.";
   const number = String(data.get("number") ?? "");
   const status = String(data.get("status") ?? "");
   const index = orderStages.findIndex((s) => s === status);
@@ -48,8 +47,7 @@ export async function advanceOrder(_: string, data: FormData) {
 
 export async function cancelOrder(_: string, data: FormData) {
   await requireAdmin();
-  if ((await headers()).get("origin") !== "http://localhost:3188")
-    return "Yerel erişim gerekli.";
+  if (!(await isLocalOrigin())) return "Yerel erişim gerekli.";
   const number = String(data.get("number") ?? "").trim();
   if (!number) return "Sipariş numarası geçersiz.";
   let restoredStock = false;
@@ -99,8 +97,7 @@ export async function cancelOrder(_: string, data: FormData) {
 
 export async function updateTracking(_: string, data: FormData) {
   await requireAdmin();
-  if ((await headers()).get("origin") !== "http://localhost:3188")
-    return "Yerel erişim gerekli.";
+  if (!(await isLocalOrigin())) return "Yerel erişim gerekli.";
   const number = String(data.get("number") ?? "").trim();
   const trackingNumber = String(data.get("trackingNumber") ?? "").trim();
   if (!number) return "Sipariş numarası geçersiz.";
@@ -125,8 +122,7 @@ export async function updateTracking(_: string, data: FormData) {
 class InvalidOrder extends Error {}
 export async function createPhoneOrder(form: FormData) {
   await requireAdmin();
-  if ((await headers()).get("origin") !== "http://localhost:3188")
-    return { error: "Yerel erişim gerekli." };
+  if (!(await isLocalOrigin())) return { error: "Yerel erişim gerekli." };
   const field = (key: string) => String(form.get(key) ?? "").trim();
   const recipientName = field("recipientName"),
     recipientPhone = field("recipientPhone"),

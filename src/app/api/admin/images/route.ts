@@ -2,16 +2,14 @@ import { createClient } from "@supabase/supabase-js";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
 import { isAdmin } from "@/lib/admin";
+import { localOrigin } from "@/lib/origin";
 import { bucket, storageUrl } from "@/lib/storage";
 
 const maxBytes = 4 * 1024 * 1024;
 const error = (message: string, status = 400) =>
   Response.json({ error: message }, { status });
 export async function POST(request: Request) {
-  if (
-    request.headers.get("origin") !== "http://localhost:3188" ||
-    !(await isAdmin())
-  )
+  if (request.headers.get("origin") !== localOrigin || !(await isAdmin()))
     return error("Yönetici girişi gerekli.", 403);
   const size = Number(request.headers.get("content-length"));
   if (!size || size > maxBytes)
