@@ -1,4 +1,5 @@
 "use server";
+import { catalogImage } from "@/lib/storage";
 import { requireAdmin } from "@/lib/admin";
 import { headers } from "next/headers";
 import { revalidatePath, updateTag } from "next/cache";
@@ -93,7 +94,7 @@ export async function saveCatalog(data: FormData) {
           price = get("price").replace(",", ".");
         if (!/^\d{1,7}(\.\d{1,2})?$/.test(price) || !valid(get("stock")))
           return "Fiyat veya stok geçersiz.";
-        if (!/^\/images\/[a-zA-Z0-9_/-]+\.(webp|png|jpe?g)$/.test(image))
+        if (!catalogImage(image))
           return "Katalogdan görsel seçin.";
         const details = {
           ingredients: get("ingredients") || null,

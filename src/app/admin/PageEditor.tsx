@@ -1,4 +1,5 @@
 "use client";
+import ImagePicker from "./ImagePicker";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import type { Faq } from "@/lib/site-pages";
@@ -43,30 +44,6 @@ type Page = {
   questions: Faq[];
   legal: boolean;
 };
-function ImageField({
-  name,
-  value,
-  images,
-}: {
-  name: string;
-  value: string;
-  images: string[];
-}) {
-  const [src, set] = useState(value);
-  return (
-    <label>
-      {labels[name]}
-      <select name={name} value={src} onChange={(e) => set(e.target.value)}>
-        {images.map((path) => (
-          <option key={path} value={path}>
-            {path.split("/").pop()}
-          </option>
-        ))}
-      </select>
-      <img alt="" className="rounded-lg object-cover w-32 h-20" src={src} />
-    </label>
-  );
-}
 function Questions({ initial }: { initial: Faq[] }) {
   const [items, set] = useState(() =>
     initial.map((q, i) => ({ ...q, id: String(i) })),
@@ -276,7 +253,8 @@ export default function PageEditor({
                   .map((key) => [key, page.fields[key]])
                   .map(([key, value]) =>
                     key.startsWith("image") ? (
-                      <ImageField
+                      <ImagePicker
+                        label={labels[key]}
                         key={key}
                         name={key}
                         value={value}

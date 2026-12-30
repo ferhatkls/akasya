@@ -1,4 +1,5 @@
 "use client";
+import ImagePicker from "./ImagePicker";
 import { useState, useTransition } from "react";
 
 import {
@@ -52,7 +53,9 @@ export function Editor({
       : list.findIndex((p) => (p.id ?? p.slug) === selected);
   const draft = changes ?? list[index] ?? empty;
   const [note, notify] = useState("");
-  const [busy, start] = useTransition();
+  const [pending, start] = useTransition();
+  const [uploading, setUploading] = useState(false);
+  const busy = pending || uploading;
   function choose(i: number) {
     if (busy) return;
     select(list[i]?.id ?? list[i]?.slug ?? "");
@@ -173,27 +176,16 @@ export function Editor({
                   onChange={(e) => set({ ...draft, category: e.target.value })}
                 />
               </label>
-              <label>
-                Kapak görseli *
-                <select
-                  value={draft.image ?? ""}
-                  onChange={(e) => set({ ...draft, image: e.target.value })}
-                >
-                  <option value="">Görsel seçin</option>
-                  {images.map((src) => (
-                    <option key={src} value={src}>
-                      {src.split("/").pop()}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {draft.image && (
-                <img
-                  src={draft.image}
-                  className="w-40 rounded-xl"
-                  alt="Seçilen kapak"
-                />
-              )}
+              <ImagePicker
+                key={selected ?? "initial"}
+                label="Kapak görseli *"
+                value={draft.image}
+                images={images}
+                onBusy={setUploading}
+                onSelect={(image) =>
+                  set((prev) => ({ ...(prev ?? draft), image }))
+                }
+              />
             </>
             <label>
               <input
@@ -230,11 +222,13 @@ export function Editor({
             }
             onClick={() => persist({ ...draft, slug })}
           >
-            {busy
-              ? "Kaydediliyor…"
-              : draft.live
-                ? "Kaydet ve yayınla"
-                : "Taslak olarak kaydet"}
+            {uploading
+              ? "Görsel yükleniyor…"
+              : busy
+                ? "Kaydediliyor…"
+                : draft.live
+                  ? "Kaydet ve yayınla"
+                  : "Taslak olarak kaydet"}
           </button>
         </fieldset>
         <p role="status">{note}</p>

@@ -1,4 +1,5 @@
 "use client";
+import ImagePicker from "./ImagePicker";
 import { useState, useTransition } from "react";
 import type { Product } from "@/types/product";
 import type { Category } from "@prisma/client";
@@ -356,17 +357,11 @@ export default function CatalogPanel({
                       placeholder="Yeni"
                     />
                   </label>
-                  <label>
-                    Ürün görseli
-                    <select required name="image" defaultValue={p?.image ?? ""}>
-                      <option value="">Katalogdan seçin</option>
-                      {[...new Set(products.map((x) => x.image))].map((src) => (
-                        <option key={src} value={src}>
-                          {src.split("/").pop()}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  <ImagePicker
+                    label="Ürün görseli"
+                    value={p?.image}
+                    images={products.map((x) => x.image)}
+                  />
                   <label>
                     <input
                       type="checkbox"

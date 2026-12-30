@@ -1,4 +1,5 @@
 "use server";
+import { catalogImage } from "@/lib/storage";
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 import { headers } from "next/headers";
@@ -40,7 +41,7 @@ export async function writePost(form: FormData) {
       data.content.length > 50000
     )
       return { error: "İçerik alanları izin verilen uzunluğu aşıyor." };
-    if (!/^\/images\/[a-zA-Z0-9_/-]+\.(webp|png|jpe?g)$/.test(data.image))
+    if (!catalogImage(data.image))
       return { error: "Bir kapak görseli seçin." };
   }
   let saved = "";

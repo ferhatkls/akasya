@@ -1,4 +1,5 @@
 "use server";
+import { uploadedImage } from "@/lib/storage";
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 import { headers } from "next/headers";
@@ -52,7 +53,11 @@ export async function savePage(form: FormData) {
       const value = text(key);
       if (!value || value.length > (key === "body" ? 60000 : 3000))
         return "Boş veya çok uzun bir alan var.";
-      if (key.startsWith("image") && !images.includes(value))
+      if (
+        key.startsWith("image") &&
+        !images.includes(value) &&
+        !uploadedImage(value)
+      )
         return "Katalogdan görsel seçin.";
       fields[key] = value;
     }
