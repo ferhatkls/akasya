@@ -299,16 +299,6 @@ export const SETTING_GROUPS: { title: string; fields: Field[] }[] = [
     ],
   },
   {
-    title: "Bildirimler",
-    fields: [
-      {
-        key: "admin_notify_email",
-        label: "Yeni sipariş bildirim e-postası",
-        hint: "SMTP bilgileri Entegrasyonlar sayfasından girilir.",
-      },
-    ],
-  },
-  {
     title: "E-posta şablonları",
     fields: [
       {
@@ -363,20 +353,6 @@ export const services: { title: string; fields: Field[] }[] = [
         key: "IYZICO_BASE_URL",
         label: "API adresi",
         hint: "Test: https://sandbox-api.iyzipay.com · Canlı: https://api.iyzipay.com",
-      },
-    ],
-  },
-  {
-    title: "E-posta (SMTP)",
-    fields: [
-      { key: "SMTP_HOST", label: "Sunucu" },
-      { key: "SMTP_PORT", label: "Port", hint: "465 (SSL) ya da 587" },
-      { key: "SMTP_USER", label: "Kullanıcı" },
-      { key: "SMTP_PASS", label: "Şifre", secret: true },
-      {
-        key: "SMTP_FROM",
-        label: "Gönderen",
-        hint: "Örn. Akasya <bilgi@example.com>",
       },
     ],
   },

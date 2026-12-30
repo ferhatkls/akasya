@@ -7,8 +7,10 @@ export default async function Login({
 }: {
   searchParams: Promise<{ next?: string }>;
 }) {
-  const next = (await searchParams).next === "odeme" ? "odeme" : "hesabim";
-  if (await customer()) redirect("/" + next);
+  const target = (await searchParams).next;
+  const next = target === "odeme" || target === "iletisim" ? target : "hesabim";
+  if (await customer())
+    redirect(next === "iletisim" ? "/iletisim#mesaj" : "/" + next);
   return (
     <main className="flex-1 max-w-[1280px] mx-auto w-full px-gutter-xl py-section flex items-center justify-center">
       <div className="w-full max-w-4xl rounded-xl overflow-hidden bg-light-surface-container-lowest border border-light-outline-variant shadow-sm grid grid-cols-12">

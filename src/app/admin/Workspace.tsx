@@ -1,3 +1,5 @@
+import ResendTest from "./ResendTest";
+import { mailReady } from "@/lib/resend";
 import { sandboxReady } from "@/lib/iyzico";
 import { storeSettings } from "@/lib/store-settings";
 import StoreForm from "./StoreForm";
@@ -197,6 +199,7 @@ export default function Workspace({
           Gerçek ödeme ve otomatik kargo takibi henüz kullanılamıyor. Müşteriler
           takip numarasıyla DHL sayfasına gidebilir.
         </p>
+        <ResendTest ready={mailReady()} />
         {[
           ...services.map((s) => s.title),
           "DHL Kargo",
@@ -220,17 +223,6 @@ export default function Workspace({
     <div className="workspace" key={section}>
       {section === "ayarlar" && <Shipping />}
 
-      {section === "mesajlar" && (
-        <div className="notice" role="note">
-          <b>E-posta bildirimi henüz bağlı değil</b>
-          <p>
-            Site mesajları ve yanıtlar Supabase’e kaydedilir; üye müşteriler
-            yanıtları Hesabım › Mesajlarım bölümünde görür. Giriş yapmadan yazan
-            misafirlere otomatik e-posta gönderimi Resend / SMTP bağlandığında
-            eklenecek.
-          </p>
-        </div>
-      )}
       {screens[section]}
     </div>
   );

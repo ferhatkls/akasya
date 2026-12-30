@@ -1,45 +1,7 @@
 "use server";
-import { customer, requireCustomer } from "@/lib/customer";
+import { requireCustomer } from "@/lib/customer";
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
-
-export async function sendMessage(_: string, f: FormData) {
-  const user = await customer();
-  const get = (key: string) => String(f.get(key) ?? "").trim();
-  const name = get("name") || user?.name || "",
-    email = (get("email") || user?.email || "").toLowerCase(),
-    phone = get("phone") || user?.phone || "",
-    subject = get("subject") || "Genel Bilgi",
-    text = get("body");
-  if (
-    !name ||
-    name.length > 100 ||
-    !/^\S+@\S+\.\S+$/.test(email) ||
-    email.length > 254 ||
-    phone.length > 30 ||
-    subject.length > 80 ||
-    !text ||
-    text.length > 3000
-  )
-    return "Lütfen bilgilerinizi kontrol edin.";
-  await db.message.create({
-    data: {
-      customerId: user?.id ?? null,
-      name,
-      email,
-      phone: phone || null,
-      subject,
-      body: text,
-      read: false,
-      customerRead: true,
-    },
-  });
-  revalidatePath("/admin", "layout");
-  revalidatePath("/hesabim");
-  return user
-    ? "Mesajınız iletildi. Yanıtları Hesabım › Mesajlarım bölümünden takip edebilirsiniz."
-    : "Mesajınız mağazanın gelen kutusuna iletildi.";
-}
 
 export async function createCustomerMessage(_: string, f: FormData) {
   const user = await requireCustomer();

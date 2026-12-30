@@ -18,15 +18,16 @@ export async function replyAdminMessage(id: string, body: string) {
     return "Lütfen geçerli bir yanıt yazın.";
   const existing = await db.message.findUnique({
     where: { id: messageId },
-    select: { id: true },
+    select: { customerId: true },
   });
   if (!existing) return "Mesaj bulunamadı.";
+  if (!existing.customerId) return "Bu mesaj bir müşteri hesabına bağlı değil.";
   await db.$transaction([
     db.messageReply.create({
       data: { messageId, sender: "admin", body: text },
     }),
     db.message.update({
-      where: { id: messageId },
+      where: { id: messageId, customerId: existing.customerId },
       data: { read: true, customerRead: false, updatedAt: new Date() },
     }),
   ]);

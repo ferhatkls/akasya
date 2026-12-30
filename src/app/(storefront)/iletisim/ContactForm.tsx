@@ -1,51 +1,11 @@
 "use client";
 import { useActionState } from "react";
-import { sendMessage } from "@/app/actions/message";
+import { createCustomerMessage } from "@/app/actions/message";
 
-type Props = {
-  user: { name: string; email: string; phone: string | null } | null;
-};
-
-export default function ContactForm({ user }: Props) {
-  const [msg, action, busy] = useActionState(sendMessage, "");
+export default function ContactForm() {
+  const [msg, action, busy] = useActionState(createCustomerMessage, "");
   return (
-    <form id="mesaj" action={action} className="flex flex-col gap-gutter-md">
-      <div className="grid grid-cols-2 gap-gutter-md">
-        <label className="flex flex-col gap-1.5">
-          <span className="font-label text-label-md">Ad Soyad</span>
-          <input
-            className="rounded-md border border-light-outline-variant px-gutter-md py-2.5 text-body-md"
-            placeholder="Adınız ve soyadınız"
-            type="text"
-            name="name"
-            defaultValue={user?.name ?? ""}
-            required
-            maxLength={100}
-          />
-        </label>
-        <label className="flex flex-col gap-1.5">
-          <span className="font-label text-label-md">Telefon</span>
-          <input
-            className="rounded-md border border-light-outline-variant px-gutter-md py-2.5 text-body-md"
-            placeholder="05XX XXX XX XX"
-            type="tel"
-            name="phone"
-            defaultValue={user?.phone ?? ""}
-            maxLength={30}
-          />
-        </label>
-      </div>
-      <label className="flex flex-col gap-1.5">
-        <span className="font-label text-label-md">E-posta Adresi</span>
-        <input
-          className="rounded-md border border-light-outline-variant px-gutter-md py-2.5 text-body-md"
-          placeholder="ornek@eposta.com"
-          type="email"
-          name="email"
-          defaultValue={user?.email ?? ""}
-          required
-        />
-      </label>
+    <form action={action} className="flex flex-col gap-gutter-md">
       <label className="flex flex-col gap-1.5">
         <span className="font-label text-label-md">Konu</span>
         <select

@@ -28,7 +28,7 @@ export default async function Contact({
           className={
             returns
               ? "col-span-12 w-full max-w-2xl flex flex-col gap-gutter-lg"
-              : "col-span-5 flex flex-col gap-gutter-lg"
+              : "col-span-12 md:col-span-5 flex flex-col gap-gutter-lg"
           }
         >
           <div className="rounded-xl bg-light-secondary text-light-on-secondary border border-light-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
@@ -73,7 +73,9 @@ export default async function Contact({
                   <div className="font-label text-label-md">Mesaj</div>
                   <div className="font-body text-body-md">
                     <a className="underline" href="#mesaj">
-                      İletişim formunu aç
+                      {user
+                        ? "İletişim formunu aç"
+                        : "Mesaj göndermek için giriş yapın"}
                     </a>
                   </div>
                 </div>
@@ -110,17 +112,38 @@ export default async function Contact({
           </Link>
         </div>
         {!returns && (
-          <div className="col-span-7 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+          <div
+            id="mesaj"
+            className="col-span-12 md:col-span-7 scroll-mt-32 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl flex flex-col gap-gutter-lg"
+          >
             <h2 className="font-headline text-headline-md text-light-on-surface">
               Bize Mesaj Gönderin
             </h2>
-            <ContactForm
-              user={
-                user
-                  ? { name: user.name, email: user.email, phone: user.phone }
-                  : null
-              }
-            />
+            {user ? (
+              <>
+                <p>
+                  Yanıtları{" "}
+                  <Link href="/hesabim?bolum=mesajlar" className="underline">
+                    Hesabım › Mesajlarım
+                  </Link>{" "}
+                  bölümünden takip edebilirsiniz.
+                </p>
+                <ContactForm />
+              </>
+            ) : (
+              <>
+                <p>
+                  Mesaj göndermek ve yanıtları takip etmek için giriş yapın veya
+                  hesap oluşturun.
+                </p>
+                <Link
+                  className="self-start rounded-full bg-light-primary text-light-on-primary px-gutter-xl py-3.5 font-label"
+                  href="/giris?next=iletisim"
+                >
+                  Giriş yap veya kayıt ol
+                </Link>
+              </>
+            )}
           </div>
         )}
       </div>

@@ -121,7 +121,14 @@ ON CONFLICT ("session","productId") DO UPDATE SET quantity=LEAST("CartItem".quan
     maxAge: f.has("remember") ? life : undefined,
   });
   revalidatePath("/", "layout");
-  redirect(field(f, "next") === "odeme" ? "/odeme" : "/hesabim");
+  const target = field(f, "next");
+  redirect(
+    target === "iletisim"
+      ? "/iletisim#mesaj"
+      : target === "odeme"
+        ? "/odeme"
+        : "/hesabim",
+  );
 }
 export async function signOut() {
   const jar = await cookies(),

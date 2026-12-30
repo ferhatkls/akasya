@@ -467,50 +467,60 @@ export function Inbox({
               })}
             </div>
 
-            <form onSubmit={sendReply} className="space-y-3">
-              <label>
-                Yanıt yaz
-                <textarea
-                  rows={3}
-                  maxLength={3000}
-                  required
-                  value={draft}
-                  placeholder="Müşteriye yanıtınızı yazın…"
-                  onChange={(e) =>
-                    setDrafts((prev) => ({
-                      ...prev,
-                      [current.id]: e.target.value,
-                    }))
-                  }
-                />
-              </label>
+            <div className="space-y-3">
+              {current.hasAccount ? (
+                <form onSubmit={sendReply} className="space-y-3">
+                  <label>
+                    Yanıt yaz
+                    <textarea
+                      rows={3}
+                      maxLength={3000}
+                      required
+                      value={draft}
+                      placeholder="Müşteriye yanıtınızı yazın…"
+                      onChange={(e) =>
+                        setDrafts((prev) => ({
+                          ...prev,
+                          [current.id]: e.target.value,
+                        }))
+                      }
+                    />
+                  </label>
+                  <div className="tools">
+                    {quickReplies.map((t) => (
+                      <button
+                        type="button"
+                        className="tool"
+                        key={t}
+                        onClick={() =>
+                          setDrafts((prev) => ({ ...prev, [current.id]: t }))
+                        }
+                      >
+                        {t}
+                      </button>
+                    ))}
+                  </div>
+                  <small>
+                    Yanıt yalnızca müşterinin Hesabım › Mesajlarım bölümünde
+                    görünür.
+                  </small>
+                  <div className="tools">
+                    <button
+                      type="submit"
+                      className="tool primary"
+                      disabled={busy || !draft.trim()}
+                    >
+                      {busy ? "Gönderiliyor…" : "Yanıt gönder"}
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <small>
+                  Bu eski mesaj bir müşteri hesabına bağlı olmadığı için
+                  yanıtlanamaz.
+                </small>
+              )}
               <div className="tools">
-                {quickReplies.map((t) => (
-                  <button
-                    type="button"
-                    className="tool"
-                    key={t}
-                    onClick={() =>
-                      setDrafts((prev) => ({ ...prev, [current.id]: t }))
-                    }
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
-              <small>
-                {current.hasAccount
-                  ? "Gönderilen yanıt müşterinin Hesabım › Mesajlarım bölümünde anında görünür."
-                  : "Misafir mesajı · Yanıt panele kaydedilir (üye hesabı olmadığından site içi hesap ekranında gösterilmez)."}
-              </small>
-              <div className="tools">
-                <button
-                  type="submit"
-                  className="tool primary"
-                  disabled={busy || !draft.trim()}
-                >
-                  {busy ? "Gönderiliyor…" : "Yanıt gönder"}
-                </button>
                 <button
                   type="button"
                   className="tool"
@@ -536,7 +546,7 @@ export function Inbox({
                   Sil
                 </button>
               </div>
-            </form>
+            </div>
           </div>
         </div>
       ) : (
