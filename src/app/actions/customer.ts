@@ -3,9 +3,8 @@ import {
   accountNotice,
   canVerify,
   matchesInbox,
-  origin,
 } from "@/lib/customer-mail";
-import { headers } from "next/headers";
+import { isLocalOrigin } from "@/lib/origin";
 
 import { adminEmail } from "@/lib/admin";
 import { db } from "@/lib/db";
@@ -39,7 +38,7 @@ export async function authenticate(_: string, f: FormData) {
     : null;
   if (register) {
     if (
-      (await headers()).get("origin") !== origin ||
+      !(await isLocalOrigin()) ||
       !pending ||
       pending.purpose !== "register" ||
       pending.expiresAt <= new Date() ||

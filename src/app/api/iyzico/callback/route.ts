@@ -4,13 +4,13 @@ import { localCheckout } from "@/lib/checkout";
 import { hash } from "@/lib/customer";
 import { db, catalogTag } from "@/lib/db";
 import { retrieve } from "@/lib/iyzico";
-import { localOrigin } from "@/lib/origin";
+import { requestOrigin } from "@/lib/origin";
 import { complete } from "@/lib/sandbox-order";
-function result(number?: string) {
+async function result(number?: string) {
   const path = number
     ? "/odeme/basarili?siparis=" + encodeURIComponent(number)
     : "/odeme/basarisiz";
-  return Response.redirect(localOrigin + path, 303);
+  return Response.redirect((await requestOrigin()) + path, 303);
 }
 export async function POST(request: Request) {
   if (!(await localCheckout())) return new Response(null, { status: 404 });

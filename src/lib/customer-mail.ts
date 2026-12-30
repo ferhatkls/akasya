@@ -5,19 +5,13 @@ import { db, price } from "./db";
 import { hash } from "./customer";
 import { sendTestMail, mailReady } from "./resend";
 import { dhlTracking } from "./order";
-import { localOrigin } from "./origin";
+import { requestOrigin } from "./origin";
 
-export const origin = localOrigin;
 export function matchesInbox(email: string) {
   return email === process.env.RESEND_TEST_EMAIL?.trim().toLowerCase();
 }
-export function canVerify(email: string, customerId: string | null) {
-  return (
-    mailReady() &&
-    (customerId === null ||
-      customerId.startsWith("sandbox-") ||
-      matchesInbox(email))
-  );
+export function canVerify(_email?: string, _customerId?: string | null) {
+  return mailReady();
 }
 const titles = {
   register: "Üyeliğinizi tamamlayın",
@@ -67,6 +61,7 @@ export async function requestLink(
     return "Bağlantı oluşturulamadı. Lütfen daha sonra tekrar deneyin.";
   }
   const title = titles[purpose];
+  const baseOrigin = await requestOrigin();
   const destination =
     next === "odeme" || next === "iletisim" || next === "favoriler"
       ? next
@@ -85,7 +80,7 @@ export async function requestLink(
       link: {
         title,
         url:
-          origin +
+          baseOrigin +
           "/eposta?islem=" +
           purpose +
           "&next=" +
@@ -132,13 +127,14 @@ export function accountNotice(
       "Hesabınızın e-posta adresi güncellendi. Bu işlemi siz yapmadıysanız bizimle hemen iletişime geçin.",
     ],
   }[event];
-  background(() =>
+  const baseOrigin = requestOrigin();
+  background(async () =>
     sendTestMail(
       {
         title,
         subject: "Akasya · " + title,
         paragraphs: ["Hesap · " + email, body],
-        link: { title: "Hesabım", url: origin + "/hesabim" },
+        link: { title: "Hesabım", url: (await baseOrigin) + "/hesabim" },
       },
       "customer-" + event + "-" + randomUUID(),
     ),
@@ -146,6 +142,7 @@ export function accountNotice(
 }
 export function orderNotice(number: string, stage: number) {
   if (![0, 1, 3, 4].includes(stage)) return;
+  const baseOrigin = requestOrigin();
   background(async () => {
     const order = await db.order.findUnique({
       where: { number },
@@ -212,7 +209,7 @@ export function orderNotice(number: string, stage: number) {
             : {
                 title: "Siparişimi görüntüle",
                 url:
-                  origin +
+                  (await baseOrigin) +
                   "/hesabim?bolum=siparisler&siparis=" +
                   encodeURIComponent(number),
               },
@@ -223,6 +220,7 @@ export function orderNotice(number: string, stage: number) {
 }
 
 export function orderCancelNotice(number: string) {
+  const baseOrigin = requestOrigin();
   background(async () => {
     const order = await db.order.findUnique({
       where: { number },
@@ -241,7 +239,7 @@ export function orderCancelNotice(number: string) {
         link: {
           title: "Siparişimi görüntüle",
           url:
-            origin +
+            (await baseOrigin) +
             "/hesabim?bolum=siparisler&siparis=" +
             encodeURIComponent(number),
         },

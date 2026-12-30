@@ -88,10 +88,7 @@ async function Content({ tab, order }: { tab: string; order?: string }) {
   }
   if (tab === "siparisler") {
     const orders = await db.order.findMany({
-      where: {
-        customerId,
-        ...(process.env.NODE_ENV === "development" ? {} : { isTest: false }),
-      },
+      where: { customerId },
       include: {
         items: {
           include: { review: { select: { hidden: true, stars: true } } },

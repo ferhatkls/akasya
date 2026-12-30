@@ -6,7 +6,6 @@ function config() {
   const from = process.env.RESEND_FROM_EMAIL?.trim();
   const to = process.env.RESEND_TEST_EMAIL?.trim();
   if (
-    process.env.NODE_ENV !== "development" ||
     !key?.startsWith("re_") ||
     !from ||
     !address.test(from) ||

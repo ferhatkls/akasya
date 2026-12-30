@@ -33,9 +33,7 @@ export async function publishReview(_: string, form: FormData) {
           status: orderStages[4],
           OR: [
             { isTest: false, payment: paymentStates.paid },
-            ...(process.env.NODE_ENV === "development"
-              ? [{ isTest: true, payment: paymentStates.test }]
-              : []),
+            { isTest: true, payment: paymentStates.test },
           ],
         },
       },

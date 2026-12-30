@@ -128,6 +128,7 @@ export async function startAdminSession(email: string, password: string) {
   jar.set(cookieName, token, {
     httpOnly: true,
     sameSite: "strict",
+    secure: process.env.NODE_ENV === "production",
     maxAge: lifetime,
     path: "/",
   });

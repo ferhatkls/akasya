@@ -1,5 +1,5 @@
 "use server";
-import { headers, cookies } from "next/headers";
+import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
@@ -10,9 +10,9 @@ import {
   accountNotice,
   canVerify,
   matchesInbox,
-  origin,
   requestLink,
 } from "@/lib/customer-mail";
+import { isLocalOrigin } from "@/lib/origin";
 import { authenticate } from "./customer";
 
 const expired =
@@ -23,8 +23,8 @@ const generic =
   "Bu adresle kayıtlı aktif bir hesap varsa şifre yenileme bağlantısı gönderilecektir.";
 const failures = new Map<string, number[]>();
 export async function emailRequest(_: string, form: FormData) {
-  if ((await headers()).get("origin") !== origin)
-    return "E-posta işlemleri yalnızca yerel mağazada kullanılabilir.";
+  if (!(await isLocalOrigin()))
+    return "E-posta işlemi doğrulanamadı. Sayfayı yenileyip tekrar deneyin.";
   const mode = form.get("mode");
   if (mode === "verify") {
     const user = await requireCustomer();
@@ -47,11 +47,7 @@ export async function emailRequest(_: string, form: FormData) {
     select: { id: true, active: true, demo: true },
   });
   if (mode === "reset") {
-    if (
-      existing?.active &&
-      (!existing.demo || existing.id.startsWith("sandbox-")) &&
-      canVerify(email, existing.id)
-    )
+    if (existing?.active && canVerify(email, existing.id))
       await requestLink("reset", email, existing.id);
     return generic;
   }
@@ -64,11 +60,7 @@ export async function emailRequest(_: string, form: FormData) {
   }
   if (mode === "change") {
     const user = await requireCustomer();
-    if (
-      existing ||
-      (user.demo && !user.id.startsWith("sandbox-")) ||
-      !canVerify(email, user.id)
-    )
+    if (existing || !canVerify(email, user.id))
       return "Bu e-posta adresi kullanılamıyor.";
     const password = String(form.get("current") ?? "");
     const previous = (failures.get(user.id) ?? []).filter(
@@ -94,7 +86,7 @@ export async function emailRequest(_: string, form: FormData) {
   return expired;
 }
 export async function finishEmail(_: string, form: FormData) {
-  if ((await headers()).get("origin") !== origin) return expired;
+  if (!(await isLocalOrigin())) return expired;
   const mode = form.get("mode");
   if (mode === "register") return authenticate("", form);
   const digest = hash(String(form.get("token") ?? ""));
