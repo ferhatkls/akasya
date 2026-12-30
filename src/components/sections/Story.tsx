@@ -1,5 +1,6 @@
 import AkasyaSign from "../layout/AkasyaSign";
 import Link from "next/link";
+import type { HomeContent } from "@/lib/site-pages";
 function Bakery() {
   return (
     <svg
@@ -56,31 +57,28 @@ function Bakery() {
     </svg>
   );
 }
-export default function Story() {
+export default function Story({ content }: { content: HomeContent }) {
   return (
     <section className="storyBand">
-      <span className="flourLabel">Bizim hikâyemiz</span>
-      <h2>Bengiler’in mahalle fırını</h2>
+      <span className="flourLabel">{content.storyTag}</span>
+      <h2>{content.storyTitle}</h2>
       <div className="storyGrid">
         <div>
-          <h3>Ekşi maya</h3>
-          <p>Ekmeğin lezzeti, hamurun dinlendiği saatlerde başlar.</p>
-          <h3>Taş fırın</h3>
-          <p>
-            Sofrada ekmeği böldüğünüzde duyduğunuz o çıtırtı, taş fırından
-            gelir.
-          </p>
+          <h3>{content.story1Title}</h3>
+          <p>{content.story1Text}</p>
+          <h3>{content.story2Title}</h3>
+          <p>{content.story2Text}</p>
         </div>
         <Bakery />
         <div>
-          <h3>El açması börekler</h3>
-          <p>Kat kat açılan yufkalar, kahvaltıda çayın yanına hazır.</p>
-          <h3>Tatlı molalar</h3>
-          <p>Bir kutu kurabiyeden kutlama pastasına, paylaştıkça güzel.</p>
+          <h3>{content.story3Title}</h3>
+          <p>{content.story3Text}</p>
+          <h3>{content.story4Title}</h3>
+          <p>{content.story4Text}</p>
         </div>
       </div>
       <Link className="textLink" href="/hakkimizda">
-        Akasya’yı tanıyın →
+        {content.storyLinkLabel}
       </Link>
     </section>
   );

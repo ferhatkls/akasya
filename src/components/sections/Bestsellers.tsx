@@ -4,15 +4,23 @@ import Add from "@/components/ui/Add";
 import Favorite from "@/components/ui/Favorite";
 import { catalog } from "@/lib/db";
 
-export default async function Bestsellers() {
+export default async function Bestsellers({
+  tag = "Fırından seçtiklerimiz",
+  title = "Öne çıkanlar",
+  linkLabel = "Tüm ürünleri gör →",
+}: {
+  tag?: string;
+  title?: string;
+  linkLabel?: string;
+}) {
   const products = (await catalog()).products.filter((p) => p.featured);
   if (!products.length) return null;
 
   return (
     <section className="homeFeatured" aria-labelledby="featured-title">
       <div>
-        <span className="flourLabel">Fırından seçtiklerimiz</span>
-        <h2 id="featured-title">Öne çıkanlar</h2>
+        <span className="flourLabel">{tag}</span>
+        <h2 id="featured-title">{title}</h2>
         <div className="featuredShelf">
           {products.map((p, index) => (
             <article
@@ -53,7 +61,7 @@ export default async function Bestsellers() {
           ))}
         </div>
         <Link className="textLink" href="/urunler">
-          Tüm ürünleri gör →
+          {linkLabel}
         </Link>
       </div>
     </section>

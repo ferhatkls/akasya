@@ -4,8 +4,38 @@ import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 import { isLocalOrigin } from "@/lib/origin";
 import { revalidatePath, updateTag } from "next/cache";
-import { legalSlugs, pageLabels } from "@/lib/site-pages";
+import {
+  legalSlugs,
+  pageLabels,
+  type HeroSlide,
+  type HomeContent,
+} from "@/lib/site-pages";
 import { pageImages } from "./page-images";
+
+const homeTextKeys: (keyof Omit<HomeContent, "slides">)[] = [
+  "categoriesTag",
+  "categoriesTitle",
+  "featuredTag",
+  "featuredTitle",
+  "featuredLinkLabel",
+  "seasonalTag",
+  "seasonalButton",
+  "storyTag",
+  "storyTitle",
+  "story1Title",
+  "story1Text",
+  "story2Title",
+  "story2Text",
+  "story3Title",
+  "story3Text",
+  "story4Title",
+  "story4Text",
+  "storyLinkLabel",
+  "visitTag",
+  "visitTitle",
+  "visitButton",
+  "visitLinkLabel",
+];
 
 export async function savePage(form: FormData) {
   await requireAdmin();
@@ -19,7 +49,52 @@ export async function savePage(form: FormData) {
   if (String(version) !== text("version"))
     return "Sayfa başka bir oturumda değişti. Kaydetmeden önce yenileyin.";
   let data;
-  if (slug === "sss") {
+  if (slug === "anasayfa") {
+    const images = await pageImages();
+    const slideTags = form.getAll("slideTag");
+    if (!slideTags.length || slideTags.length > 8)
+      return "En az 1, en fazla 8 vitrin slaytı olabilir.";
+    const slides: HeroSlide[] = slideTags.map((tag, i) => ({
+      tag: String(tag).trim(),
+      title: text("slideTitle" + i),
+      accent: text("slideAccent" + i),
+      text: text("slideText" + i),
+      button: text("slideButton" + i),
+      href: text("slideHref" + i),
+      image: text("slideImage" + i),
+      alt: text("slideAlt" + i),
+    }));
+    for (const s of slides) {
+      if (
+        !s.tag ||
+        !s.title ||
+        !s.accent ||
+        !s.text ||
+        !s.button ||
+        !s.alt ||
+        s.tag.length > 80 ||
+        s.title.length > 120 ||
+        s.accent.length > 120 ||
+        s.text.length > 400 ||
+        s.button.length > 60 ||
+        s.alt.length > 200
+      )
+        return "Slayt alanları boş bırakılamaz ve uzunluk sınırlarını aşamaz.";
+      if (!/^\/(?!\/)[^\s\\]{0,300}$/.test(s.href))
+        return "Slayt bağlantısı / ile başlayan geçerli bir site adresi olmalı.";
+      if (!images.includes(s.image) && !uploadedImage(s.image))
+        return "Her slayt için geçerli bir görsel seçin veya yükleyin.";
+    }
+    const homeFields = {} as Record<keyof Omit<HomeContent, "slides">, string>;
+    for (const key of homeTextKeys) {
+      const value = text(key);
+      const maxLen = key.endsWith("Text") ? 500 : 120;
+      if (!value || value.length > maxLen)
+        return "Ana sayfa bölüm başlıkları ve hikâye metinleri boş bırakılamaz.";
+      homeFields[key] = value;
+    }
+    data = { slides, ...homeFields };
+  } else if (slug === "sss") {
     const questions = form.getAll("question").map((q, i) => ({
       question: String(q).trim(),
       answer: text("answer" + i),
@@ -100,6 +175,7 @@ export async function savePage(form: FormData) {
   revalidatePath("/admin/sayfalar");
   if (slug === "iletisim" || legalSlugs.includes(slug))
     revalidatePath("/", "layout");
+  else if (slug === "anasayfa") revalidatePath("/");
   else revalidatePath("/" + slug);
   return "";
 }

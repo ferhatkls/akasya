@@ -2,40 +2,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-const slides = [
-  {
-    tag: "Niksar • Tokat",
-    title: "Fırından sıcak,",
-    accent: "sofrada taze.",
-    text: "Taş fırın ekmekleri, çıtır simitler ve el açması böreklerle kahvaltıya yer açın.",
-    image: "/images/products/simit/susamli-simit.webp",
-    alt: "Çay ve susamlı simitlerle kahvaltı sofrası",
-    href: "/urunler",
-    button: "Ürünleri keşfet",
-  },
-  {
-    tag: "Taş fırından",
-    title: "Çıtır kabuk,",
-    accent: "yumuşak iç.",
-    text: "Bir dilim ekmeğin kokusuyla başlayan sabahlar için ekşi mayalı ekmeklerimizi keşfedin.",
-    image: "/images/products/ekmek/koy-ekmegi.webp",
-    alt: "Unlu tezgâhta ekşi mayalı köy ekmeği",
-    href: "/urunler?kategori=ekmek",
-    button: "Ekmeklere göz at",
-  },
-  {
-    tag: "Akasya pastanesi",
-    title: "Kutlamaya",
-    accent: "tatlı bir dilim.",
-    text: "Doğum günleri, aile buluşmaları ve birlikte kesilen ilk dilimin hatırına…",
-    image: "/images/products/pasta/kayisili-pasta.webp",
-    alt: "Meyvelerle süslenmiş kutlama pastası",
-    href: "/urunler?kategori=pasta",
-    button: "Pastaları incele",
-  },
-];
-export default function Hero() {
-  const [i, set] = useState(0);
+import type { HeroSlide } from "@/lib/site-pages";
+
+export default function Hero({ slides }: { slides: HeroSlide[] }) {
+  const [rawIndex, set] = useState(0);
+  const i = slides.length ? rawIndex % slides.length : 0;
   const start = useRef<number | null>(null);
   const [paused, setPaused] = useState(false);
   const [reading, setReading] = useState(false);
@@ -49,7 +20,7 @@ export default function Hero() {
   }, []);
 
   useEffect(() => {
-    if (paused || reading) return;
+    if (paused || reading || slides.length <= 1) return;
     let timer: number;
     function schedule() {
       window.clearTimeout(timer);
@@ -63,7 +34,8 @@ export default function Hero() {
       window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", schedule);
     };
-  }, [i, paused, reading]);
+  }, [i, paused, reading, slides.length]);
+  if (!slides.length) return null;
   return (
     <section
       className="ovenHero"
@@ -78,7 +50,7 @@ export default function Hero() {
           onBlur={() => setReading(false)}
         >
           {slides.map((s, n) => (
-            <div className="ovenPanel" key={s.image} inert={i !== n}>
+            <div className="ovenPanel" key={n + ":" + s.image} inert={i !== n}>
               <span className="flourLabel">{s.tag}</span>
               <h1>
                 {s.title}
@@ -115,7 +87,7 @@ export default function Hero() {
           <div className="arch">
             {slides.map((s, n) => (
               <Image
-                key={s.image}
+                key={n + ":" + s.image}
                 draggable={false}
                 priority={n === 0}
                 loading={n === 0 ? undefined : "eager"}
@@ -129,46 +101,48 @@ export default function Hero() {
             ))}
           </div>
         </div>
-        <div className="ovenIndicators">
-          <button
-            className="ovenStep"
-            aria-label="Önceki görsel"
-            onClick={() => set((i + slides.length - 1) % slides.length)}
-          >
-            <span aria-hidden className="material-symbols-outlined">
-              chevron_left
-            </span>
-          </button>
-          {slides.map((v, n) => (
+        {slides.length > 1 && (
+          <div className="ovenIndicators">
             <button
-              className="crumb"
-              onKeyDown={(e) => {
-                if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-                e.preventDefault();
-                const next =
-                  (n + (e.key === "ArrowRight" ? 1 : -1) + slides.length) %
-                  slides.length;
-                set(next);
-                e.currentTarget.parentElement
-                  ?.querySelectorAll<HTMLButtonElement>(".crumb")
-                  [next]?.focus();
-              }}
-              aria-current={n === i}
-              aria-label={v.tag}
-              key={v.tag}
-              onClick={() => set(n)}
-            />
-          ))}
-          <button
-            className="ovenStep"
-            aria-label="Sonraki görsel"
-            onClick={() => set((i + 1) % slides.length)}
-          >
-            <span aria-hidden className="material-symbols-outlined">
-              chevron_right
-            </span>
-          </button>
-        </div>
+              className="ovenStep"
+              aria-label="Önceki görsel"
+              onClick={() => set((i + slides.length - 1) % slides.length)}
+            >
+              <span aria-hidden className="material-symbols-outlined">
+                chevron_left
+              </span>
+            </button>
+            {slides.map((v, n) => (
+              <button
+                className="crumb"
+                onKeyDown={(e) => {
+                  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+                  e.preventDefault();
+                  const next =
+                    (n + (e.key === "ArrowRight" ? 1 : -1) + slides.length) %
+                    slides.length;
+                  set(next);
+                  e.currentTarget.parentElement
+                    ?.querySelectorAll<HTMLButtonElement>(".crumb")
+                    [next]?.focus();
+                }}
+                aria-current={n === i}
+                aria-label={v.tag}
+                key={n + ":" + v.tag}
+                onClick={() => set(n)}
+              />
+            ))}
+            <button
+              className="ovenStep"
+              aria-label="Sonraki görsel"
+              onClick={() => set((i + 1) % slides.length)}
+            >
+              <span aria-hidden className="material-symbols-outlined">
+                chevron_right
+              </span>
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

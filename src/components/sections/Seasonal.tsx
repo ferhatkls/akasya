@@ -1,14 +1,20 @@
 import { catalog } from "@/lib/db";
 import Link from "next/link";
 import Image from "next/image";
-export default async function Seasonal() {
+export default async function Seasonal({
+  tag = "Mevsimlik Seçki",
+  buttonLabel = "Hemen İncele",
+}: {
+  tag?: string;
+  buttonLabel?: string;
+}) {
   const p = (await catalog()).products.find((p) => p.seasonal);
   if (!p) return null;
   return (
     <section className="homeSeasonal">
       <div className="rounded-xl bg-light-secondary text-light-on-secondary overflow-hidden grid grid-cols-12 items-center border border-light-outline-variant">
         <div className="col-span-6 p-gutter-xl flex flex-col gap-gutter-md">
-          <span className="flourLabel">Mevsimlik Seçki</span>
+          <span className="flourLabel">{tag}</span>
           <h2 className="font-headline text-display-md text-light-on-secondary text-balance">
             {p.name}
           </h2>
@@ -20,7 +26,7 @@ export default async function Seasonal() {
               className="inline-flex items-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90"
               href={"/urun?slug=" + p.slug}
             >
-              <span>Hemen İncele</span>
+              <span>{buttonLabel}</span>
             </Link>
             <span className="font-title text-title-lg text-light-on-secondary tabular-nums">
               {p.price}

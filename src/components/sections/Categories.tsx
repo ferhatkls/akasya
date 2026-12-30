@@ -1,14 +1,20 @@
 import { catalog } from "@/lib/db";
 import Link from "next/link";
 import Image from "next/image";
-export default async function Categories() {
+export default async function Categories({
+  tag = "Akasya lezzetleri",
+  title = "Kategoriler",
+}: {
+  tag?: string;
+  title?: string;
+}) {
   const { categories, products } = await catalog();
   const visible = categories.filter((c) => c.showOnHome);
   if (!visible.length) return null;
   return (
     <section className="homeCategories">
-      <span className="flourLabel">Akasya lezzetleri</span>
-      <h2>Kategoriler</h2>
+      <span className="flourLabel">{tag}</span>
+      <h2>{title}</h2>
       <div className="categoryShelf">
         {visible.map(({ name, slug, image }) => {
           const src =

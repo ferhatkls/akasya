@@ -3,7 +3,7 @@ import { useConfirmation } from "@/components/ui/NoticeProvider";
 import ImagePicker from "./ImagePicker";
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import type { Faq } from "@/lib/site-pages";
+import type { Faq, HomeContent } from "@/lib/site-pages";
 import { savePage } from "./page-actions";
 const labels: Record<string, string> = {
   brand: "Üst etiket",
@@ -43,8 +43,386 @@ type Page = {
   version: number;
   fields: Record<string, string>;
   questions: Faq[];
+  home?: HomeContent;
   legal: boolean;
 };
+function HomeEditor({
+  initial,
+  images,
+}: {
+  initial: HomeContent;
+  images: string[];
+}) {
+  const ask = useConfirmation();
+  const [slides, setSlides] = useState(() =>
+    initial.slides.map((s, i) => ({ ...s, id: String(i) })),
+  );
+  function move(i: number, to: number) {
+    const next = slides.slice();
+    next.splice(to, 0, ...next.splice(i, 1));
+    setSlides(next);
+  }
+  return (
+    <div className="space-y-6">
+      <div className="space-y-4">
+        <h3>Üst vitrin (Hero slaytları)</h3>
+        {slides.map((s, i) => (
+          <section key={s.id} className="rounded-xl border p-4 space-y-3">
+            <div className="line">
+              <b>{i + 1}. slayt</b>
+              <div className="tools">
+                <button
+                  type="button"
+                  className="tool"
+                  disabled={!i}
+                  onClick={() => move(i, i - 1)}
+                >
+                  Yukarı
+                </button>
+                <button
+                  type="button"
+                  className="tool"
+                  disabled={i === slides.length - 1}
+                  onClick={() => move(i, i + 1)}
+                >
+                  Aşağı
+                </button>
+                <button
+                  type="button"
+                  className="tool"
+                  disabled={slides.length <= 1}
+                  onClick={async () => {
+                    if (
+                      await ask({
+                        title: "Slayt kaldırılsın mı?",
+                        message:
+                          "Bu vitrin slaytı listeden kaldırılacak. Değişiklik kaydettiğinizde yayınlanacak.",
+                        action: "Kaldır",
+                      })
+                    )
+                      setSlides(slides.filter((x) => x.id !== s.id));
+                  }}
+                >
+                  Sil
+                </button>
+              </div>
+            </div>
+            <div className="fields">
+              <label>
+                Üst etiket
+                <input
+                  name="slideTag"
+                  defaultValue={s.tag}
+                  required
+                  maxLength={80}
+                />
+              </label>
+              <label>
+                Başlık (1. satır)
+                <input
+                  name={"slideTitle" + i}
+                  defaultValue={s.title}
+                  required
+                  maxLength={120}
+                />
+              </label>
+              <label>
+                Vurgulu başlık (2. satır)
+                <input
+                  name={"slideAccent" + i}
+                  defaultValue={s.accent}
+                  required
+                  maxLength={120}
+                />
+              </label>
+              <label>
+                Buton metni
+                <input
+                  name={"slideButton" + i}
+                  defaultValue={s.button}
+                  required
+                  maxLength={60}
+                />
+              </label>
+              <label>
+                Site içi bağlantı
+                <input
+                  name={"slideHref" + i}
+                  placeholder="/urunler"
+                  defaultValue={s.href}
+                  required
+                  maxLength={300}
+                />
+              </label>
+              <label>
+                Görsel açıklaması (alt metin)
+                <input
+                  name={"slideAlt" + i}
+                  defaultValue={s.alt}
+                  required
+                  maxLength={200}
+                />
+              </label>
+              <label className="wide">
+                Açıklama metni
+                <textarea
+                  name={"slideText" + i}
+                  defaultValue={s.text}
+                  required
+                  rows={2}
+                  maxLength={400}
+                />
+              </label>
+              <ImagePicker
+                label="Slayt görseli"
+                name={"slideImage" + i}
+                value={s.image}
+                images={images}
+              />
+            </div>
+          </section>
+        ))}
+        <button
+          className="tool"
+          type="button"
+          disabled={slides.length >= 8}
+          onClick={() =>
+            setSlides([
+              ...slides,
+              {
+                id: crypto.randomUUID(),
+                tag: "Akasya Fırın",
+                title: "Yeni lezzet,",
+                accent: "taze sunum.",
+                text: "Günlük taze çıkan ürünlerimizi keşfedin.",
+                image: images[0] ?? "/images/products/simit/susamli-simit.webp",
+                alt: "Akasya Unlu Mamulleri vitrin görseli",
+                href: "/urunler",
+                button: "Ürünleri incele",
+              },
+            ])
+          }
+        >
+          + Slayt ekle
+        </button>
+      </div>
+
+      <section className="rounded-xl border p-4 space-y-3">
+        <h3>Bizim hikâyemiz</h3>
+        <div className="fields">
+          <label>
+            Üst etiket
+            <input
+              name="storyTag"
+              defaultValue={initial.storyTag}
+              required
+              maxLength={120}
+            />
+          </label>
+          <label>
+            Bölüm başlığı
+            <input
+              name="storyTitle"
+              defaultValue={initial.storyTitle}
+              required
+              maxLength={120}
+            />
+          </label>
+          <label>
+            1. madde başlığı
+            <input
+              name="story1Title"
+              defaultValue={initial.story1Title}
+              required
+              maxLength={120}
+            />
+          </label>
+          <label>
+            1. madde metni
+            <textarea
+              name="story1Text"
+              defaultValue={initial.story1Text}
+              required
+              rows={2}
+              maxLength={500}
+            />
+          </label>
+          <label>
+            2. madde başlığı
+            <input
+              name="story2Title"
+              defaultValue={initial.story2Title}
+              required
+              maxLength={120}
+            />
+          </label>
+          <label>
+            2. madde metni
+            <textarea
+              name="story2Text"
+              defaultValue={initial.story2Text}
+              required
+              rows={2}
+              maxLength={500}
+            />
+          </label>
+          <label>
+            3. madde başlığı
+            <input
+              name="story3Title"
+              defaultValue={initial.story3Title}
+              required
+              maxLength={120}
+            />
+          </label>
+          <label>
+            3. madde metni
+            <textarea
+              name="story3Text"
+              defaultValue={initial.story3Text}
+              required
+              rows={2}
+              maxLength={500}
+            />
+          </label>
+          <label>
+            4. madde başlığı
+            <input
+              name="story4Title"
+              defaultValue={initial.story4Title}
+              required
+              maxLength={120}
+            />
+          </label>
+          <label>
+            4. madde metni
+            <textarea
+              name="story4Text"
+              defaultValue={initial.story4Text}
+              required
+              rows={2}
+              maxLength={500}
+            />
+          </label>
+          <label>
+            Alt bağlantı metni
+            <input
+              name="storyLinkLabel"
+              defaultValue={initial.storyLinkLabel}
+              required
+              maxLength={120}
+            />
+          </label>
+        </div>
+      </section>
+
+      <section className="rounded-xl border p-4 space-y-3">
+        <h3>Bölüm başlıkları ve alt ziyaret bandı</h3>
+        <div className="fields">
+          <label>
+            Kategoriler üst etiketi
+            <input
+              name="categoriesTag"
+              defaultValue={initial.categoriesTag}
+              required
+              maxLength={120}
+            />
+          </label>
+          <label>
+            Kategoriler başlığı
+            <input
+              name="categoriesTitle"
+              defaultValue={initial.categoriesTitle}
+              required
+              maxLength={120}
+            />
+          </label>
+          <label>
+            Öne çıkanlar üst etiketi
+            <input
+              name="featuredTag"
+              defaultValue={initial.featuredTag}
+              required
+              maxLength={120}
+            />
+          </label>
+          <label>
+            Öne çıkanlar başlığı
+            <input
+              name="featuredTitle"
+              defaultValue={initial.featuredTitle}
+              required
+              maxLength={120}
+            />
+          </label>
+          <label>
+            Öne çıkanlar bağlantı metni
+            <input
+              name="featuredLinkLabel"
+              defaultValue={initial.featuredLinkLabel}
+              required
+              maxLength={120}
+            />
+          </label>
+          <label>
+            Mevsimlik seçki etiketi
+            <input
+              name="seasonalTag"
+              defaultValue={initial.seasonalTag}
+              required
+              maxLength={120}
+            />
+          </label>
+          <label>
+            Mevsimlik seçki buton metni
+            <input
+              name="seasonalButton"
+              defaultValue={initial.seasonalButton}
+              required
+              maxLength={120}
+            />
+          </label>
+          <label>
+            Ziyaret bandı üst etiketi
+            <input
+              name="visitTag"
+              defaultValue={initial.visitTag}
+              required
+              maxLength={120}
+            />
+          </label>
+          <label>
+            Ziyaret bandı başlığı
+            <input
+              name="visitTitle"
+              defaultValue={initial.visitTitle}
+              required
+              maxLength={120}
+            />
+          </label>
+          <label>
+            Ziyaret bandı buton metni
+            <input
+              name="visitButton"
+              defaultValue={initial.visitButton}
+              required
+              maxLength={120}
+            />
+          </label>
+          <label>
+            Ziyaret bandı bağlantı metni
+            <input
+              name="visitLinkLabel"
+              defaultValue={initial.visitLinkLabel}
+              required
+              maxLength={120}
+            />
+          </label>
+        </div>
+      </section>
+    </div>
+  );
+}
 function Questions({ initial }: { initial: Faq[] }) {
   const ask = useConfirmation();
   const [items, set] = useState(() =>
@@ -175,7 +553,9 @@ export default function PageEditor({
           <Link
             className="tool"
             target="_blank"
-            href={(page.legal ? "/yasal/" : "/") + slug}
+            href={
+              slug === "anasayfa" ? "/" : (page.legal ? "/yasal/" : "/") + slug
+            }
           >
             Mağazada aç ↗
           </Link>
@@ -227,6 +607,13 @@ export default function PageEditor({
             satıra yazın. Mağazadaki taslak uyarısı korunur.
           </p>
         )}
+        {slug === "anasayfa" && (
+          <p className="hint">
+            Duyuru şeridi Ayarlar’dan, ana sayfa kategorileri Kategoriler’den,
+            öne çıkan ve mevsimlik ürünler Ürünler’den, alt banttaki adres ise
+            İletişim sayfasından yönetilir.
+          </p>
+        )}
         {slug === "iletisim" && (
           <p className="hint">
             Adres, telefon ve sosyal medya bilgileri mağaza genelinde
@@ -258,7 +645,9 @@ export default function PageEditor({
           <fieldset disabled={busy}>
             <input name="slug" type="hidden" value={slug} />
             <input name="version" type="hidden" value={page.version} />
-            {slug === "sss" ? (
+            {slug === "anasayfa" && page.home ? (
+              <HomeEditor initial={page.home} images={images} />
+            ) : slug === "sss" ? (
               <Questions initial={page.questions} />
             ) : (
               <div className="fields">

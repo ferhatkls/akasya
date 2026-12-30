@@ -1,6 +1,12 @@
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
-import { legalSlugs, pageLabels, type Faq } from "@/lib/site-pages";
+import {
+  defaultHomeContent,
+  legalSlugs,
+  pageLabels,
+  type Faq,
+  type HomeContent,
+} from "@/lib/site-pages";
 import { pageImages } from "./page-images";
 import PageEditor from "./PageEditor";
 
@@ -14,15 +20,26 @@ export default async function SitePages() {
     <PageEditor
       images={images}
       pages={[...Object.keys(pageLabels), ...legalSlugs].map((slug) => {
-        const page = pages.find((p) => p.slug === slug)!;
-        const fields = page.data as Record<string, string>;
+        const page = pages.find((p) => p.slug === slug);
+        const fields = (page?.data ?? {}) as Record<string, string>;
+        const homeData =
+          slug === "anasayfa"
+            ? {
+                ...defaultHomeContent,
+                ...(page?.data as Partial<HomeContent> | undefined),
+              }
+            : undefined;
         return {
           slug,
           title: pageLabels[slug] ?? fields.title,
-          version: page.version,
-          fields: slug === "sss" ? {} : fields,
+          version: page?.version ?? 0,
+          fields: slug === "sss" || slug === "anasayfa" ? {} : fields,
           questions:
-            slug === "sss" ? (page.data as { questions: Faq[] }).questions : [],
+            slug === "sss"
+              ? ((page?.data as { questions: Faq[] } | undefined)?.questions ??
+                [])
+              : [],
+          home: homeData,
           legal: legalSlugs.includes(slug),
         };
       })}
