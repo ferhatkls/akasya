@@ -151,7 +151,11 @@ async function Content({ tab, order }: { tab: string; order?: string }) {
             )}
             {o.note && <p>Notunuz · {o.note}</p>}
             <p>
-              {o.isTest ? "Test ödemesi · Gerçek ödeme alınmadı." : o.payment}
+              {o.isTest
+                ? (o.id.startsWith("sandbox-")
+                    ? "iyzico Sandbox"
+                    : "Test ödemesi") + " · Gerçek ödeme alınmadı."
+                : o.payment}
             </p>
           </section>
           <h3>Sipariş geçmişi</h3>

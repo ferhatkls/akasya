@@ -1,3 +1,4 @@
+import { sandboxReady } from "@/lib/iyzico";
 import { storeSettings } from "@/lib/store-settings";
 import StoreForm from "./StoreForm";
 import SitePages from "./SitePages";
@@ -138,7 +139,7 @@ export default function Workspace({ section }: { section: string }) {
       <article>
         <h2>Harici servisler</h2>
         <p>
-          Kartla ödeme ve otomatik kargo takibi henüz kullanılamıyor. Müşteriler
+          Gerçek ödeme ve otomatik kargo takibi henüz kullanılamıyor. Müşteriler
           takip numarasıyla DHL sayfasına gidebilir.
         </p>
         {[
@@ -149,7 +150,11 @@ export default function Workspace({ section }: { section: string }) {
         ].map((name) => (
           <div className="flex justify-between gap-3 border-b py-3" key={name}>
             <strong>{name}</strong>
-            <span>Bağlı değil</span>
+            <span>
+              {name.startsWith("iyzico") && sandboxReady()
+                ? "Sandbox yapılandırıldı"
+                : "Bağlı değil"}
+            </span>
           </div>
         ))}
       </article>

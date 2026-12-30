@@ -69,7 +69,8 @@ export const getSales = cache(
         slot: o.slot,
         note: o.note,
         status: o.status,
-        method: o.method,
+        method:
+          o.isTest && o.id.startsWith("sandbox-") ? "iyzico Sandbox" : o.method,
         payment: o.payment,
         branch: o.branch,
         address: o.address,

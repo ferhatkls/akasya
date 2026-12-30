@@ -1,3 +1,4 @@
+import { sandboxReady } from "@/lib/iyzico";
 import { localCheckout } from "@/lib/checkout";
 import { customer } from "@/lib/customer";
 import { db } from "@/lib/db";
@@ -36,7 +37,7 @@ export default async function Page() {
       }))}
       version={data.version}
       shipping={data.shipping}
-      local={local}
+      local={local && sandboxReady()}
       name={user.name}
       phone={user.phone}
       lines={data.lines}

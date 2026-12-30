@@ -248,3 +248,16 @@ model Activity {
   target String
   @@index([createdAt])
 }
+
+model SandboxCheckout {
+  id          String   @id
+  tokenHash   String   @unique
+  customerId  String
+  draft       Json
+  totalKurus  Int
+  expiresAt   DateTime
+  paymentId   String?  @unique
+  orderNumber String?  @unique
+
+  @@index([expiresAt])
+}

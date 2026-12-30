@@ -2,7 +2,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import type { cart } from "@/lib/cart";
-import { placeTestOrder } from "@/app/actions/order";
+import { startPayment } from "@/app/actions/order";
 type Basket = Awaited<ReturnType<typeof cart>>;
 type Props = Pick<Basket, "lines" | "total" | "version"> & {
   shipping: NonNullable<Basket["shipping"]>;
@@ -42,7 +42,7 @@ export default function Checkout({
           if (!local || busy) return;
           const form = new FormData(e.currentTarget);
           setError("");
-          start(async () => setError(await placeTestOrder(form)));
+          start(async () => setError(await startPayment(form)));
         }}
       >
         <input type="hidden" name="version" value={version} />
@@ -140,7 +140,11 @@ export default function Checkout({
           </section>
           <section className="box space-y-2">
             <h3>Ödeme</h3>
-            <p>iyzico bağlanacak. Henüz ödeme alınmıyor.</p>
+            <p>
+              {local
+                ? "iyzico Sandbox · Kart bilgilerini iyzico sayfasında gir. Yalnızca test kartı kullan."
+                : "Ödeme şu anda kullanılamıyor."}
+            </p>
           </section>
         </div>
         <aside className="box space-y-4">
@@ -165,11 +169,11 @@ export default function Checkout({
           {local && (
             <>
               <p className="text-sm">
-                Test siparişi stoktan düşer. Ödeme alınmaz ve DHL’e gönderi
-                iletilmez.
+                Başarılı test ödemesi stoktan düşer. Gerçek ödeme alınmaz ve
+                DHL’e gönderi iletilmez.
               </p>
               <button type="submit" className="cta w-full" disabled={busy}>
-                {busy ? "Kaydediliyor…" : "Test siparişi oluştur"}
+                {busy ? "iyzico açılıyor…" : "iyzico ile test ödemesi yap"}
               </button>
             </>
           )}

@@ -16,7 +16,7 @@ export const paymentStates = {
   manual: "Ödeme takibi yok",
 } as const;
 export const carrier = "DHL Kargo";
-export const orderMethods = ["iyzico", "Test", "Telefon"];
+export const orderMethods = ["iyzico", "iyzico Sandbox", "Test", "Telefon"];
 
 export const actionablePayments = [
   paymentStates.paid,
