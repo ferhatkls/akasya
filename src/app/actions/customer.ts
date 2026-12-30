@@ -1,4 +1,12 @@
 "use server";
+import {
+  accountNotice,
+  canVerify,
+  matchesInbox,
+  origin,
+} from "@/lib/customer-mail";
+import { headers } from "next/headers";
+
 import { adminEmail } from "@/lib/admin";
 import { db } from "@/lib/db";
 import {
@@ -24,9 +32,25 @@ function checkLimit(keyName: string) {
   attempts.set(keyName, attempt);
 }
 export async function authenticate(_: string, f: FormData) {
-  const email = field(f, "email").toLowerCase(),
-    password = String(f.get("password") ?? ""),
-    register = field(f, "mode") === "register";
+  const digest = hash(field(f, "token"));
+  const register = field(f, "mode") === "register";
+  const pending = register
+    ? await db.customerEmailToken.findUnique({ where: { digest } })
+    : null;
+  if (register) {
+    if (
+      (await headers()).get("origin") !== origin ||
+      !pending ||
+      pending.purpose !== "register" ||
+      pending.expiresAt <= new Date() ||
+      !canVerify(pending.target, null)
+    )
+      return "Kayıt bağlantısı geçersiz veya süresi dolmuş.";
+    if (f.get("password") !== f.get("confirmPassword"))
+      return "Şifreler eşleşmiyor.";
+  }
+  const email = pending?.target ?? field(f, "email").toLowerCase(),
+    password = String(f.get("password") ?? "");
   if (
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
     email.length > 254 ||
@@ -62,12 +86,27 @@ export async function authenticate(_: string, f: FormData) {
   try {
     await db.$transaction(
       async (tx) => {
+        if (register)
+          await tx.customerEmailToken.delete({
+            where: {
+              digest,
+              purpose: "register",
+              target: email,
+              expiresAt: { gt: new Date() },
+            },
+          });
         const customerId =
           user?.id ??
           (
             await tx.customer.create({
               data: {
                 email,
+                ...(matchesInbox(email)
+                  ? { emailVerifiedAt: new Date() }
+                  : {
+                      demo: true,
+                      id: "sandbox-" + randomBytes(16).toString("hex"),
+                    }),
                 name: email.split("@")[0].slice(0, 100),
                 passwordHash,
               },
@@ -111,6 +150,7 @@ ON CONFLICT ("session","productId") DO UPDATE SET quantity=LEAST("CartItem".quan
       return "Bu e-posta ile kayıt yapılamadı. Giriş yapmayı deneyin.";
     return "İşlem tamamlanamadı. Lütfen tekrar deneyin.";
   }
+  if (register) accountNotice(email, "welcome");
   attempts.delete(email);
   jar.delete("akasya_cart");
   jar.set(sessionName, token, {
@@ -192,7 +232,7 @@ export async function toggleFavorite(f: FormData) {
 }
 
 export async function secureAccount(_: string, f: FormData) {
-  const { id: customerId } = await requireCustomer();
+  const { id: customerId, email } = await requireCustomer();
   const token = (await cookies()).get(sessionName)?.value;
   if (!token) redirect("/giris");
   const tokenHash = hash(token);
@@ -237,10 +277,12 @@ export async function secureAccount(_: string, f: FormData) {
       data: { passwordHash },
     });
     if (!result.count) return false;
+    await tx.customerEmailToken.deleteMany({ where: { customerId } });
     await tx.customerSession.deleteMany({ where: others });
     return true;
   });
   if (!changed) return "Oturum bilgileri değişti. Yeniden giriş yapın.";
+  if (canVerify(email, customerId)) accountNotice(email, "password");
   attempts.delete(key);
   refresh();
   return "Şifreniz değiştirildi. Diğer oturumlar kapatıldı.";

@@ -34,7 +34,14 @@ async function Content({ tab, order }: { tab: string; order?: string }) {
         expiresAt: { gt: new Date() },
       },
     });
-    return <SecurityForms count={count} />;
+    return (
+      <SecurityForms
+        count={count}
+        email={user.email}
+        sandbox={user.demo && user.id.startsWith("sandbox-")}
+        verified={!!user.emailVerifiedAt}
+      />
+    );
   }
   if (tab === "adresler") {
     const addresses = await db.address.findMany({
@@ -139,6 +146,7 @@ async function Content({ tab, order }: { tab: string; order?: string }) {
               {o.recipientName} · {o.recipientPhone}
             </p>
             <p>{o.address}</p>
+            {o.trackingNumber && <p>DHL takip numarası · {o.trackingNumber}</p>}
             {(o.status === orderStages[3] || o.status === orderStages[4]) && (
               <a
                 href={dhlTracking}

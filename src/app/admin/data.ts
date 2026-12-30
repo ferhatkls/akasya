@@ -73,6 +73,7 @@ export const getSales = cache(
         branch: o.branch,
         address: o.address,
         delivery: o.delivery,
+        trackingNumber: o.trackingNumber,
         items,
         subtotal,
         fee,

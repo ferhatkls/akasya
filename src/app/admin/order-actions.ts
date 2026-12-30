@@ -1,4 +1,5 @@
 "use server";
+import { orderNotice } from "@/lib/customer-mail";
 import { requireAdmin } from "@/lib/admin";
 import { db, catalogTag } from "@/lib/db";
 import {
@@ -20,14 +21,25 @@ export async function advanceOrder(_: string, data: FormData) {
   const index = orderStages.findIndex((s) => s === status);
   if (!number || index < 0 || index === orderStages.length - 1)
     return "Bu aşamadan sonra yeni bir durum yok.";
+  const trackingNumber = String(data.get("trackingNumber") ?? "").trim();
+  if (
+    index === 2 &&
+    trackingNumber &&
+    !/^[a-zA-Z0-9-]{4,50}$/.test(trackingNumber)
+  )
+    return "DHL takip numarasını kontrol edin.";
   const result = await db.order.updateMany({
     where: {
       number,
       status,
       payment: { in: actionablePayments },
     },
-    data: { status: orderStages[index + 1] },
+    data: {
+      status: orderStages[index + 1],
+      ...(index === 2 ? { trackingNumber: trackingNumber || null } : {}),
+    },
   });
+  if (result.count) orderNotice(number, index + 1);
   revalidatePath("/admin", "layout");
   revalidatePath("/hesabim");
   return result.count

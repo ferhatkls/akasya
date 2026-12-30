@@ -10,8 +10,9 @@ export default function ResendTest({ ready }: { ready: boolean }) {
         <span>{ready ? "Test adresi yapılandırıldı" : "Bağlı değil"}</span>
       </div>
       <small>
-        Yalnızca tanımlı test adresine gönderilir. Aynı dakika içinde yinelenen
-        istekler tek gönderim sayılır.
+        Deneme hesaplarının bağlantıları ve sipariş bildirimleri yalnızca
+        tanımlı test adresine gider. Aynı dakika içinde yinelenen bağlantı testi
+        tek gönderim sayılır.
       </small>
       <button disabled={!ready || pending} className="tool mt-3">
         {pending ? "Gönderiliyor…" : "Test e-postası gönder"}

@@ -58,6 +58,8 @@ model CartItem {
 }
 
 model Customer {
+  emailVerifiedAt DateTime?
+  emailTokens CustomerEmailToken[]
   active       Boolean           @default(true)
   adminNote    String            @default("")
   id           String            @id @default(cuid())
@@ -75,6 +77,7 @@ model Customer {
 }
 
 model Order {
+  trackingNumber String?
   id             String               @id @default(cuid())
   number         String               @unique @default(dbgenerated("('AK-'::text || upper(\"left\"(replace((gen_random_uuid())::text, '-'::text, ''::text), 12)))"))
   customerId     String?
@@ -262,4 +265,17 @@ model SandboxCheckout {
   orderNumber String?  @unique
 
   @@index([expiresAt])
+}
+
+model CustomerEmailToken {
+  digest     String   @id
+  customerId String?
+  customer   Customer? @relation(fields:[customerId], references:[id], onDelete:Cascade)
+  purpose    String
+  target     String
+  createdAt  DateTime @default(now())
+  expiresAt  DateTime
+
+  @@unique([customerId, purpose])
+  @@unique([target, purpose])
 }

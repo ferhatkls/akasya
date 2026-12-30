@@ -19,6 +19,7 @@ export const customer = cache(async () => {
           id: true,
           name: true,
           email: true,
+          emailVerifiedAt: true,
           phone: true,
           createdAt: true,
           demo: true,

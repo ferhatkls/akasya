@@ -5,9 +5,9 @@ import Image from "next/image";
 export default async function Login({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; yenilendi?: string }>;
 }) {
-  const target = (await searchParams).next;
+  const { next: target, yenilendi } = await searchParams;
   const next = target === "odeme" || target === "iletisim" ? target : "hesabim";
   if (await customer())
     redirect(next === "iletisim" ? "/iletisim#mesaj" : "/" + next);
@@ -34,7 +34,7 @@ export default async function Login({
           />
         </div>
 
-        <LoginForm next={next} />
+        <LoginForm next={next} reset={yenilendi === "1"} />
       </div>
     </main>
   );

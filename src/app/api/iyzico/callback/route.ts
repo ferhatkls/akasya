@@ -1,3 +1,4 @@
+import { orderNotice } from "@/lib/customer-mail";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { localCheckout } from "@/lib/checkout";
 import { hash } from "@/lib/customer";
@@ -28,6 +29,7 @@ export async function POST(request: Request) {
     let number: string;
     try {
       number = await complete(attempt, paymentId);
+      orderNotice(number, 0);
     } catch {
       const saved = await db.sandboxCheckout.findUnique({
         where: { id: attempt.id },

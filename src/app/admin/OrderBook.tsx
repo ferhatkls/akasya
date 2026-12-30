@@ -98,6 +98,7 @@ function Detail({ o }: { o: Sale }) {
           </b>
           <p>{o.delivery}</p>
           <p>{o.address}</p>
+          {o.trackingNumber && <p>DHL takip numarası · {o.trackingNumber}</p>}
           {(o.status === stages[3] || o.status === stages[4]) && (
             <a
               href={dhlTracking}
@@ -132,6 +133,16 @@ function Detail({ o }: { o: Sale }) {
           <form action={submit}>
             <input type="hidden" name="number" value={o.id} />
             <input type="hidden" name="status" value={o.status} />
+            {next === stages[3] && (
+              <label className="block mb-3">
+                DHL takip numarası (isteğe bağlı)
+                <input
+                  className="block mt-1"
+                  name="trackingNumber"
+                  maxLength={50}
+                />
+              </label>
+            )}
             <button className="tool primary" disabled={pending}>
               {pending ? "Kaydediliyor…" : next + " olarak işaretle"}
             </button>

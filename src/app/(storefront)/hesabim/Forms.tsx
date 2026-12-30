@@ -1,5 +1,6 @@
 "use client";
 import { useConfirmation } from "@/components/ui/NoticeProvider";
+import { emailRequest } from "@/app/actions/email";
 import { useActionState } from "react";
 import { secureAccount, editCustomer } from "@/app/actions/customer";
 type Location = {
@@ -125,10 +126,68 @@ export function AccountForm({
   );
 }
 
-export function SecurityForms({ count }: { count: number }) {
+export function SecurityForms({
+  count,
+  email,
+  sandbox,
+  verified,
+}: {
+  count: number;
+  email: string;
+  sandbox: boolean;
+  verified: boolean;
+}) {
+  const [info, send, sending] = useActionState(emailRequest, "");
   const [message, action, pending] = useActionState(secureAccount, "");
   return (
     <div className="space-y-5">
+      <div className="box space-y-3">
+        <h3>E-posta adresi</h3>
+        <p className="break-all">
+          {email} ·{" "}
+          {sandbox
+            ? "Test kutusundan onaylandı"
+            : verified
+              ? "Doğrulandı"
+              : "Doğrulanmadı"}
+        </p>
+        {!verified && !sandbox && (
+          <form action={send}>
+            <input type="hidden" name="mode" value="verify" />
+            <button disabled={sending} className="underline">
+              Doğrulama bağlantısı gönder
+            </button>
+          </form>
+        )}
+        <details>
+          <summary className="cursor-pointer font-medium">
+            E-posta adresini değiştir
+          </summary>
+          <form className="space-y-4 mt-3" action={send}>
+            <input type="hidden" name="mode" value="change" />
+            <label className="block">
+              Yeni e-posta
+              <input required type="email" name="email" autoComplete="email" />
+            </label>
+            <label className="block">
+              Mevcut şifre
+              <input
+                required
+                type="password"
+                name="current"
+                autoComplete="current-password"
+              />
+            </label>
+            <small>
+              Yeni adres doğrulanana kadar mevcut adresiniz geçerli kalır.
+            </small>
+            <button className="cta" disabled={sending}>
+              Yeni adresi doğrula
+            </button>
+          </form>
+        </details>
+        <p role="status">{sending ? "Gönderiliyor…" : info}</p>
+      </div>
       <div className="box">
         <h3>Şifre değiştir</h3>
         <p className="mt-2 text-sm">
