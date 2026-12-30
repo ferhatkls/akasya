@@ -29,7 +29,11 @@ export default async function Favorite({ id }: { id: string }) {
       </button>
     </form>
   ) : (
-    <Link href="/giris" aria-label="Favoriler için giriş yap" className={cls}>
+    <Link
+      href="/giris?next=favoriler"
+      aria-label="Favoriler için giriş yap"
+      className={cls}
+    >
       {icon}
     </Link>
   );

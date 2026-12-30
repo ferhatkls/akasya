@@ -165,9 +165,11 @@ ON CONFLICT ("session","productId") DO UPDATE SET quantity=LEAST("CartItem".quan
   redirect(
     target === "iletisim"
       ? "/iletisim#mesaj"
-      : target === "odeme"
-        ? "/odeme"
-        : "/hesabim",
+      : target === "favoriler"
+        ? "/hesabim?bolum=favoriler"
+        : target === "odeme"
+          ? "/odeme"
+          : "/hesabim",
   );
 }
 export async function signOut() {

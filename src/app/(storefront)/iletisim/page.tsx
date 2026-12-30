@@ -27,7 +27,7 @@ export default async function Contact({
         <div
           className={
             returns
-              ? "col-span-12 w-full max-w-2xl flex flex-col gap-gutter-lg"
+              ? "col-span-12 mx-auto w-full max-w-2xl flex flex-col gap-gutter-lg"
               : "col-span-12 md:col-span-5 flex flex-col gap-gutter-lg"
           }
         >
@@ -72,11 +72,15 @@ export default async function Contact({
                 <div>
                   <div className="font-label text-label-md">Mesaj</div>
                   <div className="font-body text-body-md">
-                    <a className="underline" href="#mesaj">
-                      {user
-                        ? "İletişim formunu aç"
-                        : "Mesaj göndermek için giriş yapın"}
-                    </a>
+                    {user ? (
+                      <a className="underline" href="#mesaj">
+                        İletişim formunu aç
+                      </a>
+                    ) : (
+                      <Link className="underline" href="/giris?next=iletisim">
+                        Mesaj göndermek için giriş yapın
+                      </Link>
+                    )}
                   </div>
                 </div>
               </div>

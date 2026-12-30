@@ -11,7 +11,11 @@ export default async function Page({
   return (
     <Complete
       mode={islem}
-      next={next === "iletisim" || next === "odeme" ? next : "hesabim"}
+      next={
+        next === "iletisim" || next === "odeme" || next === "favoriler"
+          ? next
+          : "hesabim"
+      }
     />
   );
 }

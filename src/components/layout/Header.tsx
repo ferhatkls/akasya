@@ -49,7 +49,7 @@ export default async function Header() {
         <div className="flex items-center gap-gutter-sm">
           <Link
             aria-label="Favorilerim"
-            href={user ? "/hesabim?bolum=favoriler" : "/giris"}
+            href={user ? "/hesabim?bolum=favoriler" : "/giris?next=favoriler"}
             className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant hover:bg-light-secondary"
           >
             <span className="material-symbols-outlined text-[20px]" aria-hidden>

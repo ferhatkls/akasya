@@ -17,27 +17,47 @@ export default function LoginForm({
           Şifreniz yenilendi. Yeni şifrenizle giriş yapabilirsiniz.
         </p>
       )}
-      <div className="flex gap-2 mb-6">
-        {["login", "register"].map((k) => (
+      {next === "favoriler" && mode === "login" && (
+        <p className="mb-4 text-sm text-light-on-surface-variant">
+          Favori ürünlerinizi kaydetmek ve görüntülemek için giriş yapın.
+        </p>
+      )}
+      {mode === "reset" ? (
+        <div className="flex items-center justify-between gap-2 mb-5">
+          <h2 className="!mb-0 !text-2xl">Şifre yenileme</h2>
           <button
-            key={k}
             type="button"
-            className={k === mode ? "cta" : "pill"}
-            onClick={() => set(k)}
-            aria-pressed={k === mode}
+            className="underline text-sm"
+            onClick={() => set("login")}
           >
-            {k === "login" ? "Giriş Yap" : "Kayıt Ol"}
+            ← Girişe dön
           </button>
-        ))}
-      </div>
-      <Credentials key={mode} next={next} mode={mode} />{" "}
-      <button
-        type="button"
-        className="underline mt-4"
-        onClick={() => set(mode === "reset" ? "login" : "reset")}
-      >
-        {mode === "reset" ? "Girişe dön" : "Şifremi unuttum"}
-      </button>
+        </div>
+      ) : (
+        <div className="flex gap-2 mb-6">
+          {["login", "register"].map((k) => (
+            <button
+              key={k}
+              type="button"
+              className={k === mode ? "cta" : "pill"}
+              onClick={() => set(k)}
+              aria-pressed={k === mode}
+            >
+              {k === "login" ? "Giriş yap" : "Kayıt ol"}
+            </button>
+          ))}
+        </div>
+      )}
+      <Credentials key={mode} next={next} mode={mode} />
+      {mode !== "reset" && (
+        <button
+          type="button"
+          className="underline mt-4"
+          onClick={() => set("reset")}
+        >
+          Şifremi unuttum
+        </button>
+      )}
     </div>
   );
 }

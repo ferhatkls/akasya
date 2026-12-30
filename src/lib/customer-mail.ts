@@ -68,7 +68,9 @@ export async function requestLink(
   }
   const title = titles[purpose];
   const destination =
-    next === "odeme" || next === "iletisim" ? next : "hesabim";
+    next === "odeme" || next === "iletisim" || next === "favoriler"
+      ? next
+      : "hesabim";
   const error = await sendTestMail(
     {
       subject: "Akasya · " + title,

@@ -156,9 +156,11 @@ export default async function Products({
                 </select>
               </label>
               <button className="cta">Filtrele</button>{" "}
-              <Link className="underline" href="/urunler">
-                Temizle
-              </Link>
+              {(activeFilters > 0 || Boolean(category)) && (
+                <Link className="underline" href="/urunler">
+                  Temizle
+                </Link>
+              )}
             </Form>
           </FilterToggle>
         </aside>
