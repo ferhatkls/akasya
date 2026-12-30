@@ -26,7 +26,7 @@ export default function PhoneOrder({
   const empty = !Object.values(qty).some((n) => n > 0);
   return (
     <form
-      className="space-y-4"
+      className="workspace space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
         if (busy) return;

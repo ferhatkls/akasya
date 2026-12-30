@@ -14,8 +14,8 @@
   flex-wrap: wrap;
 }
 .panel .tool,
-.panel .tools :is(input, select),
-.sheet :is(input, select, textarea) {
+.panel .tools :is(input:not([type="checkbox"], [type="radio"]), select),
+.sheet :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
   border: 1px solid #e7dacd;
   background-color: white;
   border-radius: 11px;

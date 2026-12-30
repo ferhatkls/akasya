@@ -107,7 +107,7 @@ export function CustomerList({ rows, query }: { rows: Row[]; query: string }) {
             c.date,
             <Link
               key="detail"
-              className="tool"
+              className="tool inline-flex"
               href={"/admin/musteriler?id=" + encodeURIComponent(c.id)}
             >
               Detaylar

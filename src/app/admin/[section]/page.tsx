@@ -134,7 +134,7 @@ export default async function Section({
           section={section}
         />
       ) : ["musteriler", "yorumlar"].includes(section) ? (
-        <div className="workspace">
+        <div className="workspace operations">
           <Records section={section} id={id} query={q} />
         </div>
       ) : (

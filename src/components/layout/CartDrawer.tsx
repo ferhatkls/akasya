@@ -125,42 +125,44 @@ export default function CartDrawer({
               </form>
             ))}
           </div>
-          <div className="drawerBottom">
-            {error && (
-              <p role="alert">Sepet güncellenemedi. Lütfen tekrar deneyin.</p>
-            )}
-            <div className="drawerRow" aria-live="polite">
-              <span>{pending ? "Güncelleniyor…" : "Ara toplam"}</span>
-              <strong>{total}</strong>
+          {lines.length > 0 && (
+            <div className="drawerBottom">
+              {error && (
+                <p role="alert">Sepet güncellenemedi. Lütfen tekrar deneyin.</p>
+              )}
+              <div className="drawerRow" aria-live="polite">
+                <span>{pending ? "Güncelleniyor…" : "Ara toplam"}</span>
+                <strong>{total}</strong>
+              </div>
+              {basket.shipping && (
+                <>
+                  <div className="drawerRow text-sm">
+                    <span>DHL Kargo</span>
+                    <span>{basket.shipping.fee}</span>
+                  </div>
+                  <div className="drawerRow">
+                    <span>Toplam</span>
+                    <strong>{basket.shipping.grandTotal}</strong>
+                  </div>
+                  <small>
+                    {basket.shipping.minimumWarning || basket.shipping.freeHint}
+                  </small>
+                </>
+              )}
+              <Link
+                href="/sepet"
+                prefetch={false}
+                onClick={close}
+                className="drawerGo"
+              >
+                Sepete git{" "}
+                <span aria-hidden className="material-symbols-outlined">
+                  arrow_forward
+                </span>
+              </Link>
+              <button onClick={close}>Alışverişe devam et</button>
             </div>
-            {basket.shipping && (
-              <>
-                <div className="drawerRow text-sm">
-                  <span>DHL Kargo</span>
-                  <span>{basket.shipping.fee}</span>
-                </div>
-                <div className="drawerRow">
-                  <span>Toplam</span>
-                  <strong>{basket.shipping.grandTotal}</strong>
-                </div>
-                <small>
-                  {basket.shipping.minimumWarning || basket.shipping.freeHint}
-                </small>
-              </>
-            )}
-            <Link
-              href="/sepet"
-              prefetch={false}
-              onClick={close}
-              className="drawerGo"
-            >
-              Sepete git{" "}
-              <span aria-hidden className="material-symbols-outlined">
-                arrow_forward
-              </span>
-            </Link>
-            <button onClick={close}>Alışverişe devam et</button>
-          </div>
+          )}
         </div>
       </dialog>
     </>

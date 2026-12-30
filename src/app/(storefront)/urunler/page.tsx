@@ -5,6 +5,27 @@ import ProductGrid from "@/components/sections/ProductGrid";
 import { catalog } from "@/lib/db";
 import Catalog from "@/components/sections/Catalog";
 import FilterToggle from "./FilterToggle";
+const normalizeSearch = (value: string) =>
+  value
+    .toLocaleLowerCase("tr")
+    .replaceAll("ı", "i")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+const wordMatches = (haystack: string, word: string) => {
+  if (haystack.includes(word)) return true;
+  if (word.length < 3) return false;
+  const last = word[word.length - 1];
+  const softened: Record<string, string> = { k: "g", t: "d", p: "b", c: "c" };
+  if (last === "k") {
+    const stem = word.slice(0, -1);
+    return haystack.includes(stem + "g") || haystack.includes(stem + "k");
+  }
+  return last in softened
+    ? haystack.includes(word.slice(0, -1) + softened[last])
+    : false;
+};
+
 export default async function Products({
   searchParams,
 }: {
@@ -25,17 +46,25 @@ export default async function Products({
     stock,
     sort = "",
   } = await searchParams;
-  const { products } = await catalog();
-  const list = products.filter(
-    (p) =>
+  const { products, categories } = await catalog();
+  const categoryNames = new Map(
+    categories.map((c) => [c.slug, c.name + " " + c.slug]),
+  );
+  const terms = normalizeSearch(q).split(/\s+/).filter(Boolean);
+  const list = products.filter((p) => {
+    const searchable = normalizeSearch(
+      [p.name, p.description, categoryNames.get(p.category) ?? p.category].join(
+        " ",
+      ),
+    );
+    return (
       (!category || p.category === category) &&
       (!stock || p.stock > 0) &&
       (!min || p.priceKurus >= Number(min) * 100) &&
       (!max || p.priceKurus <= Number(max) * 100) &&
-      (p.name + " " + p.description)
-        .toLocaleLowerCase("tr")
-        .includes(q.trim().toLocaleLowerCase("tr")),
-  );
+      terms.every((t) => wordMatches(searchable, t))
+    );
+  });
   if (sort === "asc" || sort === "desc")
     list.sort(
       (a, b) => (a.priceKurus - b.priceKurus) * (sort === "asc" ? 1 : -1),

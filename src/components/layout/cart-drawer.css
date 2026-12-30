@@ -3,14 +3,19 @@ html:has(.cartDrawer[open]) {
 }
 .cartDrawer {
   position: fixed;
-  inset: 0 0 0 auto;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: auto;
   margin: 0;
   padding: 0;
   border: 0;
-  width: min(100%, 448px);
+  box-sizing: border-box;
+  width: min(100vw, 448px);
   height: 100dvh;
-  max-width: none;
+  max-width: 100vw;
   max-height: none;
+  overflow: hidden;
   background: #fffaf0;
   color: #233e30;
   box-shadow: -16px 0 60px #182a2230;
@@ -30,6 +35,8 @@ html:has(.cartDrawer[open]) {
 }
 .drawerBody {
   height: 100%;
+  width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   font-size: 14px;
