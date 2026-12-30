@@ -46,9 +46,11 @@ export default async function Logs({
             />
           </label>
           <button className="tool primary">Ara</button>
-          <Link className="tool" href="/admin/loglar">
-            Temizle
-          </Link>
+          {q && (
+            <Link className="tool" href="/admin/loglar">
+              Temizle
+            </Link>
+          )}
         </form>
         {rows.length ? (
           <Table

@@ -93,11 +93,7 @@ export default async function Records({
       },
     },
   });
-  const back = (
-    <Link className="underline" href="/admin/musteriler">
-      ← Müşteri listesi
-    </Link>
-  );
+  const back = <Link href="/admin/musteriler">← Müşteri listesi</Link>;
   if (!c)
     return (
       <article>

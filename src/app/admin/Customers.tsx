@@ -161,7 +161,7 @@ export function AccountControls({
         />
         <button
           disabled={busy}
-          className="tool"
+          className={active ? "tool text-[#973727]" : "tool"}
           onClick={async (e) => {
             if (!active) return;
             e.preventDefault();

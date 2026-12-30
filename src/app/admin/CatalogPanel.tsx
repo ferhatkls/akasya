@@ -655,7 +655,7 @@ export default function CatalogPanel({
                         aria-label={x.name + " stok"}
                         defaultValue={x.stock}
                       />
-                      <button className="underline">Kaydet</button>
+                      <button className="tool">Kaydet</button>
                     </form>
                     <button className="tool" onClick={() => open(x.id)}>
                       Düzenle

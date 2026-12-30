@@ -127,8 +127,14 @@ export function Editor({
                 : ""}
             </span>
             <span className="badge">{p.live ? "Yayında" : "Taslak"}</span>
-            <button onClick={() => choose(i)}>Düzenle</button>
-            <button disabled={busy} onClick={() => persist(p, true)}>
+            <button className="tool" onClick={() => choose(i)}>
+              Düzenle
+            </button>
+            <button
+              className="tool text-[#973727]"
+              disabled={busy}
+              onClick={() => persist(p, true)}
+            >
               Sil
             </button>
           </div>
@@ -439,10 +445,6 @@ export function Inbox({
 
             <div className="space-y-3 my-4">
               <div className="bg-cream rounded-xl p-4">
-                <div className="flex items-center justify-between gap-2 mb-1">
-                  <b>{current.name}</b>
-                  <small>{current.date}</small>
-                </div>
                 <p className="whitespace-pre-line">{current.body}</p>
               </div>
 

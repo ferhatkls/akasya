@@ -80,7 +80,7 @@ export function Board({ tickets: rows }: { tickets: Ticket[] }) {
     <>
       <div className="tools">
         <span>En eski siparişler önce gösterilir.</span>
-        <button className="tool" onClick={() => window.print()}>
+        <button className="tool ml-auto" onClick={() => window.print()}>
           Yazdır
         </button>
       </div>
@@ -108,8 +108,7 @@ export function Board({ tickets: rows }: { tickets: Ticket[] }) {
                     [
                       "Alınan siparişler burada görünür.",
                       "Hazırlığa alınan ürün yok.",
-
-                      "Teslim bekleyen sipariş yok.",
+                      "Kargoya verilmeyi bekleyen paket yok.",
                     ][i]
                   }
                 </small>

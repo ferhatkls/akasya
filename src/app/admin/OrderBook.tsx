@@ -30,7 +30,12 @@ function Sheet({
     ref.current?.showModal();
   }, []);
   return (
-    <dialog ref={ref} onCancel={close} className="sheet">
+    <dialog
+      ref={ref}
+      onCancel={close}
+      className="sheet"
+      aria-label="Sipariş detayı"
+    >
       <div className="line">
         <b>Akasya • Sipariş</b>
         <button className="tool" onClick={close} aria-label="Kapat">
@@ -336,9 +341,9 @@ export default function OrderBook({
         <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 mb-5">
           {[
             [
-              "Ödenen tutar",
+              "Gerçek ödenen tutar",
               money(paid.reduce((a, o) => a + o.total, 0)),
-              paid.length + " sipariş",
+              paid.length + " gerçek sipariş",
               "payments",
             ],
             [

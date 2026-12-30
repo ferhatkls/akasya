@@ -208,9 +208,12 @@ export default function Workspace({
           "e-Fatura",
           "Looker Studio",
         ].map((name) => (
-          <div className="flex justify-between gap-3 border-b py-3" key={name}>
+          <div
+            className="flex items-center justify-between gap-3 border-b py-3"
+            key={name}
+          >
             <strong>{name}</strong>
-            <span>
+            <span className="badge">
               {name.startsWith("iyzico") && sandboxReady()
                 ? "Sandbox yapılandırıldı"
                 : "Bağlı değil"}

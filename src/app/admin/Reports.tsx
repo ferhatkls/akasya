@@ -506,7 +506,7 @@ export default function Reports({
             Tüm stokları CSV indir
           </button>
         </div>
-        <small>Stok ve mesaj sayıları tarih filtresinden bağımsızdır.</small>
+        <small>Stok sayıları tarih filtresinden bağımsızdır.</small>
         {low.length ? (
           <Table
             headers={["Ürün", "Gramaj / paket", "Stok"]}
@@ -525,12 +525,17 @@ export default function Reports({
         ) : (
           <p>Stok uyarısı yok.</p>
         )}
-        <Link
-          className="inline-block underline mt-4"
-          href="/admin/mesajlar?filtre=okunmamis"
-        >
-          Okunmamış mesajlar · {unread}
-        </Link>
+      </article>
+      <article>
+        <div className="line">
+          <h2>Gelen kutusu · {unread} okunmamış</h2>
+          <Link href="/admin/mesajlar?filtre=okunmamis">Mesajları aç →</Link>
+        </div>
+        <small>
+          {unread
+            ? unread + " müşteri mesajı yanıt veya inceleme bekliyor."
+            : "Okunmamış müşteri mesajı yok."}
+        </small>
       </article>
     </>
   );

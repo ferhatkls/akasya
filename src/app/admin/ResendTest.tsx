@@ -7,7 +7,9 @@ export default function ResendTest({ ready }: { ready: boolean }) {
     <form action={action} className="border-b py-3">
       <div className="line">
         <strong>Resend · E-posta</strong>
-        <span>{ready ? "Test adresi yapılandırıldı" : "Bağlı değil"}</span>
+        <span className="badge">
+          {ready ? "Test adresi yapılandırıldı" : "Bağlı değil"}
+        </span>
       </div>
       <small>
         Deneme hesaplarının bağlantıları ve sipariş bildirimleri yalnızca
