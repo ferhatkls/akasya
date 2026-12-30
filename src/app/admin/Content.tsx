@@ -1,4 +1,5 @@
 "use client";
+import { useConfirmation } from "@/components/ui/NoticeProvider";
 import ImagePicker from "./ImagePicker";
 import { useState, useTransition } from "react";
 
@@ -62,10 +63,15 @@ export function Editor({
     set(null);
     notify("");
   }
-  function persist(entry: Entry, remove = false) {
+  const ask = useConfirmation();
+  async function persist(entry: Entry, remove = false) {
     if (
       remove &&
-      !window.confirm("“" + entry.title + "” kalıcı olarak silinsin mi?")
+      !(await ask({
+        title: "Blog yazısı silinsin mi?",
+        message: "“" + entry.title + "” kalıcı olarak silinecek.",
+        action: "Yazıyı sil",
+      }))
     )
       return;
     const data = new FormData();
@@ -323,8 +329,15 @@ export function Inbox({
     });
   }
 
-  function remove(messageId: string) {
-    if (!confirm("Bu mesajı ve tüm yanıtlarını silmek istiyor musunuz?"))
+  const ask = useConfirmation();
+  async function remove(messageId: string) {
+    if (
+      !(await ask({
+        title: "Mesaj silinsin mi?",
+        message: "Bu mesaj ve tüm yanıtları kalıcı olarak silinecek.",
+        action: "Mesajı sil",
+      }))
+    )
       return;
     start(async () => {
       const error = await deleteMessage(messageId);

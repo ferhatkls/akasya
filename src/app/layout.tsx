@@ -1,3 +1,4 @@
+import NoticeProvider from "@/components/ui/NoticeProvider";
 import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/dm-sans";
 // Keep the lettering beneath the storefront logo unchanged.
@@ -16,7 +17,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="tr">
       <body className="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex flex-col">
-        {children}
+        <NoticeProvider>{children}</NoticeProvider>
       </body>
     </html>
   );

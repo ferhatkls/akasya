@@ -1,4 +1,5 @@
 "use client";
+import { useConfirmation } from "@/components/ui/NoticeProvider";
 import ImagePicker from "./ImagePicker";
 import { useState, useTransition } from "react";
 import Link from "next/link";
@@ -45,6 +46,7 @@ type Page = {
   legal: boolean;
 };
 function Questions({ initial }: { initial: Faq[] }) {
+  const ask = useConfirmation();
   const [items, set] = useState(() =>
     initial.map((q, i) => ({ ...q, id: String(i) })),
   );
@@ -80,8 +82,15 @@ function Questions({ initial }: { initial: Faq[] }) {
               <button
                 type="button"
                 className="tool"
-                onClick={() => {
-                  if (confirm("Bu soru listeden kaldırılsın mı?"))
+                onClick={async () => {
+                  if (
+                    await ask({
+                      title: "Soru kaldırılsın mı?",
+                      message:
+                        "Bu soru ve yanıtı listeden kaldırılacak. Değişiklik kaydettiğinizde yayınlanacak.",
+                      action: "Kaldır",
+                    })
+                  )
                     set(items.filter((x) => x.id !== q.id));
                 }}
               >
@@ -152,6 +161,7 @@ export default function PageEditor({
   pages: Page[];
   images: string[];
 }) {
+  const ask = useConfirmation();
   const [slug, select] = useState(pages[0].slug);
   const [status, tell] = useState("");
   const [busy, start] = useTransition();
@@ -175,15 +185,19 @@ export default function PageEditor({
           <select
             value={slug}
             disabled={busy}
-            onChange={(e) => {
+            onChange={async (e) => {
+              const next = e.currentTarget.value;
               if (
                 dirty &&
-                !confirm(
-                  "Kaydedilmemiş değişiklikler kaybolacak. Devam edilsin mi?",
-                )
+                !(await ask({
+                  title: "Sayfadan ayrılmak istiyor musunuz?",
+                  message:
+                    "Bu sayfadaki kaydedilmemiş değişiklikler kaybolacak.",
+                  action: "Kaydetmeden geç",
+                }))
               )
                 return;
-              select(e.target.value);
+              select(next);
               tell("");
               mark(false);
             }}

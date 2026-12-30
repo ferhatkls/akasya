@@ -15,7 +15,7 @@ FROM "Order" WHERE status IN (${Prisma.join(productionStages)})`;
   return counts;
 });
 export const getSales = cache(
-  async (view: "orders" | "reports" | "production" = "orders") => {
+  async (view: "orders" | "production" = "orders") => {
     await requireAdmin();
     const orders = await db.order.findMany({
       where:
@@ -24,9 +24,7 @@ export const getSales = cache(
               payment: { in: actionablePayments },
               status: { in: productionStages },
             }
-          : view === "reports"
-            ? { isTest: false, method: { not: "Telefon" } }
-            : undefined,
+          : undefined,
       include: {
         items: true,
         history: view === "orders" ? { orderBy: { id: "asc" } } : false,

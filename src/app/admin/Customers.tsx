@@ -1,4 +1,5 @@
 "use client";
+import { useConfirmation } from "@/components/ui/NoticeProvider";
 import { useState, useActionState } from "react";
 import Link from "next/link";
 import Table from "./Table";
@@ -128,6 +129,7 @@ export function AccountControls({
   active: boolean;
   note: string;
 }) {
+  const ask = useConfirmation();
   const [msg, save, busy] = useActionState(manageCustomer, "");
   const [value, set] = useState(note);
   return (
@@ -150,25 +152,31 @@ export function AccountControls({
           Notu kaydet
         </button>
       </form>
-      <form
-        action={save}
-        onSubmit={(e) => {
-          if (
-            active &&
-            !window.confirm(
-              "Müşterinin tüm oturumları kapatılacak ve yeniden giriş yapması engellenecek. Hesap pasife alınsın mı?",
-            )
-          )
-            e.preventDefault();
-        }}
-      >
+      <form action={save}>
         <input type="hidden" name="id" value={id} />
         <input
           type="hidden"
           name="action"
           value={active ? "deactivate" : "activate"}
         />
-        <button disabled={busy} className="tool">
+        <button
+          disabled={busy}
+          className="tool"
+          onClick={async (e) => {
+            if (!active) return;
+            e.preventDefault();
+            const button = e.currentTarget;
+            if (
+              await ask({
+                title: "Hesap pasife alınsın mı?",
+                message:
+                  "Müşterinin tüm oturumları kapatılacak ve yeniden giriş yapması engellenecek.",
+                action: "Pasife al",
+              })
+            )
+              button.form?.requestSubmit(button);
+          }}
+        >
           {active ? "Hesabı pasife al" : "Hesabı etkinleştir"}
         </button>
       </form>

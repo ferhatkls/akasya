@@ -9,6 +9,8 @@ datasource db {
 }
 
 model Category {
+  showOnHome Boolean @default(false)
+  image String?
   id       String    @id @default(cuid())
   slug     String    @unique
   name     String

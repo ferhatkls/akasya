@@ -77,6 +77,11 @@ export async function saveCatalog(data: FormData) {
         },
         { isolationLevel: "Serializable", timeout: 15000 },
       );
+    } else if (mode === "home-visibility") {
+      await db.category.update({
+        where: { id },
+        data: { showOnHome: get("showOnHome") === "true" },
+      });
     } else if (mode === "visibility") {
       await db.product.update({
         where: { id, categoryId: { not: null } },
@@ -87,15 +92,18 @@ export async function saveCatalog(data: FormData) {
         return "Ad, adres ve sıra alanlarını kontrol edin.";
       const base = { name, slug, position: Number(get("position")) };
       if (mode === "category") {
-        if (id) await db.category.update({ where: { id }, data: base });
-        else await db.category.create({ data: base });
+        const image = get("image") || null;
+        if (image && !catalogImage(image))
+          return "Geçerli bir kategori görseli seçin.";
+        const category = { ...base, image, showOnHome: data.has("showOnHome") };
+        if (id) await db.category.update({ where: { id }, data: category });
+        else await db.category.create({ data: category });
       } else if (mode === "product") {
         const image = get("image"),
           price = get("price").replace(",", ".");
         if (!/^\d{1,7}(\.\d{1,2})?$/.test(price) || !valid(get("stock")))
           return "Fiyat veya stok geçersiz.";
-        if (!catalogImage(image))
-          return "Katalogdan görsel seçin.";
+        if (!catalogImage(image)) return "Katalogdan görsel seçin.";
         const details = {
           ingredients: get("ingredients") || null,
           allergens: get("allergens") || null,
@@ -146,6 +154,7 @@ export async function saveCatalog(data: FormData) {
       : "Kayıt güncellenemedi. Alanları kontrol edin.";
   }
   updateTag(catalogTag);
+  revalidatePath("/");
   revalidatePath("/admin", "layout");
   return "";
 }

@@ -3,6 +3,7 @@ import { useState } from "react";
 type Props = {
   label: string;
   name?: string;
+  fallback?: string;
   value?: string;
   images: string[];
   onSelect?: (src: string) => void;
@@ -10,6 +11,7 @@ type Props = {
 };
 export default function ImagePicker({
   label,
+  fallback,
   name = "image",
   value = "",
   images,
@@ -56,7 +58,7 @@ export default function ImagePicker({
       <label>
         {label}
         <select
-          required
+          required={busy || !fallback}
           name={name}
           value={busy ? "" : src}
           onChange={(e) => select(e.target.value)}
@@ -65,7 +67,11 @@ export default function ImagePicker({
           }}
         >
           <option value="">
-            {busy ? "Yükleniyor…" : "Hazır görsel seçin"}
+            {busy
+              ? "Yükleniyor…"
+              : fallback
+                ? "Otomatik · İlk yayındaki ürün"
+                : "Hazır görsel seçin"}
           </option>
           {Array.from(new Set([...images, ...uploaded, src]))
             .filter(Boolean)
@@ -78,11 +84,15 @@ export default function ImagePicker({
             ))}
         </select>
       </label>
-      {src && (
+      {(src || fallback) && (
         <img
-          src={src}
+          src={src || fallback}
           alt={label + " önizlemesi"}
-          className="rounded-lg object-contain w-36 h-24 bg-stone-50"
+          className={
+            fallback
+              ? "rounded-full object-cover size-28 bg-stone-50"
+              : "rounded-lg object-contain w-36 h-24 bg-stone-50"
+          }
         />
       )}
       <label className="block">

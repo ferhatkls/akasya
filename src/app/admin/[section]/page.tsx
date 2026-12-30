@@ -1,3 +1,4 @@
+import { pageImages } from "../page-images";
 import { storeSettings } from "@/lib/store-settings";
 import Logs from "../Logs";
 
@@ -86,6 +87,7 @@ async function Screen({
 
   return (
     <CatalogPanel
+      images={section === "kategoriler" ? await pageImages() : []}
       threshold={(await storeSettings()).lowStock}
       initialProduct={section === "urunler" ? id : undefined}
       key={JSON.stringify([section, q, stok, id])}

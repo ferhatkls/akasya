@@ -238,11 +238,17 @@
   margin: auto;
 }
 .categoryShelf {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: clamp(12px, 2vw, 32px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  --cols: 6;
+  --spacing: clamp(12px, 2vw, 32px);
+  gap: var(--spacing);
 }
 .categoryShelf a {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  flex-basis: calc((100% + var(--spacing)) / var(--cols) - var(--spacing));
   font-size: 16px;
   gap: 14px;
 }
@@ -549,14 +555,14 @@
     aspect-ratio: 1;
   }
   .categoryShelf {
-    gap: 14px;
+    --spacing: 14px;
   }
 }
 @media (max-width: 1023px) {
   .categoryShelf {
-    grid-template-columns: repeat(3, 1fr);
+    --cols: 3;
     max-width: 670px;
-    gap: 25px;
+    --spacing: 25px;
   }
   .homeSeasonal > div {
     display: flex;
@@ -628,7 +634,8 @@
     display: block;
   }
   .categoryShelf {
-    gap: 21px 12px;
+    --spacing: 12px;
+    row-gap: 21px;
   }
   .categoryShelf a > img {
     padding: 3px;
@@ -655,6 +662,6 @@
 }
 @media (max-width: 360px) {
   .categoryShelf {
-    grid-template-columns: repeat(2, 1fr);
+    --cols: 2;
   }
 }

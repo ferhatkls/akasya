@@ -1,4 +1,5 @@
 "use client";
+import { useConfirmation } from "@/components/ui/NoticeProvider";
 import ImagePicker from "./ImagePicker";
 import { useState, useTransition } from "react";
 import type { Product } from "@/types/product";
@@ -23,7 +24,8 @@ function DeleteCategory({
 }) {
   const [open, show] = useState(false);
   const [target, pick] = useState("");
-  function remove(action: "empty" | "move" | "archive" | "delete") {
+  const ask = useConfirmation();
+  async function remove(action: "empty" | "move" | "archive" | "delete") {
     const destination = others.find((c) => c.id === target);
     if (action === "move" && !destination) return;
     const summary =
@@ -39,9 +41,12 @@ function DeleteCategory({
               " ürün sepet ve favori kayıtlarıyla birlikte kalıcı olarak silinecek. Bu işlem geri alınamaz. "
             : "";
     if (
-      !window.confirm(
-        summary + "“" + source.name + "” kategorisi kalıcı olarak silinsin mi?",
-      )
+      !(await ask({
+        title: "Kategori silinsin mi?",
+        action: "Kategoriyi sil",
+        message:
+          summary + "“" + source.name + "” kategorisi kalıcı olarak silinecek.",
+      }))
     )
       return;
     const data = new FormData();
@@ -176,12 +181,14 @@ export default function CatalogPanel({
   products,
   categories,
   category,
+  images,
   initialProduct,
   low,
   threshold,
   query,
 }: Data & {
   category: boolean;
+  images: string[];
   initialProduct?: string;
   low: boolean;
   threshold: number;
@@ -197,7 +204,8 @@ export default function CatalogPanel({
     [msg, tell] = useState(""),
     [busy, start] = useTransition();
   const p = products.find((x) => x.id === editing),
-    current = category ? categories.find((c) => c.id === editing) : p;
+    selectedCategory = categories.find((c) => c.id === editing),
+    current = category ? selectedCategory : p;
   const match = (name: string) =>
     name.toLocaleLowerCase("tr").includes(q.toLocaleLowerCase("tr").trim());
   const list = products.filter(
@@ -211,6 +219,9 @@ export default function CatalogPanel({
       (!only || x.stock < threshold),
   );
   const linked = (id: string) => products.filter((x) => x.categoryId === id);
+  const fallback = (id: string) =>
+    products.find((p) => p.categoryId === id && p.active)?.image ??
+    "/images/logo/akasya.svg";
   const options = categories.map((c) => (
     <option key={c.id} value={c.id}>
       {c.name}
@@ -305,6 +316,32 @@ export default function CatalogPanel({
                   }
                 />
               </label>
+              {category && (
+                <>
+                  <label>
+                    <input
+                      type="checkbox"
+                      name="showOnHome"
+                      defaultChecked={selectedCategory?.showOnHome ?? false}
+                    />{" "}
+                    Ana sayfada göster
+                    <small>
+                      Bu seçim yalnızca ana sayfadaki Kategoriler bölümünü
+                      etkiler.
+                    </small>
+                  </label>
+                  <ImagePicker
+                    label="Kategori görseli"
+                    value={selectedCategory?.image ?? ""}
+                    fallback={fallback(editing)}
+                    images={[
+                      ...images,
+                      ...products.map((p) => p.image),
+                      ...categories.map((c) => c.image ?? ""),
+                    ]}
+                  />
+                </>
+              )}
               {!category && (
                 <>
                   <label>
@@ -534,9 +571,11 @@ export default function CatalogPanel({
                     const items = linked(x.id);
                     return (
                       <div key={x.id} className="entry">
-                        {items[0] && (
-                          <img className="thumb" alt="" src={items[0].image} />
-                        )}
+                        <img
+                          className="thumb"
+                          alt=""
+                          src={x.image || fallback(x.id)}
+                        />
                         <div className="grow">
                           <b>{x.name}</b>
                           <small>
@@ -550,7 +589,27 @@ export default function CatalogPanel({
                           {items.length} ürün ·{" "}
                           {items.reduce((n, y) => n + y.stock, 0)} stok
                         </span>
-                        <button className="tool" onClick={() => open(x.id)}>
+                        <label className="inline-flex items-center gap-2">
+                          <input
+                            type="checkbox"
+                            aria-label={x.name + " ana sayfada göster"}
+                            checked={x.showOnHome}
+                            disabled={busy}
+                            onChange={(e) => {
+                              const data = new FormData();
+                              data.set("mode", "home-visibility");
+                              data.set("id", x.id);
+                              data.set("showOnHome", String(e.target.checked));
+                              submit(data);
+                            }}
+                          />{" "}
+                          Ana sayfada göster
+                        </label>
+                        <button
+                          disabled={busy}
+                          className="tool"
+                          onClick={() => open(x.id)}
+                        >
                           Düzenle
                         </button>
                       </div>

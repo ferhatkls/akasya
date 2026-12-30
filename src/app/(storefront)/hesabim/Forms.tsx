@@ -1,4 +1,5 @@
 "use client";
+import { useConfirmation } from "@/components/ui/NoticeProvider";
 import { useActionState } from "react";
 import { secureAccount, editCustomer } from "@/app/actions/customer";
 type Location = {
@@ -15,6 +16,7 @@ export function AccountForm({
   profile?: { name: string; email: string; phone: string | null };
   address?: Location;
 }) {
+  const ask = useConfirmation();
   const [msg, action, busy] = useActionState(editCustomer, "");
   return (
     <form action={action} className="space-y-4 mt-4">
@@ -97,9 +99,20 @@ export function AccountForm({
             value="delete"
             disabled={busy}
             formNoValidate
-            onClick={(e) => {
-              if (!confirm("Bu adresi kaldırmak istiyor musunuz?"))
-                e.preventDefault();
+            onClick={async (e) => {
+              e.preventDefault();
+              const button = e.currentTarget;
+              if (
+                await ask({
+                  title: "Adres silinsin mi?",
+                  message:
+                    "“" +
+                    address.title +
+                    "” kayıtlı adreslerinizden kaldırılacak.",
+                  action: "Adresi sil",
+                })
+              )
+                button.form?.requestSubmit(button);
             }}
             className="underline"
           >

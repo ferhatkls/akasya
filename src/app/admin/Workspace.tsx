@@ -9,41 +9,89 @@ import { db, catalog } from "@/lib/db";
 import Security from "./Security";
 import { services } from "./fields";
 import { Editor, Inbox } from "./Content";
-import { getSales, counters } from "./data";
+import { channelOf, included, channels } from "./sales-channels";
+import { orderStages } from "@/lib/order";
+import { counters } from "./data";
 import Reports from "./Reports";
 import "./workspace.css";
 async function DashboardReport() {
+  await requireAdmin();
   const [sales, { products, categories }, counts, settings] = await Promise.all(
-    [getSales("reports"), catalog(true), counters(), storeSettings()],
+    [
+      db.order.findMany({
+        select: {
+          number: true,
+          createdAt: true,
+          customerId: true,
+          method: true,
+          payment: true,
+          status: true,
+          isTest: true,
+          delivery: true,
+          feeKurus: true,
+          items: {
+            select: {
+              productId: true,
+              name: true,
+              quantity: true,
+              priceKurus: true,
+            },
+          },
+          history: {
+            where: { status: orderStages[2] },
+            orderBy: { id: "asc" },
+            take: 1,
+            select: { createdAt: true },
+          },
+        },
+        orderBy: { createdAt: "desc" },
+      }),
+      catalog(true),
+      counters(),
+      storeSettings(),
+    ],
   );
-  const clients = new Map<string, number>();
+  const customers = new Map<string, number>();
   const rows = sales.map((o) => {
-    if (!clients.has(o.email)) clients.set(o.email, clients.size + 1);
+    if (o.customerId && !customers.has(o.customerId))
+      customers.set(o.customerId, customers.size + 1);
+    const items = o.items.map((i) => ({
+      id: i.productId,
+      name: i.name,
+      qty: i.quantity,
+      amount: i.quantity * i.priceKurus,
+    }));
     return {
-      id: o.id,
-      date: o.timestamp,
-      name: String(clients.get(o.email)),
-      total: o.payment === "Ödendi" ? o.total : 0,
-      amount: o.total,
-      method: o.method,
+      id: o.number,
+      date: o.createdAt.getTime(),
+      customer: o.customerId ? customers.get(o.customerId)! : null,
+      channel: channelOf(o),
+      counted: included(o),
       status: o.status,
       delivery: o.delivery,
-      items: o.items.map(({ name, qty, amount }) => ({ name, qty, amount })),
+      fee: o.feeKurus,
+      amount: items.reduce((a, i) => a + i.amount, o.feeKurus),
+      payment: o.isTest ? "Onaylandı" : o.payment,
+      method: o.isTest ? "Online" : o.method,
+      packed: o.history[0]?.createdAt.getTime() ?? null,
+      items,
     };
   });
+  const names = new Map(categories.map((c) => [c.id, c.name]));
   return (
     <Reports
       threshold={settings.lowStock}
       now={Date.now()}
       rows={rows}
+      channels={channels(sales)}
       unread={counts.mesajlar}
       products={products.map(
-        ({ name, category, stock, price, description }) => ({
+        ({ id, name, categoryId, stock, priceKurus, description }) => ({
+          id,
           name,
-          category:
-            categories.find((c) => c.slug === category)?.name ?? category,
+          category: names.get(categoryId ?? "") ?? "Kategorisiz",
           stock,
-          price,
+          priceKurus,
           description,
         }),
       )}

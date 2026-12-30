@@ -1,6 +1,6 @@
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
-import { paymentStates } from "@/lib/order";
+import { channels, channelOf, included } from "./sales-channels";
 
 const hour = 3600000,
   day = 24 * hour;
@@ -52,8 +52,7 @@ export default async function getPerformance() {
       select: { createdAt: true },
     }),
   ]);
-  const hasLive = sales.some((o) => !o.isTest && o.method !== "Telefon");
-  const hasLocal = sales.some((o) => o.isTest);
+  const sources = channels(sales);
   return [
     {
       name: "Gün",
@@ -76,33 +75,24 @@ export default async function getPerformance() {
       format(t, { day: "numeric", month: "short", year: "numeric" });
     const bucket = (date: Date) =>
       times.findLastIndex((t) => date.getTime() >= t);
-    const groups = ["Online", hasLive ? "Yerel" : "Online", "Telefon"].map(
-      (title) => ({
-        title,
-        orders: times.map(() => 0),
-        values: times.map(() => 0),
-        paidCounts: times.map(() => 0),
-        paid: 0,
-        products: new Map<
-          string,
-          { id: string; name: string; quantity: number }
-        >(),
-      }),
-    );
+    const groups = sources.map(({ id, title }) => ({
+      id,
+      title,
+      orders: times.map(() => 0),
+      values: times.map(() => 0),
+      paidCounts: times.map(() => 0),
+      paid: 0,
+      products: new Map<
+        string,
+        { id: string; name: string; quantity: number }
+      >(),
+    }));
     for (const sale of sales) {
       const i = bucket(sale.createdAt);
       if (i < 0) continue;
-      const group = groups[sale.isTest ? 1 : sale.method === "Telefon" ? 2 : 0];
+      const group = groups.find((g) => g.id === channelOf(sale))!;
       group.orders[i]++;
-      if (
-        sale.payment !==
-        (sale.isTest
-          ? paymentStates.test
-          : sale.method === "Telefon"
-            ? paymentStates.manual
-            : paymentStates.paid)
-      )
-        continue;
+      if (!included(sale)) continue;
       group.paid++;
       group.paidCounts[i]++;
       group.values[i] += sale.feeKurus;
@@ -128,19 +118,15 @@ export default async function getPerformance() {
         name === "Gün" ? range(today) : range(times[0]) + " – " + range(today),
       labels: times.map(label),
       members,
-      groups: groups
-        .filter(
-          (_, i) => i === 2 || (i === 0 ? hasLive || !hasLocal : hasLocal),
-        )
-        .map(({ products, ...group }) => ({
-          ...group,
-          top: [...products.values()]
-            .sort(
-              (a, b) =>
-                b.quantity - a.quantity || a.name.localeCompare(b.name, "tr"),
-            )
-            .slice(0, 4),
-        })),
+      groups: groups.map(({ products, ...group }) => ({
+        ...group,
+        top: [...products.values()]
+          .sort(
+            (a, b) =>
+              b.quantity - a.quantity || a.name.localeCompare(b.name, "tr"),
+          )
+          .slice(0, 4),
+      })),
     };
   });
 }
