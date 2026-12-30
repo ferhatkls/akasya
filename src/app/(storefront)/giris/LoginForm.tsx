@@ -11,7 +11,7 @@ export default function LoginForm({
 }) {
   const [mode, set] = useState("login");
   return (
-    <div className="col-span-7 p-gutter-xl customer">
+    <div className="col-span-7 max-lg:order-first p-gutter-xl customer">
       {reset && (
         <p role="status" className="mb-3">
           Şifreniz yenilendi. Yeni şifrenizle giriş yapabilirsiniz.

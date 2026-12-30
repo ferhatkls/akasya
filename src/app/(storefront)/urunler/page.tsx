@@ -4,6 +4,7 @@ import Form from "next/form";
 import ProductGrid from "@/components/sections/ProductGrid";
 import { catalog } from "@/lib/db";
 import Catalog from "@/components/sections/Catalog";
+import FilterToggle from "./FilterToggle";
 export default async function Products({
   searchParams,
 }: {
@@ -39,6 +40,7 @@ export default async function Products({
     list.sort(
       (a, b) => (a.priceKurus - b.priceKurus) * (sort === "asc" ? 1 : -1),
     );
+  const activeFilters = [q.trim(), min, max, stock, sort].filter(Boolean).length;
   return (
     <main className="mb-section flex-1 max-w-[1280px] mx-auto w-full px-gutter-xl py-gutter-xl">
       <div className="mb-gutter-xl">
@@ -74,60 +76,62 @@ export default async function Products({
               <Catalog category={category} />
             </ul>
           </div>
-          <Form
-            action="/urunler"
-            className="customer space-y-3"
-            key={JSON.stringify([q, category, stock, min, max, sort])}
-          >
-            {category && (
-              <input type="hidden" name="kategori" value={category} />
-            )}
-            <label>
-              Ürün ara
-              <input
-                type="search"
-                defaultValue={q}
-                name="q"
-                placeholder="Ad veya açıklama"
-              />
-            </label>
-            <label>
-              En düşük fiyat (TL)
-              <input
-                min="0"
-                type="number"
-                step=".01"
-                name="min"
-                defaultValue={min}
-              />
-            </label>
-            <label>
-              En yüksek fiyat (TL)
-              <input
-                min="0"
-                type="number"
-                step=".01"
-                name="max"
-                defaultValue={max}
-              />
-            </label>
-            <label>
-              <input name="stock" type="checkbox" defaultChecked={!!stock} />{" "}
-              Yalnızca stokta olanlar
-            </label>
-            <label>
-              Sırala
-              <select name="sort" defaultValue={sort}>
-                <option value="">Önerilen</option>
-                <option value="asc">Fiyat artan</option>
-                <option value="desc">Fiyat azalan</option>
-              </select>
-            </label>
-            <button className="cta">Filtrele</button>{" "}
-            <Link className="underline" href="/urunler">
-              Temizle
-            </Link>
-          </Form>
+          <FilterToggle activeCount={activeFilters}>
+            <Form
+              action="/urunler"
+              className="customer space-y-3"
+              key={JSON.stringify([q, category, stock, min, max, sort])}
+            >
+              {category && (
+                <input type="hidden" name="kategori" value={category} />
+              )}
+              <label>
+                Ürün ara
+                <input
+                  type="search"
+                  defaultValue={q}
+                  name="q"
+                  placeholder="Ad veya açıklama"
+                />
+              </label>
+              <label>
+                En düşük fiyat (TL)
+                <input
+                  min="0"
+                  type="number"
+                  step=".01"
+                  name="min"
+                  defaultValue={min}
+                />
+              </label>
+              <label>
+                En yüksek fiyat (TL)
+                <input
+                  min="0"
+                  type="number"
+                  step=".01"
+                  name="max"
+                  defaultValue={max}
+                />
+              </label>
+              <label>
+                <input name="stock" type="checkbox" defaultChecked={!!stock} />{" "}
+                Yalnızca stokta olanlar
+              </label>
+              <label>
+                Sırala
+                <select name="sort" defaultValue={sort}>
+                  <option value="">Önerilen</option>
+                  <option value="asc">Fiyat artan</option>
+                  <option value="desc">Fiyat azalan</option>
+                </select>
+              </label>
+              <button className="cta">Filtrele</button>{" "}
+              <Link className="underline" href="/urunler">
+                Temizle
+              </Link>
+            </Form>
+          </FilterToggle>
         </aside>
 
         <div className="col-span-9 flex flex-col gap-gutter-lg">
@@ -140,7 +144,7 @@ export default async function Products({
             </span>
           </div>
           <div
-            className="grid grid-cols-3 gap-gutter-lg items-stretch"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch"
             id="product-grid"
           >
             {!list.length && <p>Bu filtrelere uygun ürün bulunamadı.</p>}

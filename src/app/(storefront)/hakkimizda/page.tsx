@@ -37,7 +37,7 @@ export default async function About() {
           <h2 className="font-headline text-headline-lg text-center mb-gutter-xl">
             {page.section}
           </h2>
-          <div className="grid grid-cols-3 gap-gutter-lg items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg items-stretch">
             <article className="rounded-xl bg-light-surface text-light-on-surface p-gutter-xl border border-light-outline-variant flex flex-col gap-gutter-sm">
               <span
                 aria-hidden="true"
@@ -79,7 +79,7 @@ export default async function About() {
       </section>
 
       <section className="max-w-[1280px] mx-auto px-gutter-xl py-section">
-        <div className="flex items-end justify-between mb-gutter-xl">
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-gutter-xl">
           <div>
             <h2 className="font-headline text-headline-lg text-light-on-surface">
               {page.gallery}
@@ -95,7 +95,7 @@ export default async function About() {
             <span>{page.button}</span>
           </Link>
         </div>
-        <div className="grid grid-cols-3 gap-gutter-lg">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg">
           <Image
             alt={page.alt2}
             className="w-full h-72 object-cover rounded-xl border border-light-outline-variant"

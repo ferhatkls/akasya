@@ -26,7 +26,7 @@ export default async function Login({
           </div>
           <Image
             alt="Akasya’nın kalp şeklinde dizilmiş simit ve hamur işleri"
-            className="w-full h-56 object-cover rounded-lg border border-light-outline-variant mt-gutter-lg"
+            className="hidden lg:block w-full h-56 object-cover rounded-lg border border-light-outline-variant mt-gutter-lg"
             height="850"
             src="/images/about/akasya-lezzetleri.webp"
             width="1100"

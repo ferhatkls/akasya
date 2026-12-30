@@ -146,7 +146,7 @@ export default async function Detail(props: Props) {
         ))}
       </section>
       <h2 className="font-headline text-3xl mb-5">Diğer lezzetler</h2>
-      <div className="grid grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <ProductGrid
           items={products.filter((x) => x.id !== p.id).slice(0, 4)}
           mode="Detail"

@@ -39,7 +39,7 @@ export default async function Contact({
               className="flex items-start gap-gutter-sm hover:underline"
               href={bakery.directions}
             >
-              <span aria-hidden className="material-symbols-outlined">
+              <span aria-hidden className="material-symbols-outlined shrink-0 mt-0.5">
                 location_on
               </span>
               <span>{bakery.address}</span>
@@ -47,7 +47,7 @@ export default async function Contact({
             <div className="flex items-start gap-gutter-sm">
               <span
                 aria-hidden="true"
-                className="material-symbols-outlined text-[20px] mt-0.5"
+                className="material-symbols-outlined shrink-0 text-[20px] mt-0.5"
               >
                 call
               </span>
@@ -65,7 +65,7 @@ export default async function Contact({
               <div className="flex items-start gap-gutter-sm">
                 <span
                   aria-hidden="true"
-                  className="material-symbols-outlined text-[20px] mt-0.5"
+                  className="material-symbols-outlined shrink-0 text-[20px] mt-0.5"
                 >
                   mail
                 </span>
@@ -84,7 +84,7 @@ export default async function Contact({
             <div className="flex items-start gap-gutter-sm">
               <span
                 aria-hidden="true"
-                className="material-symbols-outlined text-[20px]"
+                className="material-symbols-outlined shrink-0 text-[20px]"
               >
                 photo_camera
               </span>
