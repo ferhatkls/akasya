@@ -2,70 +2,11 @@
 import { useState, useTransition } from "react";
 import type { Product } from "@/types/product";
 import type { Category } from "@prisma/client";
-import { Notice, Stats } from "./Operations";
-import { Picture } from "./Settings";
+import { Stats } from "./Operations";
+
 import { saveCatalog } from "./catalog-actions";
 import { saveStock } from "./stock";
 type Data = { products: Product[]; categories: Category[] };
-function Extra({ category }: { category: boolean }) {
-  return (
-    <details className="my-4">
-      <summary className="cursor-pointer font-semibold">
-        Ek alanlar · API bağlantısı yok
-      </summary>
-      <p className="hint">
-        Bu bölüm yalnızca önizleme içindir. Buradaki değişiklikler kaydedilmez.
-      </p>
-      <div className="fields">
-        <label>
-          İngilizce ad
-          <input />
-        </label>
-        {category ? (
-          <>
-            <label className="wide">
-              Açıklama ve SEO metni
-              <textarea placeholder="Üst ve alt açıklamayı --- ile ayırın." />
-            </label>
-            <label>
-              <input type="checkbox" defaultChecked /> Aktif
-            </label>
-            <label>
-              <input type="checkbox" defaultChecked /> Menüde göster
-            </label>
-          </>
-        ) : (
-          <>
-            <label>
-              İngilizce açıklama
-              <textarea />
-            </label>
-            {[
-              "Ürün kodu (SKU)",
-              "Marka",
-              "Etiketler",
-
-              "Eski fiyat (TL)",
-              "Toptan fiyat (TL)",
-              "Asgari toptan adet",
-              "KDV (%)",
-            ].map((t) => (
-              <label key={t}>
-                {t}
-                <input />
-              </label>
-            ))}
-            <div className="wide">
-              <h2>Gramaj, paket ve stok</h2>
-              <Variants />
-            </div>
-          </>
-        )}
-        {category && <Picture label="Kategori görseli" />}
-      </div>
-    </details>
-  );
-}
 function DeleteCategory({
   source,
   items,
@@ -203,112 +144,31 @@ function DeleteCategory({
     </section>
   );
 }
-function Variants() {
-  const [ids, set] = useState([0]);
-  return (
-    <>
-      {ids.map((id) => (
-        <div className="fields" key={id}>
-          <input
-            aria-label="Gramaj veya paket"
-            placeholder="500 g / 4’lü paket"
-          />
-          <input
-            aria-label="Varyant stoku"
-            type="number"
-            placeholder="Stok"
-            min="0"
-          />
-        </div>
-      ))}
-      <button
-        type="button"
-        className="tool"
-        onClick={() => set([...ids, ids.length])}
-      >
-        + Seçenek ekle
-      </button>
-    </>
-  );
-}
-function Csv({ products, categories }: Data) {
-  const [info, set] = useState("");
+function ExportProducts({ products }: Pick<Data, "products">) {
   const header = "urun;kategori;fiyat;stok;adres";
   const file = (s: string) =>
     "data:text/csv;charset=utf-8," + encodeURIComponent("\uFEFF" + s);
   return (
-    <article>
-      <h2>CSV ile toplu yükleme</h2>
-      <p>Dosya önizlemesi · İçe aktarma API’si bağlı değil.</p>
-      <div className="tools my-3">
-        <a
-          className="tool"
-          download="sablon.csv"
-          href={file(header + "\nSimit;simit-pogaca;80;10;simit")}
-        >
-          Şablonu indir
-        </a>
-        <a
-          className="tool"
-          download="urunler.csv"
-          href={file(
-            [
-              header,
-              ...products.map((p) =>
-                [p.name, p.category, p.priceKurus / 100, p.stock, p.slug]
-                  .map((v) =>
-                    String(v)
-                      .replace(/[;\r\n]/g, " ")
-                      .replace(/^[=+@-]/, ""),
-                  )
-                  .join(";"),
-              ),
-            ].join("\n"),
-          )}
-        >
-          Ürünleri dışa aktar
-        </a>
-      </div>
-      <small>
-        Noktalı virgülle ayrılmış CSV · En fazla 1 MB. Kategori sütununda
-        kategori adresini kullanın.
-      </small>
-      <input
-        type="file"
-        aria-label="CSV dosyası"
-        accept=".csv"
-        onChange={async (e) => {
-          const f = e.target.files?.[0];
-          if (!f) return set("");
-          if (f.size > 1000000) return set("Dosya 1 MB sınırını aşıyor.");
-          const [first, ...rows] = (await f.text()).trim().split(/\r?\n/);
-          if (first !== header || !rows.length)
-            return set(
-              "Şablondaki sütunları ve veri satırlarını kontrol edin.",
-            );
-          const errors = rows.flatMap((r, i) => {
-            const [name, cat, price, stock, slug, ...rest] = r.split(";");
-            return !name ||
-              rest.length ||
-              !categories.some((c) => c.slug === cat) ||
-              !/^\d+([.,]\d{1,2})?$/.test(price) ||
-              !/^\d+$/.test(stock) ||
-              !slug
-              ? [i + 2]
-              : [];
-          });
-          set(
-            errors.length
-              ? "Hatalı satırlar " + errors.slice(0, 10).join(", ")
-              : rows.length + " satır biçim kontrolünden geçti.",
-          );
-        }}
-      />
-      <p role="status">{info}</p>
-      <button disabled className="tool">
-        İçe aktar
-      </button>
-    </article>
+    <a
+      className="tool"
+      download="urunler.csv"
+      href={file(
+        [
+          header,
+          ...products.map((p) =>
+            [p.name, p.category, p.priceKurus / 100, p.stock, p.slug]
+              .map((v) =>
+                String(v)
+                  .replace(/[;\r\n]/g, " ")
+                  .replace(/^[=+@-]/, ""),
+              )
+              .join(";"),
+          ),
+        ].join("\n"),
+      )}
+    >
+      Ürünleri dışa aktar
+    </a>
   );
 }
 export default function CatalogPanel({
@@ -369,11 +229,6 @@ export default function CatalogPanel({
   }
   return (
     <>
-      <Notice partial>
-        {category
-          ? "Kategori ekleyebilir, düzenleyebilir ve silebilirsiniz. Ek alanlar henüz kaydedilmiyor."
-          : "Ürün, stok, içerik, alerjen, saklama ve SEO bilgileri Supabase’e kaydedilir. Ek alanlar, görsel yükleme ve CSV içe aktarma bağlı değil."}
-      </Notice>
       <Stats
         values={
           category
@@ -397,11 +252,7 @@ export default function CatalogPanel({
         <button className="tool primary" onClick={() => open("new")}>
           + Yeni {category ? "kategori" : "ürün"}
         </button>
-        {!category && (
-          <button className="tool" onClick={() => open("csv")}>
-            CSV ile toplu yükle
-          </button>
-        )}
+        {!category && <ExportProducts products={products} />}
         {editing && (
           <button className="tool" onClick={() => open("")}>
             Listeye dön
@@ -409,9 +260,7 @@ export default function CatalogPanel({
         )}
       </div>
       {msg && <p role="status">{msg}</p>}
-      {editing === "csv" ? (
-        <Csv products={products} categories={categories} />
-      ) : editing ? (
+      {editing ? (
         <article key={editing}>
           <h2>{current?.name ?? (category ? "Yeni kategori" : "Yeni ürün")}</h2>
           <form
@@ -602,7 +451,7 @@ export default function CatalogPanel({
                 </div>
               </details>
             )}
-            <Extra category={category} />
+
             <div className="tools">
               <button disabled={busy} className="tool primary">
                 {current

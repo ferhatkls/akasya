@@ -14,6 +14,15 @@ import { redirect } from "next/navigation";
 import { refresh, revalidatePath } from "next/cache";
 const field = (f: FormData, key: string) => String(f.get(key) ?? "").trim();
 const attempts = new Map<string, { until: number; count: number }>();
+function checkLimit(keyName: string) {
+  const now = Date.now();
+  for (const [key, a] of attempts) if (a.until <= now) attempts.delete(key);
+  const attempt = attempts.get(keyName) ?? { until: now + 300000, count: 0 };
+  if (attempt.count >= 10)
+    return "Çok fazla deneme yapıldı. Beş dakika sonra tekrar deneyin.";
+  attempt.count++;
+  attempts.set(keyName, attempt);
+}
 export async function authenticate(_: string, f: FormData) {
   const email = field(f, "email").toLowerCase(),
     password = String(f.get("password") ?? ""),
@@ -25,13 +34,8 @@ export async function authenticate(_: string, f: FormData) {
     Buffer.byteLength(password) > 72
   )
     return "E-posta adresinizi ve şifrenizi kontrol edin.";
-  const now = Date.now();
-  for (const [key, a] of attempts) if (a.until <= now) attempts.delete(key);
-  const attempt = attempts.get(email) ?? { until: now + 300000, count: 0 };
-  if (attempt.count >= 10)
-    return "Çok fazla deneme yapıldı. Beş dakika sonra tekrar deneyin.";
-  attempt.count++;
-  attempts.set(email, attempt);
+  const blocked = checkLimit(email);
+  if (blocked) return blocked;
   if (email === adminEmail) return "Bu e-posta ile müşteri işlemi yapılamıyor.";
   const user = await db.customer.findUnique({
     where: { email },
@@ -70,11 +74,12 @@ export async function authenticate(_: string, f: FormData) {
               select: { id: true },
             })
           ).id;
-        if (user)
-          await tx.customer.findFirstOrThrow({
-            where: { id: customerId, active: true },
-            select: { id: true },
-          });
+        if (user) {
+          const rows = await tx.$queryRaw<
+            { id: string }[]
+          >`SELECT id FROM "Customer" WHERE id=${customerId} AND active AND "passwordHash"=${user.passwordHash} FOR UPDATE`;
+          if (!rows.length) throw new Error("Oturum geçersiz");
+        }
         const session = customerCart(customerId);
         if (old)
           await tx.customerSession.deleteMany({
@@ -177,4 +182,59 @@ export async function toggleFavorite(f: FormData) {
       update: {},
     });
   refresh();
+}
+
+export async function secureAccount(_: string, f: FormData) {
+  const { id: customerId } = await requireCustomer();
+  const token = (await cookies()).get(sessionName)?.value;
+  if (!token) redirect("/giris");
+  const tokenHash = hash(token);
+  const mode = field(f, "mode");
+  const others = { customerId, tokenHash: { not: tokenHash } };
+  if (mode === "logoutOthers") {
+    await db.customerSession.deleteMany({ where: others });
+    refresh();
+    return "Diğer oturumlar kapatıldı.";
+  }
+  if (mode !== "password") return "İşlem geçersiz.";
+  const current = String(f.get("current") ?? ""),
+    next = String(f.get("newPassword") ?? "");
+  if (!current || Buffer.byteLength(current) > 72)
+    return "Mevcut şifrenizi kontrol edin.";
+  if (next.length < 8 || Buffer.byteLength(next) > 72)
+    return "Yeni şifre en az 8 karakter ve en fazla 72 bayt olmalı.";
+  if (next !== f.get("confirmPassword")) return "Yeni şifreler eşleşmiyor.";
+  if (current === next)
+    return "Yeni şifreniz mevcut şifrenizden farklı olmalı.";
+  const key = "password:" + customerId;
+  const blocked = checkLimit(key);
+  if (blocked) return blocked;
+  const user = await db.customer.findUnique({
+    where: { id: customerId },
+    select: { passwordHash: true },
+  });
+  if (
+    !user?.passwordHash ||
+    !(await bcrypt.compare(current, user.passwordHash))
+  )
+    return "Mevcut şifre hatalı.";
+  const passwordHash = await bcrypt.hash(next, 12);
+  const changed = await db.$transaction(async (tx) => {
+    const result = await tx.customer.updateMany({
+      where: {
+        id: customerId,
+        active: true,
+        passwordHash: user.passwordHash,
+        sessions: { some: { tokenHash, expiresAt: { gt: new Date() } } },
+      },
+      data: { passwordHash },
+    });
+    if (!result.count) return false;
+    await tx.customerSession.deleteMany({ where: others });
+    return true;
+  });
+  if (!changed) return "Oturum bilgileri değişti. Yeniden giriş yapın.";
+  attempts.delete(key);
+  refresh();
+  return "Şifreniz değiştirildi. Diğer oturumlar kapatıldı.";
 }

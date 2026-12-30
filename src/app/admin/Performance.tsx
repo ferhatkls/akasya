@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
-import Trends from "./Trends";
-export default async function Performance() {
+
+export default async function getPerformance() {
   await requireAdmin();
   const hour = 3600000,
     day = 24 * hour;
@@ -78,5 +78,5 @@ export default async function Performance() {
         .length,
     };
   });
-  return <Trends periods={periods} />;
+  return periods;
 }

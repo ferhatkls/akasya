@@ -2,7 +2,7 @@
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 import { headers } from "next/headers";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 export async function saveStore(_: string, form: FormData) {
   await requireAdmin();
   if ((await headers()).get("origin") !== "http://localhost:3188")
@@ -26,6 +26,7 @@ export async function saveStore(_: string, form: FormData) {
   });
   if (!result.count)
     return "Ayarlar değişti. Sayfayı yenileyip tekrar deneyin.";
+  updateTag("store-settings");
   revalidatePath("/admin", "layout");
   revalidatePath("/", "layout");
   return "Duyuru ve stok ayarları kaydedildi.";

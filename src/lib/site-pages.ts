@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import "server-only";
 import { cache } from "react";
 import { db } from "./db";
@@ -20,20 +21,35 @@ export type Faq = {
   href: string;
   label: string;
 };
-export const sitePage = cache(async (slug: string) => {
-  const row = await db.sitePage.findUniqueOrThrow({ where: { slug } });
-  return row.data as Record<string, string>;
-});
+const pageData = unstable_cache(
+  async (slug: string) => {
+    const row = await db.sitePage.findUniqueOrThrow({ where: { slug } });
+    return row.data;
+  },
+  ["site-page"],
+  { tags: ["site-pages"], revalidate: 300 },
+);
+export const sitePage = cache(
+  async (slug: string) => (await pageData(slug)) as Record<string, string>,
+);
 export const questionsForPage = cache(async () => {
-  const row = await db.sitePage.findUniqueOrThrow({ where: { slug: "sss" } });
-  return (row.data as { questions: Faq[] }).questions;
+  const data = await pageData("sss");
+  return (data as { questions: Faq[] }).questions;
 });
-export const legalLinks = cache(async () => {
-  const rows = await db.$queryRaw<
-    { slug: string; title: string }[]
-  >`SELECT "slug", "data"->>'title' AS title FROM "SitePage" WHERE "data" ? 'body'`;
-  return legalSlugs.flatMap((slug) => rows.filter((row) => row.slug === slug));
-});
+export const legalLinks = cache(
+  unstable_cache(
+    async () => {
+      const rows = await db.$queryRaw<
+        { slug: string; title: string }[]
+      >`SELECT "slug", "data"->>'title' AS title FROM "SitePage" WHERE "data" ? 'body'`;
+      return legalSlugs.flatMap((slug) =>
+        rows.filter((row) => row.slug === slug),
+      );
+    },
+    ["legal-links"],
+    { tags: ["site-pages"], revalidate: 300 },
+  ),
+);
 export const bakeryInfo = cache(async () => {
   const c = await sitePage("iletisim");
   const phone = c.phone.replace(/\D/g, "");

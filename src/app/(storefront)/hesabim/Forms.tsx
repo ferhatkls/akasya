@@ -1,6 +1,6 @@
 "use client";
 import { useActionState } from "react";
-import { editCustomer } from "@/app/actions/customer";
+import { secureAccount, editCustomer } from "@/app/actions/customer";
 type Location = {
   id: string;
   title: string;
@@ -109,5 +109,75 @@ export function AccountForm({
         <span role="status">{msg}</span>
       </div>
     </form>
+  );
+}
+
+export function SecurityForms({ count }: { count: number }) {
+  const [message, action, pending] = useActionState(secureAccount, "");
+  return (
+    <div className="space-y-5">
+      <div className="box">
+        <h3>Şifre değiştir</h3>
+        <p className="mt-2 text-sm">
+          En az 8 karakter kullanın. Şifrenizi değiştirdiğinizde diğer
+          cihazlardaki oturumlarınız kapanır.
+        </p>
+        <form action={action} className="space-y-4 mt-4">
+          <input type="hidden" name="mode" value="password" />
+          <label className="block">
+            Mevcut şifre
+            <input
+              name="current"
+              required
+              type="password"
+              autoComplete="current-password"
+            />
+          </label>
+          <label className="block">
+            Yeni şifre
+            <input
+              name="newPassword"
+              minLength={8}
+              required
+              type="password"
+              autoComplete="new-password"
+            />
+          </label>
+          <label className="block">
+            Yeni şifre tekrarı
+            <input
+              name="confirmPassword"
+              minLength={8}
+              required
+              type="password"
+              autoComplete="new-password"
+            />
+          </label>
+          <button className="cta" disabled={pending}>
+            Şifreyi değiştir
+          </button>
+        </form>
+      </div>
+      <p role="status" className="font-medium empty:hidden">
+        {pending ? "İşleminiz sürüyor…" : message}
+      </p>
+      <div className="box">
+        <h3>Diğer oturumlar</h3>
+        <p className="mt-2 text-sm">
+          {count
+            ? count +
+              " başka oturum açık. Bu tarayıcıda oturumunuz açık kalacak."
+            : "Bu tarayıcı dışında açık oturumunuz yok."}
+        </p>
+        {count > 0 && (
+          <form action={action} className="mt-4">
+            <input type="hidden" name="mode" value="logoutOthers" />
+            <button className="underline" disabled={pending}>
+              Diğer oturumları kapat
+            </button>
+          </form>
+        )}
+      </div>
+    </div>
   );
 }

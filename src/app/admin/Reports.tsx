@@ -121,7 +121,7 @@ export default function Reports({
             {d === 365 ? "1 yıl" : d + " gün"}
           </button>
         ))}
-        <span>Son {days} gün · İptal ve iadeler hariç</span>
+        <span>Son {days} gün · Test ve telefon siparişleri hariç</span>
       </div>
       <div className="tools">
         <b>CSV indir</b>
@@ -136,9 +136,7 @@ export default function Reports({
         >
           Sipariş listesi
         </button>
-        <button className="tool" disabled title="Fatura bağlantısı gerekli">
-          Fatura kalemleri (KDV’li)
-        </button>
+
         <button
           className="tool"
           onClick={() =>
@@ -167,7 +165,7 @@ export default function Reports({
               : "—",
             "Tüm siparişler",
           ],
-          ["Verilen indirim", "—", "Kupon ve puan bağlantısı yok"],
+
           [
             "Tekrar eden müşteri",
             names.size
@@ -179,7 +177,7 @@ export default function Reports({
               : "—",
             "Önceden sipariş verenler",
           ],
-          ["Hazırlık süresi", "—", "Durum geçmişi bağlı değil"],
+
           ["Cevap bekleyen mesaj", unread, "Okunmamış site mesajları"],
         ].map(([label, value, hint]) => (
           <article className="stat" key={label}>
@@ -247,9 +245,6 @@ export default function Reports({
             paid.map((o) => [o.method, o.total]),
             true,
           ),
-          "En çok sipariş gelen iller": (
-            <small>İl bilgisi teslimat adresine bağlanmadı.</small>
-          ),
         }).map(([name, content]) => (
           <article key={name}>
             <h2>{name}</h2>
@@ -264,13 +259,6 @@ export default function Reports({
           rows={low.map((p) => [p.name, p.description, p.stock])}
         />
         {!low.length && <p>Stok uyarısı yok.</p>}
-      </article>
-      <article>
-        <h2>Ziyaretçi analizi</h2>
-        <p>
-          Looker Studio bağlantısı henüz kurulmadı. Rapor adresi Ayarlar
-          bölümündeki SEO ve takip alanından yönetilecek.
-        </p>
       </article>
     </>
   );

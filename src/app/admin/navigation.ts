@@ -17,13 +17,6 @@ export const groups: [string, [string, string, string][]][] = [
     ],
   ],
   [
-    "Pazarlama",
-    [
-      ["kuponlar", "Kuponlar", "confirmation_number"],
-      ["hediye-cekleri", "Hediye Çekleri", "redeem"],
-    ],
-  ],
-  [
     "İçerik",
     [
       ["blog", "Blog", "edit_note"],

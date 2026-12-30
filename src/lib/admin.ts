@@ -1,3 +1,4 @@
+import { cache } from "react";
 import "server-only";
 import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
@@ -19,7 +20,7 @@ async function localAccess() {
     notFound();
 }
 
-export async function currentAdminSession() {
+export const currentAdminSession = cache(async () => {
   await localAccess();
   const token = (await cookies()).get(cookieName)?.value;
   if (!token) return null;
@@ -28,7 +29,7 @@ export async function currentAdminSession() {
     select: { expiresAt: true, tokenHash: true },
   });
   return session && session.expiresAt > new Date() ? session.tokenHash : null;
-}
+});
 
 export async function isAdmin() {
   return Boolean(await currentAdminSession());

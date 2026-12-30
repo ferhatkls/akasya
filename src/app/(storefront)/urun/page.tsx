@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { orderStages, paymentStates } from "@/lib/order";
 import Favorite from "@/components/ui/Favorite";
 import { catalog, db } from "@/lib/db";
@@ -5,6 +6,43 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Add from "@/components/ui/Add";
 import ProductGrid from "@/components/sections/ProductGrid";
+const productReviews = unstable_cache(
+  async (productId: string) => {
+    const rows = await db.review.findMany({
+      where: {
+        hidden: false,
+        item: {
+          productId,
+          order: {
+            status: orderStages[4],
+            OR: [
+              { isTest: false, payment: paymentStates.paid },
+              ...(process.env.NODE_ENV === "development"
+                ? [{ isTest: true, payment: paymentStates.test }]
+                : []),
+            ],
+          },
+        },
+      },
+      select: {
+        stars: true,
+        body: true,
+        createdAt: true,
+        itemId: true,
+        item: { select: { order: { select: { isTest: true } } } },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+    return rows.map(({ createdAt, ...review }) => ({
+      ...review,
+      date: createdAt.toLocaleDateString("tr-TR", {
+        timeZone: "Europe/Istanbul",
+      }),
+    }));
+  },
+  ["product-reviews", process.env.NODE_ENV],
+  { tags: ["reviews"], revalidate: 60 },
+);
 type Props = { searchParams: Promise<{ slug?: string }> };
 async function productFor({ searchParams }: Props) {
   const { slug } = await searchParams;
@@ -22,31 +60,7 @@ export async function generateMetadata(props: Props) {
 }
 export default async function Detail(props: Props) {
   const { p, products, categories } = await productFor(props);
-  const reviews = await db.review.findMany({
-    where: {
-      hidden: false,
-      item: {
-        productId: p.id,
-        order: {
-          status: orderStages[4],
-          OR: [
-            { isTest: false, payment: paymentStates.paid },
-            ...(process.env.NODE_ENV === "development"
-              ? [{ isTest: true, payment: paymentStates.test }]
-              : []),
-          ],
-        },
-      },
-    },
-    select: {
-      stars: true,
-      body: true,
-      createdAt: true,
-      itemId: true,
-      item: { select: { order: { select: { isTest: true } } } },
-    },
-    orderBy: { createdAt: "desc" },
-  });
+  const reviews = await productReviews(p.id);
   const average = reviews.length
     ? (
         reviews.reduce((n, r) => n + r.stars, 0) / reviews.length
@@ -125,11 +139,7 @@ export default async function Detail(props: Props) {
                   ? "Test siparişi"
                   : "Doğrulanmış alışveriş"}
               </b>
-              <small>
-                {r.createdAt.toLocaleDateString("tr-TR", {
-                  timeZone: "Europe/Istanbul",
-                })}
-              </small>
+              <small>{r.date}</small>
             </div>
             <p className="mt-2 whitespace-pre-line break-words">{r.body}</p>
           </article>

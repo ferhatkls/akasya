@@ -4,8 +4,9 @@ import { requireCustomer } from "@/lib/customer";
 import { requireAdmin } from "@/lib/admin";
 import { orderStages, paymentStates } from "@/lib/order";
 import { headers } from "next/headers";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 function refreshReviews() {
+  updateTag("reviews");
   revalidatePath("/urun");
   revalidatePath("/hesabim");
   revalidatePath("/admin/yorumlar");

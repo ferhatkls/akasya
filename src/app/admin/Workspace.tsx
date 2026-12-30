@@ -6,32 +6,30 @@ import ShippingForm from "./ShippingForm";
 import { requireAdmin } from "@/lib/admin";
 import { db, catalog } from "@/lib/db";
 import Security from "./Security";
-import { Settings } from "./Settings";
+import { services } from "./fields";
 import { Editor, Inbox } from "./Content";
 import { getSales, counters } from "./data";
 import Reports from "./Reports";
 import "./workspace.css";
 async function DashboardReport() {
   const [sales, { products, categories }, counts, settings] = await Promise.all(
-    [getSales(), catalog(true), counters(), storeSettings()],
+    [getSales("reports"), catalog(true), counters(), storeSettings()],
   );
   const clients = new Map<string, number>();
-  const rows = sales
-    .filter((o) => !o.isTest && o.method !== "Telefon")
-    .map((o) => {
-      if (!clients.has(o.email)) clients.set(o.email, clients.size + 1);
-      return {
-        id: o.id,
-        date: o.timestamp,
-        name: String(clients.get(o.email)),
-        total: o.payment === "Ödendi" ? o.total : 0,
-        amount: o.total,
-        method: o.method,
-        status: o.status,
-        delivery: o.delivery,
-        items: o.items.map(({ name, qty, amount }) => ({ name, qty, amount })),
-      };
-    });
+  const rows = sales.map((o) => {
+    if (!clients.has(o.email)) clients.set(o.email, clients.size + 1);
+    return {
+      id: o.id,
+      date: o.timestamp,
+      name: String(clients.get(o.email)),
+      total: o.payment === "Ödendi" ? o.total : 0,
+      amount: o.total,
+      method: o.method,
+      status: o.status,
+      delivery: o.delivery,
+      items: o.items.map(({ name, qty, amount }) => ({ name, qty, amount })),
+    };
+  });
   return (
     <Reports
       threshold={settings.lowStock}
@@ -83,18 +81,17 @@ async function Messages() {
 }
 async function Shipping() {
   await requireAdmin();
+  const [store, shipping] = await Promise.all([
+    storeSettings(),
+    db.shippingSettings.findUniqueOrThrow({ where: { id: 1 } }),
+  ]);
   return (
     <>
-      <StoreForm settings={await storeSettings()} />
-      <ShippingForm
-        settings={await db.shippingSettings.findUniqueOrThrow({
-          where: { id: 1 },
-        })}
-      />
+      <StoreForm settings={store} />
+      <ShippingForm settings={shipping} />
     </>
   );
 }
-
 async function BlogAdmin() {
   await requireAdmin();
   const [posts, products] = await Promise.all([
@@ -137,15 +134,33 @@ export default function Workspace({ section }: { section: string }) {
   const screens: Record<string, React.ReactNode> = {
     mesajlar: <Messages />,
     raporlar: <DashboardReport />,
-    ayarlar: <Settings integration={false} />,
-    entegrasyonlar: <Settings integration />,
+    entegrasyonlar: (
+      <article>
+        <h2>Harici servisler</h2>
+        <p>
+          Kartla ödeme ve otomatik kargo takibi henüz kullanılamıyor. Müşteriler
+          takip numarasıyla DHL sayfasına gidebilir.
+        </p>
+        {[
+          ...services.map((s) => s.title),
+          "DHL Kargo",
+          "e-Fatura",
+          "Looker Studio",
+        ].map((name) => (
+          <div className="flex justify-between gap-3 border-b py-3" key={name}>
+            <strong>{name}</strong>
+            <span>Bağlı değil</span>
+          </div>
+        ))}
+      </article>
+    ),
   };
-  const partial = section === "raporlar";
+
   return (
     <div className="workspace" key={section}>
       {section === "ayarlar" && <Shipping />}
 
-      {section === "mesajlar" ? (
+      {section === "mesajlar" && (
         <div className="notice" role="note">
           <b>E-posta bildirimi henüz bağlı değil</b>
           <p>
@@ -153,23 +168,6 @@ export default function Workspace({ section }: { section: string }) {
             yanıtları Hesabım › Mesajlarım bölümünde görür. Giriş yapmadan yazan
             misafirlere otomatik e-posta gönderimi Resend / SMTP bağlandığında
             eklenecek.
-          </p>
-        </div>
-      ) : (
-        <div className="notice" role="note">
-          <b>
-            {section === "ayarlar"
-              ? "Diğer ayarlar · Önizleme"
-              : partial
-                ? "Kısmi bağlantı"
-                : "Önizleme · API bağlantısı yok"}
-          </b>
-          <p>
-            {section === "raporlar"
-              ? "Sipariş, stok ve mesajlar Supabase’den okunuyor. Fatura, indirim, hazırlık süresi, il ve ziyaretçi verileri bağlı değil."
-              : "Örnek içerik gösteriliyor. Değişiklikler yalnızca bu ekranda görünür, kaydedilmez ve mağazaya yansımaz."}{" "}
-            {["entegrasyonlar", "ayarlar"].includes(section) &&
-              "Gerçek şifre veya API anahtarı girmeyin."}
           </p>
         </div>
       )}

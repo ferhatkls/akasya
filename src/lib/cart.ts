@@ -10,7 +10,18 @@ export const cart = cache(async () => {
   const rows = session
     ? await db.cartItem.findMany({
         where: { session, product: { active: true } },
-        include: { product: true },
+        include: {
+          product: {
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+              image: true,
+              priceKurus: true,
+              stock: true,
+            },
+          },
+        },
         orderBy: { productId: "asc" },
       })
     : [];

@@ -2,7 +2,7 @@
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 import { headers } from "next/headers";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 
 export async function writePost(form: FormData) {
   await requireAdmin();
@@ -63,6 +63,7 @@ export async function writePost(form: FormData) {
           : "İşlem tamamlanamadı. Tekrar deneyin.",
     };
   }
+  updateTag("blog");
   revalidatePath("/admin/blog");
   revalidatePath("/blog", "layout");
   revalidatePath("/sitemap.xml");

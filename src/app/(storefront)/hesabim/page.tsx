@@ -1,11 +1,17 @@
 import ReviewForm from "./ReviewForm";
 import { dhlTracking, orderStages, paymentStates } from "@/lib/order";
 import Link from "next/link";
-import { requireCustomer, favoriteIds } from "@/lib/customer";
+import {
+  hash,
+  sessionName,
+  requireCustomer,
+  favoriteIds,
+} from "@/lib/customer";
 import { catalog, db, price } from "@/lib/db";
 import { signOut } from "@/app/actions/customer";
 import ProductGrid from "@/components/sections/ProductGrid";
-import { AccountForm } from "./Forms";
+import { cookies } from "next/headers";
+import { AccountForm, SecurityForms } from "./Forms";
 import { CustomerMessages } from "./Messages";
 const tabs = [
   ["profil", "Profilim", "person"],
@@ -13,10 +19,23 @@ const tabs = [
   ["favoriler", "Favorilerim", "favorite"],
   ["siparisler", "Siparişlerim", "shopping_bag"],
   ["mesajlar", "Mesajlarım", "chat_bubble"],
+  ["sepet", "Sepetim", "shopping_cart"],
+  ["guvenlik", "Profil ayarları", "settings"],
 ];
 async function Content({ tab, order }: { tab: string; order?: string }) {
   const user = await requireCustomer(),
     customerId = user.id;
+  if (tab === "guvenlik") {
+    const tokenHash = hash((await cookies()).get(sessionName)!.value);
+    const count = await db.customerSession.count({
+      where: {
+        customerId,
+        tokenHash: { not: tokenHash },
+        expiresAt: { gt: new Date() },
+      },
+    });
+    return <SecurityForms count={count} />;
+  }
   if (tab === "adresler") {
     const addresses = await db.address.findMany({
       where: { customerId },
@@ -221,7 +240,7 @@ export default async function Account({
         where: { customerId: user.id, customerRead: false },
       }),
     ]),
-    active = tabs.find((t) => t[0] === bolum) ?? tabs[0];
+    active = tabs.find((t) => t[0] !== "sepet" && t[0] === bolum) ?? tabs[0];
   return (
     <main className="customer wrap">
       <h1>Hesabım</h1>
@@ -241,7 +260,7 @@ export default async function Account({
               <Link
                 key={key}
                 aria-current={active[0] === key ? "page" : undefined}
-                href={"/hesabim?bolum=" + key}
+                href={key === "sepet" ? "/sepet" : "/hesabim?bolum=" + key}
               >
                 <span className="material-symbols-outlined">{icon}</span>
                 {label}
@@ -252,10 +271,6 @@ export default async function Account({
                 )}
               </Link>
             ))}
-            <Link href="/sepet">
-              <span className="material-symbols-outlined">shopping_cart</span>
-              Sepetim
-            </Link>
           </nav>
           <form action={signOut}>
             <button className="underline mt-5">Çıkış yap</button>

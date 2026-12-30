@@ -2,7 +2,7 @@
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 import { headers } from "next/headers";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { legalSlugs, pageLabels } from "@/lib/site-pages";
 import { pageImages } from "./page-images";
 
@@ -20,14 +20,12 @@ export async function savePage(form: FormData) {
     return "Sayfa başka bir oturumda değişti. Kaydetmeden önce yenileyin.";
   let data;
   if (slug === "sss") {
-    const questions = form
-      .getAll("question")
-      .map((q, i) => ({
-        question: String(q).trim(),
-        answer: text("answer" + i),
-        href: text("href" + i),
-        label: text("label" + i),
-      }));
+    const questions = form.getAll("question").map((q, i) => ({
+      question: String(q).trim(),
+      answer: text("answer" + i),
+      href: text("href" + i),
+      label: text("label" + i),
+    }));
     if (
       questions.some(
         (q) =>
@@ -94,6 +92,7 @@ export async function savePage(form: FormData) {
     data: { data, version: { increment: 1 } },
   });
   if (!result.count) return "Sayfa değişti. Yenileyip tekrar deneyin.";
+  updateTag("site-pages");
   revalidatePath("/admin/sayfalar");
   if (slug === "iletisim" || legalSlugs.includes(slug))
     revalidatePath("/", "layout");

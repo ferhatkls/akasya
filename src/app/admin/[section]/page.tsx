@@ -1,6 +1,6 @@
 import { storeSettings } from "@/lib/store-settings";
 import Logs from "../Logs";
-import { actionablePayments, productionStages } from "@/lib/order";
+
 import { requireAdmin } from "@/lib/admin";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,7 +12,7 @@ import Records from "../Records";
 import Workspace from "../Workspace";
 import CatalogPanel from "../CatalogPanel";
 import { Board } from "../Operations";
-import { Coupons, Gifts } from "../Marketing";
+
 import "../workspace.css";
 import "../operations.css";
 async function Screen({
@@ -26,18 +26,12 @@ async function Screen({
   stok?: string;
   id?: string;
 }) {
-  if (section === "hediye-cekleri") return <Gifts />;
   if (section === "uretim") {
-    const sales = await getSales();
+    const sales = await getSales("production");
     return (
       <Board
         tickets={sales
           .reverse()
-          .filter(
-            (o) =>
-              actionablePayments.some((v) => v === o.payment) &&
-              productionStages.some((stage) => stage === o.status),
-          )
           .map(
             ({
               id,
@@ -86,8 +80,7 @@ async function Screen({
     );
   }
   const data = await catalog(true);
-  if (section === "kuponlar")
-    return <Coupons categories={data.categories.map((c) => c.name)} />;
+
   return (
     <CatalogPanel
       threshold={(await storeSettings()).lowStock}

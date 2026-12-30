@@ -2,30 +2,53 @@ import { storeSettings } from "@/lib/store-settings";
 import { requireAdmin } from "@/lib/admin";
 import Link from "next/link";
 import Icon from "./Icon";
-import Performance from "./Performance";
+import Trends from "./Trends";
+import getPerformance from "./Performance";
 import Table, { orderHeaders } from "./Table";
-import { catalog } from "@/lib/db";
-import { counters, getSales } from "./data";
-import { money } from "./sales";
+import { db, price } from "@/lib/db";
+import { counters } from "./data";
+
 export default async function Dashboard() {
   await requireAdmin();
-  const [{ products }, sales, counts, settings] = await Promise.all([
-    catalog(true),
-    getSales(),
+
+  const [products, sales, counts, settings, top, periods] = await Promise.all([
+    db.product.findMany({ select: { stock: true } }),
+    db.order.findMany({
+      take: 5,
+      orderBy: { createdAt: "desc" },
+      select: {
+        number: true,
+        recipientName: true,
+        createdAt: true,
+        status: true,
+        feeKurus: true,
+        items: { select: { quantity: true, priceKurus: true } },
+      },
+    }),
     counters(),
     storeSettings(),
+    db.orderItem.groupBy({
+      by: ["name"],
+      where: { order: { payment: "Ödendi", isTest: false } },
+      _sum: { quantity: true },
+      orderBy: { _sum: { quantity: "desc" } },
+      take: 4,
+    }),
+    getPerformance(),
   ]);
   const orders = sales.map((o) => [
-    "#" + o.id,
-    o.name,
-    o.time,
+    "#" + o.number,
+    o.recipientName,
+    o.createdAt.toLocaleTimeString("tr-TR", {
+      timeZone: "Europe/Istanbul",
+      hour: "2-digit",
+      minute: "2-digit",
+    }),
     o.status,
-    money(o.total),
+    price(
+      o.items.reduce((sum, i) => sum + i.priceKurus * i.quantity, o.feeKurus),
+    ),
   ]);
-  const top = new Map<string, number>();
-  for (const o of sales.filter((o) => o.payment === "Ödendi"))
-    for (const p of o.items) top.set(p.name, (top.get(p.name) ?? 0) + p.qty);
-
   return (
     <>
       <div className="line">
@@ -50,7 +73,7 @@ export default async function Dashboard() {
           </Link>
         ))}
       </div>
-      <Performance />
+      <Trends periods={periods} />
       <div className="grid xl:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)] gap-4 mt-4">
         <article className="min-w-0">
           <div className="line">
@@ -60,7 +83,7 @@ export default async function Dashboard() {
           {!orders.length && <p>Henüz sipariş yok.</p>}
           <Table
             headers={orderHeaders}
-            rows={orders.slice(0, 5).map(([id, ...cells]) => [
+            rows={orders.map(([id, ...cells]) => [
               <Link
                 key={id}
                 className="underline"
@@ -77,15 +100,12 @@ export default async function Dashboard() {
             <h2>En çok satanlar</h2>
             <Link href="/admin/urunler">Ürünler →</Link>
           </div>
-          {top.size ? (
-            [...top]
-              .sort((a, b) => b[1] - a[1])
-              .slice(0, 4)
-              .map(([name, n]) => (
-                <p key={name}>
-                  {name} · {n} adet
-                </p>
-              ))
+          {top.length ? (
+            top.map(({ name, _sum }) => (
+              <p key={name}>
+                {name} · {_sum.quantity} adet
+              </p>
+            ))
           ) : (
             <p>Henüz satış yok.</p>
           )}
