@@ -2,7 +2,7 @@ import { storeSettings } from "@/lib/store-settings";
 import { requireAdmin } from "@/lib/admin";
 import Link from "next/link";
 import Icon from "./Icon";
-import Trends from "./Trends";
+import Trends, { Refresh } from "./Trends";
 import getPerformance from "./Performance";
 import Table, { orderHeaders } from "./Table";
 import { db, price } from "@/lib/db";
@@ -11,7 +11,7 @@ import { counters } from "./data";
 export default async function Dashboard() {
   await requireAdmin();
 
-  const [products, sales, counts, settings, top, periods] = await Promise.all([
+  const [products, sales, counts, settings, periods] = await Promise.all([
     db.product.findMany({ select: { stock: true } }),
     db.order.findMany({
       take: 5,
@@ -19,6 +19,7 @@ export default async function Dashboard() {
       select: {
         number: true,
         recipientName: true,
+        method: true,
         createdAt: true,
         status: true,
         feeKurus: true,
@@ -27,20 +28,17 @@ export default async function Dashboard() {
     }),
     counters(),
     storeSettings(),
-    db.orderItem.groupBy({
-      by: ["name"],
-      where: { order: { payment: "Ödendi", isTest: false } },
-      _sum: { quantity: true },
-      orderBy: { _sum: { quantity: "desc" } },
-      take: 4,
-    }),
     getPerformance(),
   ]);
   const orders = sales.map((o) => [
     "#" + o.number,
     o.recipientName,
-    o.createdAt.toLocaleTimeString("tr-TR", {
+    o.method === "Telefon" ? "Telefon" : "Online",
+    o.createdAt.toLocaleString("tr-TR", {
       timeZone: "Europe/Istanbul",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
       hour: "2-digit",
       minute: "2-digit",
     }),
@@ -53,18 +51,24 @@ export default async function Dashboard() {
     <>
       <div className="line">
         <h1>Genel Bakış</h1>
-        <small className="badge">{products.length} ürün</small>
+        <div className="flex gap-2 items-center">
+          <Link className="badge" href="/admin/urunler">
+            {products.length} ürün
+          </Link>
+          <Refresh />
+        </div>
       </div>
       <h2>Yapılacaklar</h2>
-      <div className="grid gap-3 sm:grid-cols-3 mt-3 mb-7">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4 mt-3 mb-7">
         {[
-          [counts.siparisler, "Yeni sipariş", "siparisler"],
+          [counts.siparisler, "Yeni sipariş", "siparisler?filtre=yeni"],
           [
             products.filter((p) => p.stock < settings.lowStock).length,
             "Stoku azalan ürün",
             "urunler?stok=az",
           ],
-          [counts.mesajlar, "Yeni mesaj", "mesajlar"],
+          [counts.uretim, "Üretim kuyruğu", "uretim"],
+          [counts.mesajlar, "Okunmamış mesaj", "mesajlar?filtre=okunmamis"],
         ].map(([n, name, url]) => (
           <Link className="task" key={name} href={"/admin/" + url}>
             <b>{n}</b>
@@ -74,43 +78,26 @@ export default async function Dashboard() {
         ))}
       </div>
       <Trends periods={periods} />
-      <div className="grid xl:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)] gap-4 mt-4">
-        <article className="min-w-0">
-          <div className="line">
-            <h2>Son siparişler</h2>
-            <Link href="/admin/siparisler">Tümü →</Link>
-          </div>
-          {!orders.length && <p>Henüz sipariş yok.</p>}
-          <Table
-            headers={orderHeaders}
-            rows={orders.map(([id, ...cells]) => [
-              <Link
-                key={id}
-                className="underline"
-                href={"/admin/siparisler?id=" + id.slice(1)}
-              >
-                {id}
-              </Link>,
-              ...cells,
-            ])}
-          />
-        </article>
-        <article>
-          <div className="line">
-            <h2>En çok satanlar</h2>
-            <Link href="/admin/urunler">Ürünler →</Link>
-          </div>
-          {top.length ? (
-            top.map(({ name, _sum }) => (
-              <p key={name}>
-                {name} · {_sum.quantity} adet
-              </p>
-            ))
-          ) : (
-            <p>Henüz satış yok.</p>
-          )}
-        </article>
-      </div>
+      <article className="min-w-0 mt-4">
+        <div className="line">
+          <h2>Son siparişler · Tüm kanallar</h2>
+          <Link href="/admin/siparisler">Tümü →</Link>
+        </div>
+        {!orders.length && <p>Henüz sipariş yok.</p>}
+        <Table
+          headers={orderHeaders}
+          rows={orders.map(([id, ...cells]) => [
+            <Link
+              key={id}
+              className="underline"
+              href={"/admin/siparisler?id=" + encodeURIComponent(id.slice(1))}
+            >
+              {id}
+            </Link>,
+            ...cells,
+          ])}
+        />
+      </article>
     </>
   );
 }

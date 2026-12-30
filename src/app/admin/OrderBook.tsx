@@ -147,18 +147,20 @@ export default function OrderBook({
   rules,
   sales,
 
+  fresh = false,
   initial = "",
 }: {
   products: Product[];
   rules: ShippingRules;
   sales: Sale[];
 
+  fresh?: boolean;
   initial?: string;
 }) {
   const [selectedId, select] = useState(initial);
   const selected =
     selectedId === "new" ? "new" : sales.find((o) => o.id === selectedId);
-  const [status, filter] = useState(""),
+  const [status, filter] = useState<string>(fresh ? stages[0] : ""),
     [q, query] = useState(""),
     [method, pay] = useState(""),
     [delivery, ship] = useState("");

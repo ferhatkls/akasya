@@ -18,11 +18,13 @@ import "../operations.css";
 async function Screen({
   section,
   q,
+  fresh,
   stok,
   id,
 }: {
   section: string;
   q?: string;
+  fresh: boolean;
   stok?: string;
   id?: string;
 }) {
@@ -75,7 +77,8 @@ async function Screen({
         products={data.products.filter((p) => p.active)}
         sales={sales}
         initial={id}
-        key={id}
+        fresh={fresh}
+        key={id + String(fresh)}
       />
     );
   }
@@ -84,7 +87,8 @@ async function Screen({
   return (
     <CatalogPanel
       threshold={(await storeSettings()).lowStock}
-      key={section + q + stok}
+      initialProduct={section === "urunler" ? id : undefined}
+      key={JSON.stringify([section, q, stok, id])}
       {...data}
       category={section === "kategoriler"}
       low={stok === "az"}
@@ -100,6 +104,7 @@ export default async function Section({
   searchParams: Promise<{
     q?: string;
     stok?: string;
+    filtre?: string;
     sayfa?: string;
     id?: string;
   }>;
@@ -111,7 +116,7 @@ export default async function Section({
   const item = group?.[1].find(([slug]) => slug === section);
   if (!group || !item) notFound();
   await requireAdmin();
-  const { q, stok, id, sayfa } = await searchParams;
+  const { q, stok, id, sayfa, filtre } = await searchParams;
   return (
     <>
       <Link href="/admin">← Genel Bakış</Link>
@@ -121,7 +126,11 @@ export default async function Section({
       {section === "loglar" ? (
         <Logs query={q} page={sayfa} />
       ) : ["Sistem", "İçerik"].includes(group[0]) ? (
-        <Workspace section={section} />
+        <Workspace
+          key={filtre}
+          unread={filtre === "okunmamis"}
+          section={section}
+        />
       ) : ["musteriler", "yorumlar"].includes(section) ? (
         <div className="workspace">
           <Records section={section} id={id} query={q} />
@@ -131,7 +140,13 @@ export default async function Section({
           key={section}
           className={section === "siparisler" ? "" : "workspace operations"}
         >
-          <Screen section={section} q={q} stok={stok} id={id} />
+          <Screen
+            fresh={filtre === "yeni"}
+            section={section}
+            q={q}
+            stok={stok}
+            id={id}
+          />
         </div>
       )}
     </>

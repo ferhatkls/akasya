@@ -36,4 +36,11 @@ export default function Table({
     </div>
   );
 }
-export const orderHeaders = ["Sipariş", "Müşteri", "Saat", "Durum", "Tutar"];
+export const orderHeaders = [
+  "Sipariş",
+  "Müşteri",
+  "Kanal",
+  "Tarih ve saat",
+  "Durum",
+  "Tutar",
+];

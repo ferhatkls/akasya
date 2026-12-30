@@ -59,8 +59,7 @@
   display: block;
 }
 .panel h1 {
-  font:
-    700 clamp(26px, 3vw, 36px)/1.25 var(--font-heading);
+  font: 700 clamp(26px, 3vw, 36px)/1.25 var(--font-heading);
 }
 .panel h2 {
   font-size: 17px;
@@ -261,5 +260,48 @@
   }
   .panel .stat span {
     font-size: 15px;
+  }
+}
+.panel .overview .stat {
+  padding: clamp(10px, 1.5vw, 18px);
+  background: white;
+  border: 1px solid #eee5db;
+  border-radius: 17px;
+  overflow-wrap: anywhere;
+  color: #745f52;
+}
+.panel .overview .stat strong,
+.panel .overview .stat span {
+  background: transparent;
+  color: inherit;
+}
+.panel .overview .stat[aria-pressed="true"] {
+  background: #40281b;
+  color: #fff9f0;
+}
+.panel .overview .stat:hover {
+  border-color: #93735d;
+}
+.panel .overview .bars {
+  margin-bottom: 36px;
+}
+.panel .overview .bar span {
+  white-space: nowrap;
+}
+.panel .overview .bars > div:first-child .bar span {
+  left: 0;
+}
+.panel .overview .bars > div:last-child .bar span {
+  right: 0;
+}
+@media (max-width: 650px) {
+  .panel .overview .bars small {
+    transform: rotate(-45deg);
+    transform-origin: top right;
+    right: 45%;
+    white-space: nowrap;
+  }
+  .panel .overview .tabs button {
+    padding: 6px 8px;
   }
 }

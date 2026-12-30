@@ -258,9 +258,17 @@ const quickReplies = [
   "Saat kaçta teslim almak istersiniz?",
   "Talebiniz alındı, en kısa sürede dönüş yapacağız.",
 ];
-export function Inbox({ messages }: { messages: Message[] }) {
+export function Inbox({
+  messages,
+  unread,
+}: {
+  messages: Message[];
+  unread: boolean;
+}) {
   const [q, set] = useState(""),
-    [filter, setFilter] = useState<"all" | "unread" | "read">("all"),
+    [filter, setFilter] = useState<"all" | "unread" | "read">(
+      unread ? "unread" : "all",
+    ),
     [id, select] = useState(""),
     [drafts, setDrafts] = useState<Record<string, string>>({}),
     [note, notify] = useState(""),

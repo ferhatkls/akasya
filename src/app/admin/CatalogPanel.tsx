@@ -176,11 +176,13 @@ export default function CatalogPanel({
   products,
   categories,
   category,
+  initialProduct,
   low,
   threshold,
   query,
 }: Data & {
   category: boolean;
+  initialProduct?: string;
   low: boolean;
   threshold: number;
   query: string;
@@ -189,7 +191,9 @@ export default function CatalogPanel({
     [group, filter] = useState(""),
     [state, status] = useState(""),
     [only, limit] = useState(low),
-    [editing, edit] = useState(""),
+    [editing, edit] = useState(
+      products.find((x) => x.id === initialProduct)?.id ?? "",
+    ),
     [msg, tell] = useState(""),
     [busy, start] = useTransition();
   const p = products.find((x) => x.id === editing),

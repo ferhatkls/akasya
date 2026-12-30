@@ -50,7 +50,7 @@ async function DashboardReport() {
     />
   );
 }
-async function Messages() {
+async function Messages({ unread }: { unread: boolean }) {
   await requireAdmin();
   const rows = await db.message.findMany({
     orderBy: { updatedAt: "desc" },
@@ -60,6 +60,7 @@ async function Messages() {
     d.toLocaleString("tr-TR", { timeZone: "Europe/Istanbul" });
   return (
     <Inbox
+      unread={unread}
       messages={rows.map((m) => ({
         id: m.id,
         body: m.body,
@@ -112,7 +113,13 @@ async function BlogAdmin() {
     />
   );
 }
-export default function Workspace({ section }: { section: string }) {
+export default function Workspace({
+  section,
+  unread,
+}: {
+  section: string;
+  unread: boolean;
+}) {
   if (section === "sayfalar")
     return (
       <div className="workspace">
@@ -133,7 +140,7 @@ export default function Workspace({ section }: { section: string }) {
       </div>
     );
   const screens: Record<string, React.ReactNode> = {
-    mesajlar: <Messages />,
+    mesajlar: <Messages unread={unread} />,
     raporlar: <DashboardReport />,
     entegrasyonlar: (
       <article>
