@@ -1,6 +1,7 @@
 import NoticeProvider from "@/components/ui/NoticeProvider";
-import "@fontsource-variable/bricolage-grotesque";
-import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/lora";
+import "@fontsource-variable/lora/wght-italic.css";
+import "@fontsource-variable/nunito-sans";
 // Keep the lettering beneath the storefront logo unchanged.
 import "@fontsource/poppins/600.css";
 import "@fontsource/red-hat-mono/500.css";
