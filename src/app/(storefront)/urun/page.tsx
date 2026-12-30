@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { blogOrigin } from "@/lib/blogMetadata";
 import { orderStages, paymentStates } from "@/lib/order";
 import Favorite from "@/components/ui/Favorite";
 import { catalog, db } from "@/lib/db";
@@ -53,9 +54,24 @@ async function productFor({ searchParams }: Props) {
 }
 export async function generateMetadata(props: Props) {
   const { p } = await productFor(props);
+  const title = p.metaTitle || p.name + " · Akasya Unlu Mamulleri";
+  const description = p.metaDescription || p.description || p.name;
+  const url = new URL("/urun?slug=" + encodeURIComponent(p.slug), blogOrigin)
+    .href;
+  const image = new URL(p.image, blogOrigin).href;
   return {
-    title: p.metaTitle || p.name + " · Akasya Unlu Mamulleri",
-    description: p.metaDescription || p.description || p.name,
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "website",
+      title,
+      description,
+      url,
+      locale: "tr_TR",
+      siteName: "Akasya Unlu Mamulleri",
+      images: [image],
+    },
   };
 }
 export default async function Detail(props: Props) {
@@ -66,6 +82,44 @@ export default async function Detail(props: Props) {
         reviews.reduce((n, r) => n + r.stars, 0) / reviews.length
       ).toLocaleString("tr-TR", { maximumFractionDigits: 1 })
     : null;
+  const verifiedReviews = reviews.filter((r) => !r.item.order.isTest);
+  const productUrl = new URL(
+    "/urun?slug=" + encodeURIComponent(p.slug),
+    blogOrigin,
+  ).href;
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: p.name,
+    description: p.metaDescription || p.description || p.name,
+    image: new URL(p.image, blogOrigin).href,
+    url: productUrl,
+    brand: { "@type": "Brand", name: "Akasya Unlu Mamulleri" },
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "TRY",
+      price: (p.priceKurus / 100).toFixed(2),
+      availability:
+        p.stock > 0
+          ? "https://schema.org/InStock"
+          : "https://schema.org/OutOfStock",
+      url: productUrl,
+    },
+    ...(verifiedReviews.length
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: Number(
+              (
+                verifiedReviews.reduce((n, r) => n + r.stars, 0) /
+                verifiedReviews.length
+              ).toFixed(1),
+            ),
+            reviewCount: verifiedReviews.length,
+          },
+        }
+      : {}),
+  };
   const details = [
     ["İçindekiler", p.ingredients],
     ["Alerjen bilgisi", p.allergens],
@@ -73,6 +127,12 @@ export default async function Detail(props: Props) {
   ].filter(([, value]) => value);
   return (
     <main className="flex-1 max-w-[1280px] w-full mx-auto px-gutter-xl py-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replaceAll("<", "\\u003c"),
+        }}
+      />
       <Link href="/urunler">← Tüm ürünler</Link>
       <section className="grid md:grid-cols-2 items-center gap-10 my-10">
         <img

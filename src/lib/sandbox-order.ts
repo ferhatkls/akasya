@@ -11,6 +11,10 @@ const changed =
 export async function prepare(customerId: string, form: FormData) {
   const session = customerCart(customerId);
   const field = (key: string) => String(form.get(key) ?? "").trim();
+  if (!form.has("terms"))
+    throw new CheckoutError(
+      "Devam etmek için Mesafeli Satış Sözleşmesi ve İptal/İade Koşullarını onaylayın.",
+    );
   const recipientName = field("recipientName"),
     recipientPhone = field("recipientPhone"),
     addressId = field("addressId"),

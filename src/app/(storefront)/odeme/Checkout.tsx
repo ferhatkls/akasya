@@ -100,9 +100,17 @@ export default function Checkout({
               </select>
             </label>
             {selected ? (
-              <p>
-                {selected.details} · {selected.district} / {selected.city}
-              </p>
+              <div className="space-y-1">
+                <p>
+                  {selected.details} · {selected.district} / {selected.city}
+                </p>
+                <Link
+                  href="/hesabim?bolum=adresler"
+                  className="inline-block underline text-sm"
+                >
+                  Adreslerimi yönet
+                </Link>
+              </div>
             ) : (
               <>
                 <label>
@@ -168,6 +176,43 @@ export default function Checkout({
           </strong>
           {local && (
             <>
+              <label className="flex items-start gap-2.5 text-sm font-normal cursor-pointer">
+                <input
+                  type="checkbox"
+                  name="terms"
+                  required
+                  className="mt-1 shrink-0"
+                />
+                <span>
+                  <Link
+                    href="/yasal/mesafeli-satis"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline"
+                  >
+                    Mesafeli Satış Sözleşmesi
+                  </Link>
+                  ,{" "}
+                  <Link
+                    href="/yasal/iptal-iade"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline"
+                  >
+                    İptal ve İade Koşulları
+                  </Link>{" "}
+                  ile{" "}
+                  <Link
+                    href="/yasal/kvkk"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline"
+                  >
+                    KVKK Aydınlatma Metni
+                  </Link>
+                  ’ni okudum ve onaylıyorum.
+                </span>
+              </label>
               <p className="text-sm">
                 Başarılı test ödemesi stoktan düşer. Gerçek ödeme alınmaz ve
                 DHL’e gönderi iletilmez.
