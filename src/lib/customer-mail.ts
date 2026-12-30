@@ -218,3 +218,32 @@ export function orderNotice(number: string, stage: number) {
     );
   });
 }
+
+export function orderCancelNotice(number: string) {
+  background(async () => {
+    const order = await db.order.findUnique({
+      where: { number },
+      select: { customerId: true, method: true, isTest: true },
+    });
+    if (!order?.customerId || order.method === "Telefon" || !order.isTest)
+      return "";
+    return sendTestMail(
+      {
+        subject: "Akasya · Siparişiniz iptal edildi · " + number,
+        title: "Siparişiniz iptal edildi",
+        paragraphs: [
+          "Sipariş numarası · " + number,
+          "Siparişiniz iptal edildi. Sorularınız için bizimle iletişime geçebilirsiniz.",
+        ],
+        link: {
+          title: "Siparişimi görüntüle",
+          url:
+            origin +
+            "/hesabim?bolum=siparisler&siparis=" +
+            encodeURIComponent(number),
+        },
+      },
+      "order-" + number + "-cancelled",
+    );
+  });
+}

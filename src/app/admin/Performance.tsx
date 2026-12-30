@@ -35,6 +35,7 @@ export default async function getPerformance() {
         createdAt: true,
         method: true,
         isTest: true,
+        status: true,
         payment: true,
         feeKurus: true,
         items: {

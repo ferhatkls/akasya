@@ -1,17 +1,18 @@
-import { paymentStates } from "@/lib/order";
+import { cancelledStage, paymentStates } from "@/lib/order";
 
 type Source = { isTest: boolean; method: string };
 export function channelOf(o: Source) {
   return o.isTest ? "local" : o.method === "Telefon" ? "phone" : "online";
 }
-export function included(o: Source & { payment: string }) {
+export function included(o: Source & { payment: string; status: string }) {
   return (
+    o.status !== cancelledStage &&
     o.payment ===
-    {
-      online: paymentStates.paid,
-      local: paymentStates.test,
-      phone: paymentStates.manual,
-    }[channelOf(o)]
+      {
+        online: paymentStates.paid,
+        local: paymentStates.test,
+        phone: paymentStates.manual,
+      }[channelOf(o)]
   );
 }
 export function channels(sales: Source[]) {

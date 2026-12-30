@@ -6,7 +6,10 @@ export const orderStages = [
   "Kargoya verildi",
   "Teslim edildi",
 ] as const;
+export const cancelledStage = "İptal edildi";
+export const allOrderStages = [...orderStages, cancelledStage] as const;
 export const productionStages = orderStages.slice(0, 3);
+export const trackingPattern = /^[a-zA-Z0-9-]{4,50}$/;
 export const paymentStates = {
   pending: "Ödeme bekleniyor",
   paid: "Ödendi",

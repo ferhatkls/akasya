@@ -1,13 +1,16 @@
 "use server";
-import { orderNotice } from "@/lib/customer-mail";
+import { orderCancelNotice, orderNotice } from "@/lib/customer-mail";
 import { requireAdmin } from "@/lib/admin";
 import { db, catalogTag } from "@/lib/db";
 import {
   orderStages,
+  cancelledStage,
+  productionStages,
   actionablePayments,
   carrier,
   paymentStates,
   shippingFee,
+  trackingPattern,
 } from "@/lib/order";
 import { revalidatePath, updateTag } from "next/cache";
 import { headers } from "next/headers";
@@ -22,11 +25,7 @@ export async function advanceOrder(_: string, data: FormData) {
   if (!number || index < 0 || index === orderStages.length - 1)
     return "Bu aşamadan sonra yeni bir durum yok.";
   const trackingNumber = String(data.get("trackingNumber") ?? "").trim();
-  if (
-    index === 2 &&
-    trackingNumber &&
-    !/^[a-zA-Z0-9-]{4,50}$/.test(trackingNumber)
-  )
+  if (index === 2 && trackingNumber && !trackingPattern.test(trackingNumber))
     return "DHL takip numarasını kontrol edin.";
   const result = await db.order.updateMany({
     where: {
@@ -45,6 +44,82 @@ export async function advanceOrder(_: string, data: FormData) {
   return result.count
     ? ""
     : "Sipariş güncellenemedi. Güncel durumu ve ödeme bilgisini kontrol edin.";
+}
+
+export async function cancelOrder(_: string, data: FormData) {
+  await requireAdmin();
+  if ((await headers()).get("origin") !== "http://localhost:3188")
+    return "Yerel erişim gerekli.";
+  const number = String(data.get("number") ?? "").trim();
+  if (!number) return "Sipariş numarası geçersiz.";
+  let restoredStock = false;
+  try {
+    const cancelled = await db.$transaction(
+      async (tx) => {
+        const order = await tx.order.findUnique({
+          where: { number },
+          select: {
+            id: true,
+            status: true,
+            payment: true,
+            items: { select: { productId: true, quantity: true } },
+          },
+        });
+        if (!order || !productionStages.some((s) => s === order.status))
+          return false;
+        const updated = await tx.order.updateMany({
+          where: { id: order.id, status: order.status },
+          data: { status: cancelledStage },
+        });
+        if (!updated.count) return false;
+        if (actionablePayments.some((p) => p === order.payment)) {
+          for (const item of order.items) {
+            await tx.product.update({
+              where: { id: item.productId },
+              data: { stock: { increment: item.quantity } },
+            });
+          }
+          restoredStock = true;
+        }
+        return true;
+      },
+      { isolationLevel: "Serializable", timeout: 20000 },
+    );
+    if (!cancelled)
+      return "Sipariş iptal edilemedi. Kargoya verilmiş veya zaten iptal edilmiş olabilir.";
+  } catch {
+    return "Sipariş iptal edilirken bir hata oluştu. Tekrar deneyin.";
+  }
+  orderCancelNotice(number);
+  if (restoredStock) updateTag(catalogTag);
+  revalidatePath("/admin", "layout");
+  revalidatePath("/hesabim");
+  return "";
+}
+
+export async function updateTracking(_: string, data: FormData) {
+  await requireAdmin();
+  if ((await headers()).get("origin") !== "http://localhost:3188")
+    return "Yerel erişim gerekli.";
+  const number = String(data.get("number") ?? "").trim();
+  const trackingNumber = String(data.get("trackingNumber") ?? "").trim();
+  if (!number) return "Sipariş numarası geçersiz.";
+  if (trackingNumber && !trackingPattern.test(trackingNumber))
+    return "DHL takip numarası 4–50 karakter harf, rakam veya tire içermelidir.";
+  const result = await db.order.updateMany({
+    where: {
+      number,
+      status: { in: [orderStages[3], orderStages[4]] },
+    },
+    data: { trackingNumber: trackingNumber || null },
+  });
+  if (!result.count)
+    return "Takip numarası yalnızca kargoya verilmiş veya teslim edilmiş siparişlerde güncellenebilir.";
+  revalidatePath("/admin", "layout");
+  revalidatePath("/hesabim");
+  return trackingNumber
+    ? "Takip numarası güncellendi."
+    : "Takip numarası kaldırıldı.";
 }
 
 class InvalidOrder extends Error {}

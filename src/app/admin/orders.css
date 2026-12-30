@@ -96,6 +96,7 @@
   color: #835115;
 }
 .panel [data-state="İptal"],
+.panel [data-state="İptal edildi"],
 .panel [data-state="İade edildi"] {
   background: #ffe1de;
   color: #932f2f;

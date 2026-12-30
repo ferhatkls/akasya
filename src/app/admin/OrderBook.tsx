@@ -1,13 +1,17 @@
 "use client";
-import { advanceOrder } from "./order-actions";
+import { useConfirmation } from "@/components/ui/NoticeProvider";
+import { advanceOrder, cancelOrder, updateTracking } from "./order-actions";
 import { useActionState, useState, useEffect, useRef } from "react";
 import PhoneOrder from "./PhoneOrder";
 import {
+  allOrderStages,
+  cancelledStage,
   dhlTracking,
   type ShippingRules,
   carrier,
   paymentStates,
   productionStages,
+  actionablePayments,
 } from "@/lib/order";
 import { methods, money, stages } from "./sales";
 import type { Product } from "@/types/product";
@@ -38,8 +42,21 @@ function Sheet({
   );
 }
 function Detail({ o }: { o: Sale }) {
+  const ask = useConfirmation();
   const [error, submit, pending] = useActionState(advanceOrder, "");
-  const next = stages[stages.findIndex((s) => s === o.status) + 1];
+  const [cancelError, submitCancel, cancelling] = useActionState(
+    cancelOrder,
+    "",
+  );
+  const [trackMsg, submitTrack, savingTrack] = useActionState(
+    updateTracking,
+    "",
+  );
+  const stageIndex = stages.findIndex((s) => s === o.status);
+  const next = stageIndex >= 0 ? stages[stageIndex + 1] : undefined;
+  const cancellable = productionStages.some((s) => s === o.status);
+  const shipped = o.status === stages[3] || o.status === stages[4];
+  const restoresStock = actionablePayments.some((p) => p === o.payment);
 
   return (
     <>
@@ -50,11 +67,20 @@ function Detail({ o }: { o: Sale }) {
         </button>
       </div>
       <div className="flex gap-2 flex-wrap mb-4">
-        {stages.map((s) => (
+        {(o.status === cancelledStage
+          ? [stages[0], cancelledStage]
+          : stages
+        ).map((s) => (
           <span
             key={s}
             className="status"
-            data-state={s === o.status ? "Yeni" : ""}
+            data-state={
+              s === o.status
+                ? s === cancelledStage
+                  ? cancelledStage
+                  : "Yeni"
+                : ""
+            }
           >
             {s}
           </span>
@@ -126,7 +152,7 @@ function Detail({ o }: { o: Sale }) {
           ))}
         </article>
       </div>
-      <article className="no-print">
+      <article className="no-print space-y-4">
         <h2>Sipariş durumu</h2>
         <p className="my-2">{o.status}</p>
         {next && (
@@ -143,10 +169,64 @@ function Detail({ o }: { o: Sale }) {
                 />
               </label>
             )}
-            <button className="tool primary" disabled={pending}>
+            <button className="tool primary" disabled={pending || cancelling}>
               {pending ? "Kaydediliyor…" : next + " olarak işaretle"}
             </button>
             {error && <p role="alert">{error}</p>}
+          </form>
+        )}
+        {shipped && (
+          <form
+            key={o.id + ":" + (o.trackingNumber ?? "")}
+            action={submitTrack}
+            className="border-t pt-4 space-y-2"
+          >
+            <input type="hidden" name="number" value={o.id} />
+            <label className="block">
+              DHL takip numarası
+              <input
+                className="block mt-1 w-full max-w-xs"
+                name="trackingNumber"
+                maxLength={50}
+                defaultValue={o.trackingNumber ?? ""}
+                placeholder="Takip numarası girin veya boş bırakıp kaldırın"
+              />
+            </label>
+            <button className="tool" disabled={savingTrack}>
+              {savingTrack ? "Kaydediliyor…" : "Takip numarasını kaydet"}
+            </button>
+            {trackMsg && <p role="status">{trackMsg}</p>}
+          </form>
+        )}
+        {cancellable && (
+          <form action={submitCancel} className="border-t pt-4">
+            <input type="hidden" name="number" value={o.id} />
+            <button
+              className="tool text-red-800"
+              disabled={pending || cancelling}
+              onClick={async (e) => {
+                e.preventDefault();
+                const button = e.currentTarget;
+                if (
+                  await ask({
+                    title: "Sipariş iptal edilsin mi?",
+                    message:
+                      "#" +
+                      o.id +
+                      " numaralı sipariş iptal edilecek" +
+                      (restoresStock
+                        ? " ve ürün stokları geri eklenecek"
+                        : "") +
+                      ". Bu işlem geri alınamaz.",
+                    action: "Siparişi iptal et",
+                  })
+                )
+                  button.form?.requestSubmit(button);
+              }}
+            >
+              {cancelling ? "İptal ediliyor…" : "Siparişi iptal et"}
+            </button>
+            {cancelError && <p role="alert">{cancelError}</p>}
           </form>
         )}
       </article>
@@ -177,7 +257,10 @@ export default function OrderBook({
     [delivery, ship] = useState("");
   const source = sales;
   const paid = sales.filter(
-    (o) => !o.isTest && o.payment === paymentStates.paid,
+    (o) =>
+      !o.isTest &&
+      o.payment === paymentStates.paid &&
+      o.status !== cancelledStage,
   );
   const rows = source.filter(
     (o) =>
@@ -291,7 +374,7 @@ export default function OrderBook({
         </div>
       }
       <div className="tools mb-3">
-        {["", ...stages].map((s) => (
+        {["", ...allOrderStages].map((s) => (
           <button
             key={s}
             className="tool"

@@ -1,7 +1,7 @@
 import Reviews from "./Reviews";
 import { requireAdmin } from "@/lib/admin";
 import { db, price } from "@/lib/db";
-import { paymentStates } from "@/lib/order";
+import { cancelledStage, paymentStates } from "@/lib/order";
 import Link from "next/link";
 import Table from "./Table";
 import { AccountControls, CustomerList } from "./Customers";
@@ -48,7 +48,11 @@ export default async function Records({
       select: {
         ...summary,
         orders: {
-          where: { payment: paymentStates.paid, isTest: false },
+          where: {
+            payment: paymentStates.paid,
+            isTest: false,
+            status: { not: cancelledStage },
+          },
           select: amounts,
         },
       },
@@ -123,7 +127,10 @@ export default async function Records({
             Toplam harcama ·{" "}
             {spent(
               c.orders.filter(
-                (o) => !o.isTest && o.payment === paymentStates.paid,
+                (o) =>
+                  !o.isTest &&
+                  o.payment === paymentStates.paid &&
+                  o.status !== cancelledStage,
               ),
             )}
           </h3>
