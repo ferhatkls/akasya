@@ -31,8 +31,7 @@ export const customer = cache(async () => {
   if (
     !session ||
     !session.customer.active ||
-    session.expiresAt <= new Date() ||
-    (session.customer.demo && process.env.NODE_ENV !== "development")
+    session.expiresAt <= new Date()
   )
     return null;
   return session.customer;

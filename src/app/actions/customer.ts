@@ -70,7 +70,6 @@ export async function authenticate(_: string, f: FormData) {
     if (user) return "Bu e-posta ile kayıt yapılamadı. Giriş yapmayı deneyin.";
   } else if (
     !user?.passwordHash ||
-    (user.demo && process.env.NODE_ENV !== "development") ||
     !(await bcrypt.compare(password, user.passwordHash))
   ) {
     return "E-posta adresi veya şifre hatalı.";
